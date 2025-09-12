@@ -1,0 +1,156 @@
+"use client";
+
+import Image from "next/image";
+import QuocHuy from "#/logo.png";
+// import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import Mark from "#/images/mark.png";
+import { Button } from "./ui/button";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+
+const navigationItems = [
+  { href: "/", label: "Trang chủ", type: "link", isExternal: false },
+  { href: "/gioi-thieu", label: "Giới thiệu", type: "link", isExternal: false },
+  {
+    href: "/so-tay-thong-minh",
+    label: "Sổ tay thông minh",
+    type: "link",
+    isExternal: false,
+  },
+  {
+    label: "Hệ thống VBPL",
+    type: "dropdown",
+    items: [
+      { href: "/tong-hop-vbpl", label: "Tổng hợp VBPL" },
+      { href: "/van-ban-moi", label: "Văn bản mới" },
+      { href: "/du-thao-vbpl", label: "Dự thảo VBPL" },
+    ],
+  },
+  {
+    href: "https://paknvbqppl.moj.gov.vn",
+    label: "Phản ánh chính sách",
+    type: "link",
+    isExternal: true,
+  },
+  {
+    href: "https://tgpl.moj.gov.vn",
+    label: "Trợ giúp pháp lý",
+    type: "link",
+    isExternal: true,
+  },
+];
+
+export default function SiteHeader() {
+  const pathName = usePathname();
+
+  return (
+    <header className="sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 bg-[#531809] z-50 transition-all duration-300 border-b border-solid border-[#FFD24D]">
+      {/* Logo */}
+      <Link href="/" className="flex items-center gap-2">
+        <Image
+          src={QuocHuy}
+          alt="Quốc huy Việt Nam"
+          className="size-[34px] shrink-0"
+          priority
+        />
+        <div className="flex flex-col shrink-0">
+          <p className="text-[#FFD24D] font-medium text-sm">Trợ lý ảo AI</p>
+          <p className="text-[10px] font-medium text-white line-clamp-1 break-all hidden sm:flex">
+            Hỗ trợ Cán bộ, công chức tỉnh Thanh Hoá
+          </p>
+        </div>
+      </Link>
+
+      {/* Navigation Links */}
+      <div className="hidden lg:flex items-center gap-4">
+        {navigationItems.map((item) => {
+          if (item.type === "dropdown") {
+            return (
+              <DropdownMenu key={item.label}>
+                <DropdownMenuTrigger className="text-white font-normal text-sm flex items-center hover:text-[#FFD24D]">
+                  {item.label}
+                  <ArrowDropDownIcon sx={{ fontSize: 20 }} />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="px-0 rounded-[8px] w-[130px] py-2">
+                  {item.items?.map((dropdownItem) => (
+                    <DropdownMenuItem
+                      key={dropdownItem.href}
+                      asChild
+                      className="hover:bg-[#FFEBE5]! rounded-none cursor-pointer"
+                    >
+                      <Link href={dropdownItem.href}>{dropdownItem.label}</Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            );
+          }
+
+          return (
+            <Button
+              key={item.href}
+              asChild
+              className={cn(
+                "text-sm bg-transparent hover:bg-transparent px-0 w-fit font-normal hover:text-[#FFD24D]",
+                pathName === item.href && "text-[#FFD24D]"
+              )}
+            >
+              <Link
+                href={item.href!}
+                target={item.isExternal ? "_blank" : undefined}
+              >
+                {item.label}
+              </Link>
+            </Button>
+          );
+        })}
+
+        <Button
+          asChild
+          className="rounded-full bg-gradient-to-r from-[#FF9812] to-[#FFAD76] font-medium px-2.5 text-sm text-black"
+        >
+          <Link href="/so-tay-thong-minh/new">
+            <AutoAwesomeIcon sx={{ fontSize: 15 }} />
+            Trợ lý ảo AI
+          </Link>
+        </Button>
+      </div>
+
+      {/* User Component */}
+      <div className="flex items-center gap-2">
+        <Button
+          asChild
+          className="bg-transparent hover:bg-transparent text-white w-fit px-3 font-medium"
+        >
+          <Link href="/dang-nhap">Đăng nhập</Link>
+        </Button>
+        <Button
+          asChild
+          className="bg-white text-[#CC5F33] w-fit px-4 font-medium rounded-full"
+        >
+          <Link href="/dang-ky">Đăng ký</Link>
+        </Button>
+        {/* <Avatar>
+          <AvatarImage src="/images/user-account.svg" />
+          <AvatarFallback>N/A</AvatarFallback>
+        </Avatar>
+        <p className="text-white text-sm hidden lg:flex">Nguyễn Tuấn Anh</p> */}
+      </div>
+
+      <Image
+        src={Mark}
+        alt="Mark"
+        className="absolute -bottom-2 left-0 w-full h-2 object-cover bg-[#531809]"
+      />
+    </header>
+  );
+}
