@@ -14,6 +14,7 @@ import data from "./danh_sach_nguoi_dung.json";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
 import AddNewUserDialog from "./add-new-user-dialog";
+import UserDetailDialog from "./user-detail-dialog";
 
 export type User = {
   ten: string;
@@ -28,6 +29,8 @@ export type User = {
 export default function UsersManagerPage() {
   const PAGE_SIZE = 20;
   const [currentPage, setCurrentPage] = useState(1);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   const users = data as User[];
   const totalItems = users.length;
@@ -41,7 +44,6 @@ export default function UsersManagerPage() {
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Quản lý người dùng</h1>
-          {/* <Button className="rounded-full">Thêm người dùng</Button> */}
           <AddNewUserDialog />
         </div>
       </SitebarHeader>
@@ -61,7 +63,14 @@ export default function UsersManagerPage() {
         </TableHeader>
         <TableBody>
           {pagedData.map((item, idx) => (
-            <TableRow key={`${item.so_dien_thoai}-${idx}`}>
+            <TableRow
+              key={`${item.so_dien_thoai}-${idx}`}
+              className="cursor-pointer hover:bg-muted/50"
+              onClick={() => {
+                setSelectedUser(item);
+                setDetailOpen(true);
+              }}
+            >
               <TableCell className="font-medium text-center">
                 {startIndex + idx + 1}
               </TableCell>
@@ -85,6 +94,12 @@ export default function UsersManagerPage() {
           onPageChange={setCurrentPage}
         />
       </div>
+
+      <UserDetailDialog
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        user={selectedUser}
+      />
     </>
   );
 }
