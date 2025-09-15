@@ -15,6 +15,17 @@ import { Separator } from "@/components/ui/separator";
 import type { User } from "./users-manager";
 import { Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface UserDetailDialogProps {
   open: boolean;
@@ -78,17 +89,45 @@ export default function UserDetailDialog({
           <Field label="Phòng ban" value={user?.phong_ban} />
           <Field label="Tỉnh/Thành Phố" value={undefined} />
           <Field label="Cơ Quan" value={user?.co_quan} />
-          <Field label="Phường/Xã" value={undefined} className="border-b sm:border-none" />
-          <Field label="Thời gian công tác" value={user?.thoi_gian_cong_tac} className="border-none" />
+          <Field
+            label="Phường/Xã"
+            value={undefined}
+            className="border-b sm:border-none"
+          />
+          <Field
+            label="Thời gian công tác"
+            value={user?.thoi_gian_cong_tac}
+            className="border-none"
+          />
         </div>
 
         <DialogFooter className="px-6 pb-4 sm:justify-end">
-          <Button
-            variant="outline"
-            className="border-destructive text-destructive hover:text-destructive hover:bg-destructive/10 rounded-full"
-          >
-            Xóa người dùng
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="border-destructive text-destructive hover:text-destructive hover:bg-destructive/10 rounded-full"
+              >
+                Xóa người dùng
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="w-[450px]">
+              <AlertDialogHeader className="flex items-center justify-center">
+                <AlertDialogTitle>Thông báo</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Bạn muốn xóa người dùng này?
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter className="sm:grid sm:grid-cols-2 gap-3 w-full">
+                <AlertDialogCancel className="rounded-full">
+                  Quay lại
+                </AlertDialogCancel>
+                <AlertDialogAction className="bg-destructive hover:bg-destructive/70 rounded-full">
+                  Xóa
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
 
           <Button type="button" disabled className="rounded-full min-w-32">
             Lưu lại
