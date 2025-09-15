@@ -58,15 +58,17 @@ interface ChatBubbleAvatarProps {
   src?: string;
   fallback?: string;
   className?: string;
+  size?: number;
 }
 
 const ChatBubbleAvatar: React.FC<ChatBubbleAvatarProps> = ({
   src = "/images/Sparkle-AI.svg",
   fallback,
   className,
+  size = 6,
 }) => (
   <Avatar className={cn("size-10 bg-[#FFEEE0] flex items-center justify-center", className)}>
-    <AvatarImage src={src} className="size-6" alt="Avatar" />
+    <AvatarImage src={src} className={`size-${size}`} alt="Avatar" />
     <AvatarFallback>{fallback}</AvatarFallback>
   </Avatar>
 );
