@@ -9,8 +9,11 @@ export default function HomeLayout({
   return (
     <main className="flex flex-col flex-1 min-h-screen">
       <SiteHeader />
-      {children}
-      <div className="flex-1 content-end">
+      <div className="flex-1 mt-2">
+        {children}
+      </div>
+      
+      <div className="flex-1 content-end z-20">
         <SiteFooter />
       </div>
     </main>
