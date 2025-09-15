@@ -1,0 +1,90 @@
+"use client";
+
+import { SitebarHeader } from "@/components/sidebar/sitebar-header";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import data from "./danh_sach_nguoi_dung.json";
+import PaginationControl from "@/components/pagination-control";
+import { useState } from "react";
+import AddNewUserDialog from "./add-new-user-dialog";
+
+export type User = {
+  ten: string;
+  quyen_han: string;
+  phong_ban: string;
+  co_quan: string;
+  ngay_sinh: string;
+  so_dien_thoai: string;
+  thoi_gian_cong_tac: string;
+};
+
+export default function UsersManagerPage() {
+  const PAGE_SIZE = 20;
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const users = data as User[];
+  const totalItems = users.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
+  const pagedData = users.slice(startIndex, endIndex);
+
+  return (
+    <>
+      <SitebarHeader>
+        <div className="flex w-full items-center justify-between">
+          <h1 className="text-xl font-medium">Quản lý người dùng</h1>
+          {/* <Button className="rounded-full">Thêm người dùng</Button> */}
+          <AddNewUserDialog />
+        </div>
+      </SitebarHeader>
+
+      <Table>
+        <TableHeader className="bg-[#f5f5f5]">
+          <TableRow>
+            <TableHead className="w-[60px] text-center">STT</TableHead>
+            <TableHead>Tên</TableHead>
+            <TableHead>Quyền hạn</TableHead>
+            <TableHead>Phòng Ban</TableHead>
+            <TableHead>Cơ Quan</TableHead>
+            <TableHead>Ngày sinh</TableHead>
+            <TableHead>Số điện thoại</TableHead>
+            <TableHead>Thời gian công tác</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {pagedData.map((item, idx) => (
+            <TableRow key={`${item.so_dien_thoai}-${idx}`}>
+              <TableCell className="font-medium text-center">
+                {startIndex + idx + 1}
+              </TableCell>
+              <TableCell>{item.ten}</TableCell>
+              <TableCell>{item.quyen_han}</TableCell>
+              <TableCell>{item.phong_ban}</TableCell>
+              <TableCell>{item.co_quan}</TableCell>
+              <TableCell>{item.ngay_sinh}</TableCell>
+              <TableCell>{item.so_dien_thoai}</TableCell>
+              <TableCell>{item.thoi_gian_cong_tac}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+
+      {/* pagination */}
+      <div className="mt-4 flex justify-center p-6">
+        <PaginationControl
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      </div>
+    </>
+  );
+}
