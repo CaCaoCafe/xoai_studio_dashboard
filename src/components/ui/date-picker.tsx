@@ -13,8 +13,25 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-export function DatePicker({ className, placeholder }: { className?: string, placeholder?: string }) {
-  const [date, setDate] = React.useState<Date>();
+export function DatePicker({
+  className,
+  placeholder,
+  value,
+  onChange,
+}: {
+  className?: string
+  placeholder?: string
+  value?: Date
+  onChange?: (date: Date | undefined) => void
+}) {
+  const [date, setDate] = React.useState<Date | undefined>(undefined);
+
+  const current = value ?? date;
+
+  const handleSelect = (d?: Date) => {
+    if (onChange) onChange(d);
+    else setDate(d);
+  };
 
   return (
     <Popover>
@@ -23,16 +40,20 @@ export function DatePicker({ className, placeholder }: { className?: string, pla
           variant="outline"
           data-empty={!date}
           className={cn(
-            "data-[empty=true]:text-muted-foreground w-[280px] justify-start text-left font-normal",
+            "data-[empty=true]:text-muted-foreground w-[280px] justify-between text-left font-normal",
             className
           )}
         >
-          {date ? format(date, "dd/MM/yyyy") : <span>{placeholder || "Pick a date"}</span>}
+          {current ? (
+            format(current, "dd/MM/yyyy")
+          ) : (
+            <span>{placeholder || "Pick a date"}</span>
+          )}
           <CalendarIcon />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">
-        <Calendar mode="single" selected={date} onSelect={setDate} locale={vi}/>
+        <Calendar mode="single" selected={current} onSelect={handleSelect} locale={vi}/>
       </PopoverContent>
     </Popover>
   );

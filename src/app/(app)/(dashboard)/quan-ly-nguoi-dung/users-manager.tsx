@@ -24,6 +24,10 @@ export type User = {
   ngay_sinh: string;
   so_dien_thoai: string;
   thoi_gian_cong_tac: string;
+  gioi_tinh?: string;
+  dia_chi?: string;
+  tinh_thanh?: string;
+  phuong_xa?: string;
 };
 
 export default function UsersManagerPage() {
@@ -31,8 +35,9 @@ export default function UsersManagerPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-  const users = data as User[];
+  const [users, setUsers] = useState<User[]>(data as User[]);
   const totalItems = users.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const startIndex = (currentPage - 1) * PAGE_SIZE;
@@ -67,7 +72,9 @@ export default function UsersManagerPage() {
               key={`${item.so_dien_thoai}-${idx}`}
               className="cursor-pointer hover:bg-muted/50"
               onClick={() => {
-                setSelectedUser(item);
+                const absoluteIndex = startIndex + idx;
+                setSelectedIndex(absoluteIndex);
+                setSelectedUser(users[absoluteIndex]);
                 setDetailOpen(true);
               }}
             >
@@ -97,8 +104,30 @@ export default function UsersManagerPage() {
 
       <UserDetailDialog
         open={detailOpen}
-        onOpenChange={setDetailOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedIndex(null);
+          }
+          setDetailOpen(open);
+        }}
         user={selectedUser}
+        options={{
+          quyenHan: Array.from(new Set(users.map((u) => u.quyen_han).filter(Boolean))),
+          phongBan: Array.from(new Set(users.map((u) => u.phong_ban).filter(Boolean))),
+          coQuan: Array.from(new Set(users.map((u) => u.co_quan).filter(Boolean))),
+          tinhThanh: ["Thanh Hóa", "Hà Nội", "TP. Hồ Chí Minh"],
+          phuongXa: ["Phường Điện Biên Phủ", "Phường Tràng Tiền", "Xã Đa Phước"],
+        }}
+        onSave={(updated) => {
+          if (selectedIndex === null) return;
+          setUsers((prev) => {
+            const next = [...prev];
+            next[selectedIndex] = updated;
+            return next;
+          });
+          setSelectedUser(updated);
+          setDetailOpen(false);
+        }}
       />
     </>
   );
