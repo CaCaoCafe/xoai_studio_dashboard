@@ -9,6 +9,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export function NavAIAssistant({
   items,
@@ -19,13 +21,17 @@ export function NavAIAssistant({
     icon: Icon;
   }[];
 }) {
+  const pathname = usePathname();
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel>Trợ lý ảo AI</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.name}>
-            <SidebarMenuButton asChild>
+            <SidebarMenuButton
+              asChild
+              className={cn(pathname === item.url && "bg-sidebar-accent")}
+            >
               <a href={item.url}>
                 <item.icon />
                 <span>{item.name}</span>
