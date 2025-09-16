@@ -2,7 +2,7 @@
 
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff, MoveLeft, Pencil, Trash2 } from "lucide-react";
+import { Eye, EyeOff, MoveLeft, Pencil, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { publicDocuments } from "../../public-docs-data";
 import { Viewer, Worker } from "@react-pdf-viewer/core";
@@ -27,6 +27,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import Image from "next/image";
+import PDFIcon from "#/images/pdf.svg";
 
 interface PublicDocDetailProps {
   id: string;
@@ -39,6 +43,34 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
 
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
+  if (!document)
+    return (
+      <>
+        <SitebarHeader>
+          <div className="flex w-full items-center justify-between">
+            <Button
+              className="rounded-full text-primary hover:text-primary hover:bg-sidebar-accent/50"
+              variant="ghost"
+              asChild
+            >
+              <Link href={"/danh-sach-van-ban-cong-khai"}>
+                <MoveLeft />
+                Trở về trang trước
+              </Link>
+            </Button>
+          </div>
+        </SitebarHeader>
+
+        <div className="flex-1 flex flex-col gap-6 p-4 mx-12 lg:mx-16">
+          <p className="text-xl text-muted-foreground font-medium">
+            Không tìm thấy văn bản
+          </p>
+        </div>
+      </>
+    );
 
   return (
     <>
@@ -72,7 +104,10 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
               <EyeOff />
               Ẩn văn bản
             </Button>
-            <Button className="rounded-full bg-[#006FFF] hover:bg-[#006FFF]/75">
+            <Button
+              className="rounded-full bg-[#006FFF] hover:bg-[#006FFF]/75"
+              onClick={() => setIsEditDialogOpen(true)}
+            >
               <Pencil />
               Chỉnh sửa văn bản
             </Button>
@@ -87,7 +122,7 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
             Văn bản đang bị ẩn
           </span>
         )}
-        <h1 className="text-2xl font-medium uppercase">{document?.tieu_de}</h1>
+        <h1 className="text-2xl font-medium uppercase">{document.tieu_de}</h1>
 
         <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
           <Viewer
@@ -121,6 +156,50 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="md:min-w-[575px]"
+        >
+          <DialogHeader>
+            <DialogTitle className="text-primary text-xl">
+              Chỉnh sửa văn bản
+            </DialogTitle>
+            <DialogDescription className="hidden">
+              Sửa văn bản
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid w-full gap-1">
+            <Label className="text-sm font-medium mb-2" htmlFor="file-title">
+              Sửa tiêu đề file
+            </Label>
+            <Textarea
+              id="file-title"
+              placeholder="Tiêu đề..."
+              className="border-[#0000003B] rounded resize-none max-h-24"
+              defaultValue={document.tieu_de}
+
+            />
+          </div>
+
+          <div className="h-[284px] border-2 border-dashed rounded-2xl border-[#0000003B] p-10 flex flex-col items-center justify-center gap-4">
+            <div className="flex flex-col items-center gap-0">
+              <Image src={PDFIcon} alt="PDF Icon" className="w-14 h-auto" />
+              <span className="font-medium">{document.so_ky_hieu}</span>
+            </div>
+            <Button className="rounded-full !px-6">
+              <Upload />
+              Tải lên từ thiết bị
+            </Button>
+
+            <span className="text-sm text-muted-foreground text-center">
+              File tải lên tối đa là 15mb: JPG, PNG, Word, Excel và PowerPoint
+            </span>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
