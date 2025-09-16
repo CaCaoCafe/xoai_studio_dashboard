@@ -21,6 +21,7 @@ export type User = {
   quyen_han: string;
   phong_ban: string;
   co_quan: string;
+  chuc_vu?: string;
   ngay_sinh: string;
   so_dien_thoai: string;
   thoi_gian_cong_tac: string;
