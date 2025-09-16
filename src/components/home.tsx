@@ -8,6 +8,7 @@ import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
+import Link from "next/link";
 
 // const buttons_list = [
 //   {
@@ -74,9 +75,14 @@ export default function Home() {
                 <AutoAwesomeIcon sx={{ fontSize: 15 }} />
                 Trợ lý ảo AI
               </Button>
-              <Button className="rounded-full h-14 px-6! py-4! font-medium">
-                <AdminPanelSettingsOutlinedIcon />
-                Quản trị hệ thống
+              <Button
+                className="rounded-full h-14 px-6! py-4! font-medium"
+                asChild
+              >
+                <Link href="/quan-ly-nguoi-dung">
+                  <AdminPanelSettingsOutlinedIcon />
+                  Quản trị hệ thống
+                </Link>
               </Button>
               <Button
                 className="rounded-full h-14 px-6! py-4! font-medium"
