@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import ChatHistory from "./chat-history";
 
 export const metadata = {
@@ -5,5 +6,9 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <ChatHistory />;
+  return (
+    <Suspense>
+      <ChatHistory />
+    </Suspense>
+  );
 }

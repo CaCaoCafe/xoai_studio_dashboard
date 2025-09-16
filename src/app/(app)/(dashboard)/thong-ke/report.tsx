@@ -19,7 +19,7 @@ export default function ReportPage() {
   // Custom date range state
   const [startDate, setStartDate] = useState<Date>(new Date());
   const [endDate, setEndDate] = useState<Date>(new Date());
-  console.log(timeRangeType);
+  // console.log(timeRangeType);
 
   // Update date range based on selected timeRangeType
   useEffect(() => {
@@ -96,7 +96,7 @@ export default function ReportPage() {
     const end = formatDateToYYYYMMDD(endDate);
     return { start, end };
   }, [startDate, endDate]);
-  console.log(dateRange);
+  // console.log(dateRange);
 
   return (
     <section className="flex-1 flex flex-row justify-between">
