@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import PaginationControl from "@/components/pagination-control";
 import { format } from "date-fns";
+import { useRouter } from "next/navigation";
 
 export default function PublicDocs() {
   const publicDocs = publicDocuments;
@@ -40,6 +41,7 @@ export default function PublicDocs() {
       setCurrentPage(totalPages);
     }
   }, [currentPage, totalPages]);
+  const router = useRouter();
 
   return (
     <>
@@ -74,10 +76,9 @@ export default function PublicDocs() {
               <TableRow
                 key={item.id}
                 className="cursor-pointer hover:bg-muted/50"
-                // onClick={() => {
-                //   setSelectedFeedback(item);
-                //   setDetailOpen(true);
-                // }}
+                onClick={() => {
+                  router.push(`/danh-sach-van-ban-cong-khai/xem-chi-tiet/${item.id}`);
+                }}
               >
                 <TableCell className="font-medium text-center py-3">
                   {startIndex + idx + 1}

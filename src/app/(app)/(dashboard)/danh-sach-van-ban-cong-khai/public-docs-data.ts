@@ -16,7 +16,8 @@ export const publicDocuments: PublicDocument[] = [
     co_quan_ban_hanh: "HĐND tỉnh Thanh Hóa",
     loai_van_ban: "Chỉ thị",
     linh_vuc: "Lao động",
-    tieu_de: "VỀ VIỆC BAN HÀNH QUY ĐỊNH QUẢN LÝ LAO ĐỘNG TRÊN ĐỊA BÀN TỈNH",
+    tieu_de:
+      "VỀ VIỆC SỬA ĐỔI NGHỊ QUYẾT SỐ 176/2021/NQ-HĐND NGÀY 10 THÁNG 12 NĂM 2021 CỦA HỘI ĐỒNG NHÂN DÂN TỈNH",
   },
   {
     id: "4082a1b2-5d7b-4f07-a786-7912bbb7288d",
