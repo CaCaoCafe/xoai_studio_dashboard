@@ -1,34 +1,47 @@
-
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { getSession } from "@/lib/session";
 
 function joinUrl(base: string, path: string) {
   return `${base.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
 }
 
-async function handler(req: NextRequest, ctx: { params: { path?: string[] } }) {
-  const path = (ctx.params.path ?? []).join("/");
-  const url = joinUrl(process.env.API_BASE_URL!, path) + req.nextUrl.search;
-
-  console.log("API request to:", url);
+async function handler(
+  req: NextRequest,
+  ctx: { params: Promise<{ path?: string[] }> }
+) {
+  const { path = [] } = await ctx.params;
+  const target =
+    joinUrl(process.env.API_BASE_URL!, path.join("/")) + req.nextUrl.search;
 
   const session = await getSession();
+
   const headers = new Headers(req.headers);
 
-  headers.set(
-    "Authorization",
-    session.accessToken ? `Bearer ${session.accessToken}` : ""
-  );
+  if (session.accessToken)
+    headers.set("Authorization", `Bearer ${session.accessToken}`);
   headers.delete("cookie");
+  headers.delete("host");
 
-  const body = ["GET", "HEAD"].includes(req.method)
-    ? undefined
-    : await req.arrayBuffer();
+  const body =
+    req.method === "GET" || req.method === "HEAD"
+      ? undefined
+      : await req.arrayBuffer();
 
-  const upstream = await fetch(url, { method: req.method, headers, body });
+  const upstream = await fetch(target, {
+    method: req.method,
+    headers,
+    body,
+    cache: "no-store",
+    redirect: "manual",
+  });
 
-  const data = await upstream.json().catch(() => ({}));
-  return NextResponse.json(data, { status: upstream.status });
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers: {
+      "content-type":
+        upstream.headers.get("content-type") ?? "application/octet-stream",
+    },
+  });
 }
 
 export {
@@ -37,4 +50,8 @@ export {
   handler as PUT,
   handler as PATCH,
   handler as DELETE,
+  handler as HEAD,
 };
+
+// optional
+// export const runtime = "edge";
