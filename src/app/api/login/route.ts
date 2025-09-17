@@ -19,7 +19,7 @@ type Me = {
 export async function POST(req: Request) {
   const { email, password } = await req.json();
 
-  const loginRes = await fetch(`${process.env.NEXT_PUBLIC_API}/nguoi-dung/login`, {
+  const loginRes = await fetch(`${process.env.API_BASE_URL}/nguoi-dung/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   // Kéo hồ sơ
   let user: Me | null = null;
   try {
-    const meRes = await fetch(`${process.env.NEXT_PUBLIC_API}/nguoi-dung/me`, {
+    const meRes = await fetch(`${process.env.API_BASE_URL}/nguoi-dung/me`, {
       headers: { Authorization: `Bearer ${access_token}` },
       cache: "no-store",
     });

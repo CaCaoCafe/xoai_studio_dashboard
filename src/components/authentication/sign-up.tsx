@@ -9,6 +9,11 @@ import { Checkbox } from "../ui/checkbox";
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
+  
+  const handleSignUp = async () => {
+    // const session = await getSession();
+    // console.log(session);
+  }
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -41,12 +46,12 @@ export default function SignUpForm() {
           required
         />
 
-        <Input
+        {/* <Input
           type="text"
           placeholder="Số điện thoại"
           className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
           required
-        />
+        /> */}
 
         <div className="relative flex items-center">
           <Input
@@ -106,7 +111,8 @@ export default function SignUpForm() {
           </div>
         </div>
 
-        <Button className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer">
+        <Button className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer"
+          onClick={handleSignUp}>
           Đăng ký
         </Button>
 
