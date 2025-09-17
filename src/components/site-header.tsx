@@ -6,16 +6,20 @@ import QuocHuy from "#/logo.png";
 import Mark from "#/images/mark.png";
 import { Button } from "./ui/button";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import { User } from "@/lib/types";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
@@ -49,8 +53,19 @@ const navigationItems = [
   },
 ];
 
-export default function SiteHeader() {
+interface SiteHeaderProps {
+  user?: User | null;
+}
+
+export default function SiteHeader({ user }: SiteHeaderProps) {
   const pathName = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await fetch("/api/logout", { method: "POST" });
+    // router.push("/dang-nhap");
+    router.refresh();
+  };
 
   return (
     <header className="sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 bg-[#531809] z-50 transition-all duration-300 border-b border-solid border-[#FFD24D]">
@@ -127,23 +142,37 @@ export default function SiteHeader() {
 
       {/* User Component */}
       <div className="flex items-center gap-2">
-        <Button
-          asChild
-          className="bg-transparent hover:bg-transparent text-white w-fit px-3 font-medium"
-        >
-          <Link href="/dang-nhap">Đăng nhập</Link>
-        </Button>
-        <Button
-          asChild
-          className="bg-white text-[#CC5F33] w-fit px-4 font-medium rounded-full"
-        >
-          <Link href="/dang-ky">Đăng ký</Link>
-        </Button>
-        {/* <Avatar>
-          <AvatarImage src="/images/user-account.svg" />
-          <AvatarFallback>N/A</AvatarFallback>
-        </Avatar>
-        <p className="text-white text-sm hidden lg:flex">Nguyễn Tuấn Anh</p> */}
+        {!!user ? (
+          <>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-2 cursor-pointer">
+                <Avatar>
+                  <AvatarImage src="/images/user-account.svg" />
+                  <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
+                </Avatar>
+                <p className="text-white text-sm hidden lg:flex">{user.name}</p>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={handleLogout}>Đăng xuất</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        ) : (
+          <>
+            <Button
+              asChild
+              className="bg-transparent hover:bg-transparent text-white w-fit px-3 font-medium"
+            >
+              <Link href="/dang-nhap">Đăng nhập</Link>
+            </Button>
+            <Button
+              asChild
+              className="bg-white text-[#CC5F33] w-fit px-4 font-medium rounded-full"
+            >
+              <Link href="/dang-ky">Đăng ký</Link>
+            </Button>
+          </>
+        )}
       </div>
 
       <Image
