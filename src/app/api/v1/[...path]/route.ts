@@ -13,6 +13,8 @@ async function handler(
   const target =
     joinUrl(process.env.API_BASE_URL!, path.join("/")) + req.nextUrl.search;
 
+    console.log("API Proxy to:", target);
+
   const session = await getSession();
 
   const headers = new Headers(req.headers);
