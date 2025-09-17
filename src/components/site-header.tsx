@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import QuocHuy from "#/logo.png";
-// import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Mark from "#/images/mark.png";
 import { Button } from "./ui/button";
 import Link from "next/link";
@@ -12,14 +11,13 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { LogOut } from "lucide-react";
 
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
@@ -145,15 +143,20 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
         {!!user ? (
           <>
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 cursor-pointer">
+              <DropdownMenuTrigger className="flex items-center gap-2 cursor-pointer px-2">
                 <Avatar>
                   <AvatarImage src="/images/user-account.svg" />
                   <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
                 </Avatar>
-                <p className="text-white text-sm hidden lg:flex">{user.name}</p>
+                <span className="text-white text-sm line-clamp-1 break-all">
+                  {user.name}
+                </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuItem onClick={handleLogout}>Đăng xuất</DropdownMenuItem>
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut />
+                  Đăng xuất
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </>
