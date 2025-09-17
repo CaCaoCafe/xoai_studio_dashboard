@@ -15,6 +15,25 @@ import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
 import AddNewUserDialog from "./add-new-user-dialog";
 import UserDetailDialog from "./user-detail-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Plus } from "lucide-react";
+import { Input } from "@/components/ui/input";
 
 export type User = {
   ten: string;
@@ -38,6 +57,12 @@ export default function UsersManagerPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
+  const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
+  const [agencyName, setAgencyName] = useState("");
+
+  const [isCreateDepartmentOpen, setIsCreateDepartmentOpen] = useState(false);
+  const [departmentName, setDepartmentName] = useState("");
+
   const [users, setUsers] = useState<User[]>(data as User[]);
   const totalItems = users.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
@@ -50,7 +75,33 @@ export default function UsersManagerPage() {
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Quản lý người dùng</h1>
-          <AddNewUserDialog />
+          <div className="flex flex-wrap items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="rounded-full border-primary text-primary"
+                >
+                  <Plus />
+                  Tùy chọn tạo
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={() => setIsCreateAgencyOpen(true)}>
+                  <Plus className="text-primary" /> Tạo cơ quan
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem
+                  onClick={() => setIsCreateDepartmentOpen(true)}
+                >
+                  <Plus className="text-primary" /> Tạo phòng ban
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <AddNewUserDialog />
+          </div>
         </div>
       </SitebarHeader>
 
@@ -113,11 +164,21 @@ export default function UsersManagerPage() {
         }}
         user={selectedUser}
         options={{
-          quyenHan: Array.from(new Set(users.map((u) => u.quyen_han).filter(Boolean))),
-          phongBan: Array.from(new Set(users.map((u) => u.phong_ban).filter(Boolean))),
-          coQuan: Array.from(new Set(users.map((u) => u.co_quan).filter(Boolean))),
+          quyenHan: Array.from(
+            new Set(users.map((u) => u.quyen_han).filter(Boolean))
+          ),
+          phongBan: Array.from(
+            new Set(users.map((u) => u.phong_ban).filter(Boolean))
+          ),
+          coQuan: Array.from(
+            new Set(users.map((u) => u.co_quan).filter(Boolean))
+          ),
           tinhThanh: ["Thanh Hóa", "Hà Nội", "TP. Hồ Chí Minh"],
-          phuongXa: ["Phường Điện Biên Phủ", "Phường Tràng Tiền", "Xã Đa Phước"],
+          phuongXa: [
+            "Phường Điện Biên Phủ",
+            "Phường Tràng Tiền",
+            "Xã Đa Phước",
+          ],
         }}
         onSave={(updated) => {
           if (selectedIndex === null) return;
@@ -130,6 +191,79 @@ export default function UsersManagerPage() {
           setDetailOpen(false);
         }}
       />
+
+      {/* Create Agency Dialog */}
+      <Dialog open={isCreateAgencyOpen} onOpenChange={setIsCreateAgencyOpen}>
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Tạo cơ quan
+            </DialogTitle>
+            <DialogDescription className="hidden">
+              Nhập tên cơ quan để tạo mới trong hệ thống.
+            </DialogDescription>
+          </DialogHeader>
+
+          <Input
+            placeholder="Tên cơ quan"
+            className="h-14 rounded"
+            value={agencyName}
+            onChange={(e) => setAgencyName(e.target.value)}
+          />
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button
+                className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                onClick={() => {
+                  setIsCreateAgencyOpen(false);
+                  setAgencyName("");
+                }}
+              >
+                Tạo cơ quan
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Department Dialog */}
+      <Dialog
+        open={isCreateDepartmentOpen}
+        onOpenChange={setIsCreateDepartmentOpen}
+      >
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Tạo phòng ban
+            </DialogTitle>
+            <DialogDescription className="hidden">
+              Nhập tên phòng ban để tạo mới trong hệ thống.
+            </DialogDescription>
+          </DialogHeader>
+
+          <Input
+            placeholder="Tên phòng ban"
+            className="h-14 rounded"
+            value={departmentName}
+            onChange={(e) => setDepartmentName(e.target.value)}
+          />
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button
+                className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                onClick={() => {
+                  setIsCreateAgencyOpen(false);
+                  setAgencyName("");
+                }}
+              >
+                Tạo phòng ban
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
