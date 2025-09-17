@@ -11,7 +11,7 @@ export async function api(path: string, init?: RequestInit) {
   const headers = new Headers(init?.headers);
   if (session.accessToken) headers.set("Authorization", `Bearer ${session.accessToken}`);
 
-  const res = await fetch(`${process.env.API_BASE_URL}${path}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API}${path}`, {
     ...init,
     headers,
     cache: "no-store",

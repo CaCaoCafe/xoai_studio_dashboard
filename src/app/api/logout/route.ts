@@ -8,7 +8,7 @@ export async function POST() {
 
   if (token) {
     try {
-      await fetch(`${process.env.API_BASE_URL}/logout`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API}/logout`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
