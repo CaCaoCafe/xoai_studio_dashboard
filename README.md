@@ -15,7 +15,7 @@ Create a `.env` file in the root directory.
 Add the following variables to the `.env` file:
 
  ```
- NEXT_PUBLIC_API=your_api_url
+ API_BASE_URL=your_api_url
  SESSION_PASSWORD=your_session_password
  ```
 

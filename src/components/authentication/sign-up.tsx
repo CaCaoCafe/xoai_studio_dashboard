@@ -2,16 +2,90 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Checkbox } from "../ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "../ui/form";
+import { toast } from "sonner";
+
+const SignUpSchema = z
+  .object({
+    email: z.string().min(1, "Vui lòng nhập email").email("Email không hợp lệ"),
+    fullName: z.string().min(1, "Vui lòng nhập họ tên"),
+    password: z.string().min(6, "Mật khẩu tối thiểu 6 ký tự"),
+    confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu"),
+    terms: z.boolean().refine((v) => v === true, {
+      message: "Bạn phải đồng ý với Quy ước sử dụng",
+    }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Mật khẩu không khớp",
+  });
+
+type SignUpValues = z.infer<typeof SignUpSchema>;
 
 export default function SignUpForm() {
   const [showPassword, setShowPassword] = useState(false);
 
+  const form = useForm<SignUpValues>({
+    resolver: zodResolver(SignUpSchema),
+    defaultValues: {
+      email: "",
+      fullName: "",
+      password: "",
+      confirmPassword: "",
+      terms: false,
+    },
+  });
+
+  const [isLoading, setIsLoading] = useState(false);
+
   const togglePasswordVisibility = () => {
-    setShowPassword(!showPassword);
+    setShowPassword((v) => !v);
+  };
+
+  const onSubmit = async (values: SignUpValues) => {
+    console.log("Sign up values", values);
+    setIsLoading(true);
+
+    const res = await fetch("/api/v1/nguoi-dung/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: values.email,
+        ten: values.fullName,
+        password: values.password,
+      }),
+    });
+
+    setIsLoading(false);
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      const error = data?.error ?? "Có lỗi xảy ra, vui lòng thử lại.";
+      toast.error(error);
+      return;
+    }
+
+    return toast.success("Đăng ký thành công!", {
+      action: {
+        label: "Đăng nhập ngay",
+        onClick: () => {
+          window.location.href = "/dang-nhap";
+        },
+      },
+    });
   };
 
   return (
@@ -26,99 +100,165 @@ export default function SignUpForm() {
         </div>
       </div>
 
-      <div className="w-full space-y-10">
-        <Input
-          type="text"
-          placeholder="Email"
-          className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-          required
-        />
-
-        <Input
-          type="text"
-          placeholder="Họ tên"
-          className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-          required
-        />
-
-        <Input
-          type="text"
-          placeholder="Số điện thoại"
-          className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-          required
-        />
-
-        <div className="relative flex items-center">
-          <Input
-            type={showPassword ? "text" : "password"}
-            placeholder="Mật khẩu"
-            className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-            required
-          />
-          <Button
-            size="icon"
-            variant="ghost"
-            className="absolute right-2 top-1/2 -translate-y-1/2"
-            onClick={togglePasswordVisibility}
-            type="button"
-          >
-            {showPassword ? (
-              <EyeOff className="size-6" />
-            ) : (
-              <Eye className="size-6" />
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="w-full space-y-10"
+        >
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem className="gap-0">
+                <FormControl>
+                  <Input
+                    type="text"
+                    placeholder="Email"
+                    className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
+                    // required
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
             )}
-          </Button>
-        </div>
-
-        <div className="relative flex items-center">
-          <Input
-            type={showPassword ? "text" : "password"}
-            placeholder="Nhập lại mật khẩu"
-            className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-            required
           />
-          <Button
-            size="icon"
-            variant="ghost"
-            className="absolute right-2 top-1/2 -translate-y-1/2"
-            onClick={togglePasswordVisibility}
-            type="button"
-          >
-            {showPassword ? (
-              <EyeOff className="size-6" />
-            ) : (
-              <Eye className="size-6" />
+
+          <FormField
+            control={form.control}
+            name="fullName"
+            render={({ field }) => (
+              <FormItem className="gap-0">
+                <FormControl>
+                  <Input
+                    type="text"
+                    placeholder="Họ tên"
+                    className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
+                    // required
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
             )}
-          </Button>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Checkbox
-            id="terms"
-            className="border-2 border-[#3D3C3E] rounded-xs"
           />
-          <div className="text-base font-normal">
-            Bạn xác nhận rằng bạn đã đọc và đồng ý với{" "}
-            <Link href="#" className="text-[#276FFF] underline">
-              Quy ước sử dụng
-            </Link>{" "}
-            của Trợ lý ảo AI.
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem className="gap-0">
+                <div className="relative flex items-center">
+                  <FormControl>
+                    <Input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Mật khẩu"
+                      className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
+                      // required
+                      {...field}
+                    />
+                  </FormControl>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute right-2 top-1/2 -translate-y-1/2"
+                    onClick={togglePasswordVisibility}
+                    type="button"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="size-6" />
+                    ) : (
+                      <Eye className="size-6" />
+                    )}
+                  </Button>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem className="gap-0">
+                <div className="relative flex items-center">
+                  <FormControl>
+                    <Input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Nhập lại mật khẩu"
+                      className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
+                      // required
+                      {...field}
+                    />
+                  </FormControl>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="absolute right-2 top-1/2 -translate-y-1/2"
+                    onClick={togglePasswordVisibility}
+                    type="button"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="size-6" />
+                    ) : (
+                      <Eye className="size-6" />
+                    )}
+                  </Button>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="terms"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id="terms"
+                      className="border-2 border-[#3D3C3E] rounded-xs"
+                      checked={!!field.value}
+                      onCheckedChange={(checked) =>
+                        field.onChange(checked === true)
+                      }
+                    />
+                    <div className="text-base font-normal">
+                      Bạn xác nhận rằng bạn đã đọc và đồng ý với{" "}
+                      <Link href="#" className="text-[#276FFF] underline">
+                        Quy ước sử dụng
+                      </Link>{" "}
+                      của Trợ lý ảo AI.
+                    </div>
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Button
+            type="submit"
+            className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer"
+            disabled={isLoading}
+          >
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isLoading ? "Đang đăng ký..." : "Đăng ký"}
+          </Button>
+
+          <div className="w-full text-center justify-center text-sm">
+            <span className="text-[#1D1B2099]">
+              Phát triển và vận hành bởi{" "}
+              <strong className="text-black">
+                AI Luật - Trợ lý AI LuatVietnam.vn
+              </strong>
+            </span>
           </div>
-        </div>
-
-        <Button className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer">
-          Đăng ký
-        </Button>
-
-        <div className="w-full text-center justify-center text-sm">
-          <span className="text-[#1D1B2099]">
-            Phát triển và vận hành bởi{" "}
-            <strong className="text-black">
-              AI Luật - Trợ lý AI LuatVietnam.vn
-            </strong>
-          </span>
-        </div>
-      </div>
+        </form>
+      </Form>
     </div>
   );
 }

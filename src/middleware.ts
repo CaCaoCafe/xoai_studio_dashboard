@@ -12,8 +12,7 @@ export function middleware(req: NextRequest) {
     pathname === "/favicon.ico" ||
     pathname.startsWith("/icon") ||
     pathname.startsWith("/images") ||
-    pathname.startsWith("/api/login") ||
-    pathname.startsWith("/api/logout") ||
+    pathname.startsWith("/api/") ||
     /\.[\w]+$/.test(pathname)
   ) {
     return NextResponse.next();
