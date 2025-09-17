@@ -1,0 +1,19 @@
+const errorMessages: Record<string, string> = {
+  "INVALID_CREDENTIALS": "Tài khoản hoặc mật khẩu không chính xác.",
+  "value is not a valid email address: An email address must have an @-sign.":"Email không hợp lệ.",
+};
+
+interface ValidationError {
+  loc: any[];
+  msg: string;
+  type: string;
+}
+
+export const getErrorMessage = (error: string | ValidationError[]): string => {
+  if (typeof error === "string") {
+    return errorMessages[error] || error;
+  }
+  return errorMessages[error[0].msg] || error[0].msg;
+};
+
+export default errorMessages;

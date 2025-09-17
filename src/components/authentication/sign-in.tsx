@@ -9,14 +9,31 @@ import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "../ui/form";
+import { getErrorMessage } from "@/lib/error-message";
 
 export default function SignInForm() {
   const router = useRouter();
   const sp = useSearchParams();
   const redirect = sp.get("redirect") ?? "/";
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const SignInSchema = z.object({
+    email: z.string().min(1, "Vui lòng nhập email"),
+    password: z.string().min(1, "Vui lòng nhập mật khẩu"),
+  });
+
+  type SignInValues = z.infer<typeof SignInSchema>;
+
+  const form = useForm<SignInValues>({
+    resolver: zodResolver(SignInSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -25,24 +42,24 @@ export default function SignInForm() {
     setShowPassword(!showPassword);
   };
 
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function onSubmit(values: SignInValues) {
     setSubmitting(true);
     setError(null);
 
     const res = await fetch("/api/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: values.email, password: values.password }),
     });
 
     setSubmitting(false);
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      setError(data?.error ?? "Có lỗi xảy ra, vui lòng thử lại.");
-      
-      toast.error(error);
+      const message = data?.error ?? "Có lỗi xảy ra, vui lòng thử lại.";
+      setError(message);
+      // console.log(message);
+      toast.error(getErrorMessage(message));
       return;
     }
     router.push(redirect);
@@ -61,41 +78,62 @@ export default function SignInForm() {
           </Link>
         </div>
       </div>
-      <form onSubmit={onSubmit}>
-        <div className="w-full space-y-10">
-          <Input
-            type="text"
-            // type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
-            className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-            required
-          />
-
-          <div className="relative flex items-center">
-            <Input
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              type={showPassword ? "text" : "password"}
-              placeholder="Mật khẩu"
-              className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-              required
-            />
-            <Button
-              size="icon"
-              variant="ghost"
-              className="absolute right-2 top-1/2 -translate-y-1/2"
-              onClick={togglePasswordVisibility}
-              type="button"
-            >
-              {showPassword ? (
-                <EyeOff className="size-6" />
-              ) : (
-                <Eye className="size-6" />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <div className="w-full space-y-10">
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem className="gap-0">
+                  <FormControl>
+                    <Input
+                      type="text"
+                      // type="email"
+                      placeholder="Email"
+                      className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
+                      // required
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
               )}
-            </Button>
-          </div>
+            />
+
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem className="gap-0">
+                  <div className="relative flex items-center">
+                    <FormControl>
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Mật khẩu"
+                        className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
+                        // required
+                        {...field}
+                      />
+                    </FormControl>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="absolute right-2 top-1/2 -translate-y-1/2"
+                      onClick={togglePasswordVisibility}
+                      type="button"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-6" />
+                      ) : (
+                        <Eye className="size-6" />
+                      )}
+                    </Button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
           <div className="flex flex-wrap justify-between items-center">
             <div className="flex items-center gap-3">
@@ -133,8 +171,9 @@ export default function SignInForm() {
               </strong>
             </span>
           </div>
-        </div>
-      </form>
+          </div>
+        </form>
+      </Form>
     </div>
   );
 }
