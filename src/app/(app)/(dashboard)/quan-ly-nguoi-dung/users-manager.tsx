@@ -10,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import data from "./danh_sach_nguoi_dung.json";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
 import AddNewUserDialog from "./add-new-user-dialog";
@@ -32,10 +31,24 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
 import { getAllUsers } from "@/lib/data/nguoi-dung";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
+import { createAgency } from "@/lib/data/co-quan";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/error-message";
 
 export type User = {
   ten: string;
@@ -58,23 +71,18 @@ interface UsersManagerPageProps {
 
 export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const PAGE_SIZE = 20;
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
-  const [agencyName, setAgencyName] = useState("");
-
   const [isCreateDepartmentOpen, setIsCreateDepartmentOpen] = useState(false);
   const [departmentName, setDepartmentName] = useState("");
 
-  const {
-    data: data2,
-    error,
-    isLoading,
-  } = useSWR(
-    ["nguoi-dung", page, PAGE_SIZE],
+  const { data, error, isLoading } = useSWR(
+    ["nguoi-dung", currentPage, PAGE_SIZE],
     ([, page, size]) => getAllUsers(page, size),
     {
       revalidateOnFocus: false,
@@ -82,12 +90,53 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
     }
   );
 
-  const [users, setUsers] = useState<User[]>(data as User[]);
-  const totalItems = users.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
-  const pagedData = users.slice(startIndex, endIndex);
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(`/quan-ly-nguoi-dung?trang=${newPage}`);
+  };
+
+  // Validation schema for create agency
+  const createAgencySchema = z.object({
+    ten_co_quan: z
+      .string()
+      .min(1, "Vui lòng nhập tên cơ quan")
+      .max(100, "Tên cơ quan tối đa 100 ký tự")
+      .transform((s) => s.trim()),
+  });
+
+  type CreateAgencyValues = z.infer<typeof createAgencySchema>;
+
+  const agencyForm = useForm<CreateAgencyValues>({
+    resolver: zodResolver(createAgencySchema),
+    defaultValues: { ten_co_quan: "" },
+  });
+  const [creatingAgency, setCreatingAgency] = useState(false);
+
+  const handleCreateAgency = async (values: CreateAgencyValues) => {
+    setCreatingAgency(true);
+    try {
+      const payload = {
+        ten_co_quan: values.ten_co_quan.trim(),
+      };
+      await createAgency(payload);
+      toast.success("Tạo cơ quan thành công");
+      setIsCreateAgencyOpen(false);
+      agencyForm.reset();
+    } catch (err: any) {
+      console.log(err);
+      const message = getErrorMessage(
+        err.response.data.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    } finally {
+      setCreatingAgency(false);
+    }
+  };
 
   return (
     <>
@@ -130,68 +179,99 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             <TableHead className="w-[60px] text-center">STT</TableHead>
             <TableHead>Tên</TableHead>
             <TableHead>Quyền hạn</TableHead>
-            <TableHead>Phòng Ban</TableHead>
             <TableHead>Cơ Quan</TableHead>
-            <TableHead>Ngày sinh</TableHead>
+            <TableHead>Phòng Ban</TableHead>
+            <TableHead>Chức vụ</TableHead>
+            <TableHead>Email</TableHead>
             <TableHead>Số điện thoại</TableHead>
-            <TableHead>Thời gian công tác</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {pagedData.map((item, idx) => (
-            <TableRow
-              key={`${item.so_dien_thoai}-${idx}`}
-              className="cursor-pointer hover:bg-muted/50"
-              onClick={() => {
-                const absoluteIndex = startIndex + idx;
-                setSelectedIndex(absoluteIndex);
-                setSelectedUser(users[absoluteIndex]);
-                setDetailOpen(true);
-              }}
-            >
-              <TableCell className="font-medium text-center">
-                {startIndex + idx + 1}
+          {isLoading && (
+            <TableRow>
+              <TableCell
+                colSpan={8}
+                className="text-center py-6 text-muted-foreground"
+              >
+                Đang tải...
               </TableCell>
-              <TableCell>{item.ten}</TableCell>
-              <TableCell>{item.quyen_han}</TableCell>
-              <TableCell>{item.phong_ban}</TableCell>
-              <TableCell>{item.co_quan}</TableCell>
-              <TableCell>{item.ngay_sinh}</TableCell>
-              <TableCell>{item.so_dien_thoai}</TableCell>
-              <TableCell>{item.thoi_gian_cong_tac}</TableCell>
             </TableRow>
-          ))}
+          )}
+          {error && (
+            <TableRow>
+              <TableCell colSpan={8} className="text-center py-6 text-red-500">
+                Có lỗi xảy ra, vui lòng thử lại sau.
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading && !error && data?.nguoi_dung?.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={8} className="text-center py-6">
+                Không có dữ liệu
+              </TableCell>
+            </TableRow>
+          )}
+          {data?.nguoi_dung?.map((nguoi, idx) => {
+            const rowIndex = startIndex + idx + 1;
+            return (
+              <TableRow
+                key={nguoi.id}
+                className="hover:bg-muted/50"
+                // onClick handler kept for future detail dialog when API shape is integrated
+                onClick={() => {
+                  // Placeholder: adapt UserDetailDialog later if needed
+                  setSelectedIndex(idx);
+                  setSelectedUser({
+                    ten: nguoi.ten,
+                    quyen_han: "-",
+                    phong_ban: "-",
+                    co_quan: nguoi.co_quan_id || "-",
+                    ngay_sinh: "-",
+                    so_dien_thoai: "-",
+                    thoi_gian_cong_tac: nguoi.thoi_gian_tao,
+                  });
+                  setDetailOpen(true);
+                }}
+              >
+                <TableCell className="font-medium text-center">
+                  {rowIndex}
+                </TableCell>
+                <TableCell>{nguoi.ten || "-"}</TableCell>
+                <TableCell>-</TableCell>
+                <TableCell>{nguoi.co_quan_id || "-"}</TableCell>
+                <TableCell>-</TableCell>
+                <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
+                <TableCell>{nguoi.email || "-"}</TableCell>
+                <TableCell>-</TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
 
       {/* pagination */}
-      <div className="mt-4 flex justify-center p-6">
-        <PaginationControl
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-center p-6">
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
 
+      {/* Detail dialog currently kept but without dynamic list-based options */}
       <UserDetailDialog
         open={detailOpen}
         onOpenChange={(open) => {
-          if (!open) {
-            setSelectedIndex(null);
-          }
+          if (!open) setSelectedIndex(null);
           setDetailOpen(open);
         }}
         user={selectedUser}
         options={{
-          quyenHan: Array.from(
-            new Set(users.map((u) => u.quyen_han).filter(Boolean))
-          ),
-          phongBan: Array.from(
-            new Set(users.map((u) => u.phong_ban).filter(Boolean))
-          ),
-          coQuan: Array.from(
-            new Set(users.map((u) => u.co_quan).filter(Boolean))
-          ),
+          quyenHan: [],
+          phongBan: [],
+          coQuan: [],
           tinhThanh: ["Thanh Hóa", "Hà Nội", "TP. Hồ Chí Minh"],
           phuongXa: [
             "Phường Điện Biên Phủ",
@@ -199,50 +279,65 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             "Xã Đa Phước",
           ],
         }}
-        onSave={(updated) => {
-          if (selectedIndex === null) return;
-          setUsers((prev) => {
-            const next = [...prev];
-            next[selectedIndex] = updated;
-            return next;
-          });
-          setSelectedUser(updated);
+        onSave={() => {
+          // Saving disabled until full integration with API mutation implemented
           setDetailOpen(false);
         }}
       />
 
       {/* Create Agency Dialog */}
-      <Dialog open={isCreateAgencyOpen} onOpenChange={setIsCreateAgencyOpen}>
+      <Dialog
+        open={isCreateAgencyOpen}
+        onOpenChange={(open) => {
+          setIsCreateAgencyOpen(open);
+          if (!open) agencyForm.reset();
+        }}
+      >
         <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
               Tạo cơ quan
             </DialogTitle>
             <DialogDescription className="hidden">
-              Nhập tên cơ quan để tạo mới trong hệ thống.
+              Nhập thông tin để tạo mới cơ quan trong hệ thống.
             </DialogDescription>
           </DialogHeader>
 
-          <Input
-            placeholder="Tên cơ quan"
-            className="h-14 rounded"
-            value={agencyName}
-            onChange={(e) => setAgencyName(e.target.value)}
-          />
+          <Form {...agencyForm}>
+            <form
+              onSubmit={agencyForm.handleSubmit(handleCreateAgency)}
+              className="space-y-6"
+            >
+              <FormField
+                control={agencyForm.control}
+                name="ten_co_quan"
+                render={({ field }) => (
+                  <FormItem className="gap-1">
+                    <FormControl>
+                      <Input
+                        placeholder="Tên cơ quan"
+                        className="h-14 rounded"
+                        disabled={creatingAgency}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button
-                className="bg-primary text-white hover:bg-primary/90 rounded-full"
-                onClick={() => {
-                  setIsCreateAgencyOpen(false);
-                  setAgencyName("");
-                }}
-              >
-                Tạo cơ quan
-              </Button>
-            </DialogClose>
-          </DialogFooter>
+              <DialogFooter className="pt-2">
+                <Button
+                  type="submit"
+                  disabled={creatingAgency}
+                  className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                >
+                  {creatingAgency && <Loader2 className="animate-spin" />}
+                  {creatingAgency ? "Đang tạo..." : "Tạo cơ quan"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 
@@ -274,7 +369,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                 className="bg-primary text-white hover:bg-primary/90 rounded-full"
                 onClick={() => {
                   setIsCreateAgencyOpen(false);
-                  setAgencyName("");
+                  setDepartmentName("");
                 }}
               >
                 Tạo phòng ban

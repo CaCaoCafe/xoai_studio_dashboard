@@ -1,5 +1,6 @@
 const errorMessages: Record<string, string> = {
   "INVALID_CREDENTIALS": "Tài khoản hoặc mật khẩu không chính xác.",
+  "TEN_CO_QUAN_EXISTS": "Tên cơ quan đã tồn tại, hãy chọn tên khác.",
   "value is not a valid email address: An email address must have an @-sign.":"Email không hợp lệ.",
 };
 

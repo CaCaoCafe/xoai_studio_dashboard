@@ -20,6 +20,15 @@ export type TatCaNguoiDungResponse = {
   size: number;
 };
 
+export type TaoNguoiDungPayload = {
+  email: string;
+  password: string;
+  ten: string;
+  chuc_vu?: string;
+  gioi_tinh?: string;
+  co_quan_id?: string;
+};
+
 export async function getAllUsers(
   page?: number,
   size?: number
@@ -30,5 +39,12 @@ export async function getAllUsers(
   const queryString = params.toString() ? `?${params.toString()}` : "";
 
   const res = await axiosInstance.get(`/nguoi-dung/${queryString}`);
+  return res.data;
+}
+
+export async function createUser(
+  payload: TaoNguoiDungPayload
+): Promise<NguoiDung> {
+  const res = await axiosInstance.post("/nguoi-dung/", payload);
   return res.data;
 }

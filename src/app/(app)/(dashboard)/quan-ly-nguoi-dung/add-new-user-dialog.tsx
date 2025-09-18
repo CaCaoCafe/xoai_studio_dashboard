@@ -37,6 +37,14 @@ export default function AddNewUserDialog() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
           <div className="grid grid-cols-1 gap-3 md:gap-6">
             <Input
+              placeholder="Email"
+              className="rounded md:h-14 border-[#0000003B]"
+            />
+            <Input
+              placeholder="Mật khẩu"
+              className="rounded md:h-14 border-[#0000003B]"
+            />
+            <Input
               placeholder="Họ và tên"
               className="rounded md:h-14 border-[#0000003B]"
             />
@@ -50,14 +58,10 @@ export default function AddNewUserDialog() {
               </SelectContent>
             </Select>
 
-            <DatePicker
+            {/* <DatePicker
               className="w-full md:h-14 border-[#0000003B] justify-between rounded"
               placeholder="Ngày sinh"
-            />
-            <Input
-              placeholder="Số điện thoại"
-              className="rounded md:h-14 border-[#0000003B]"
-            />
+            /> */}
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:gap-6">
@@ -83,7 +87,12 @@ export default function AddNewUserDialog() {
               placeholder="Địa chỉ"
               className="rounded md:h-14 border-[#0000003B]"
             />
-            <Select>
+
+            <Input
+              placeholder="Số điện thoại"
+              className="rounded md:h-14 border-[#0000003B]"
+            />
+            {/* <Select>
               <SelectTrigger className="w-full md:h-14! rounded border-[#0000003B]">
                 <SelectValue placeholder="Quyền hạn" />
               </SelectTrigger>
@@ -91,7 +100,7 @@ export default function AddNewUserDialog() {
                 <SelectItem value="quan_tri_vien">Quản trị viên</SelectItem>
                 <SelectItem value="can_bo">Cán bộ</SelectItem>
               </SelectContent>
-            </Select>
+            </Select> */}
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:gap-6">
