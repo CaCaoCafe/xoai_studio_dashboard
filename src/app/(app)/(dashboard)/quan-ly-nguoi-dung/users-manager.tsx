@@ -34,6 +34,8 @@ import {
 } from "@/components/ui/dialog";
 import { Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import useSWR from "swr";
+import { getAllUsers } from "@/lib/data/nguoi-dung";
 
 export type User = {
   ten: string;
@@ -50,9 +52,13 @@ export type User = {
   phuong_xa?: string;
 };
 
-export default function UsersManagerPage() {
+interface UsersManagerPageProps {
+  page: number;
+}
+
+export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const PAGE_SIZE = 20;
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(page);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -62,6 +68,19 @@ export default function UsersManagerPage() {
 
   const [isCreateDepartmentOpen, setIsCreateDepartmentOpen] = useState(false);
   const [departmentName, setDepartmentName] = useState("");
+
+  const {
+    data: data2,
+    error,
+    isLoading,
+  } = useSWR(
+    ["nguoi-dung", page, PAGE_SIZE],
+    ([, page, size]) => getAllUsers(page, size),
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+    }
+  );
 
   const [users, setUsers] = useState<User[]>(data as User[]);
   const totalItems = users.length;

@@ -34,7 +34,7 @@ async function handler(
     headers,
     body,
     cache: "no-store",
-    redirect: "manual",
+    redirect: "follow",
   });
 
   return new Response(upstream.body, {
