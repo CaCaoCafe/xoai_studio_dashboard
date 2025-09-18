@@ -41,6 +41,7 @@ export default function AddNewUserDialog() {
               className="rounded md:h-14 border-[#0000003B]"
             />
             <Input
+              type="password"
               placeholder="Mật khẩu"
               className="rounded md:h-14 border-[#0000003B]"
             />
