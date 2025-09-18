@@ -8,7 +8,7 @@ export async function POST() {
 
   if (token) {
     try {
-      await fetch(`${process.env.API_BASE_URL}/logout`, {
+      await fetch(`${process.env.API_BASE_URL}/nguoi-dung/logout`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
