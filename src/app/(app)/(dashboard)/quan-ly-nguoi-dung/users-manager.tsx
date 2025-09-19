@@ -172,7 +172,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           {isLoading && (
             <TableRow>
               <TableCell
-                colSpan={8}
+                colSpan={6}
                 className="text-center py-6 text-muted-foreground"
               >
                 Đang tải...
@@ -181,14 +181,14 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           )}
           {error && (
             <TableRow>
-              <TableCell colSpan={8} className="text-center py-6 text-red-500">
+              <TableCell colSpan={6} className="text-center py-6 text-red-500">
                 Có lỗi xảy ra, vui lòng thử lại sau.
               </TableCell>
             </TableRow>
           )}
           {!isLoading && !error && data?.nguoi_dung?.length === 0 && (
             <TableRow>
-              <TableCell colSpan={8} className="text-center py-6">
+              <TableCell colSpan={6} className="text-center py-6">
                 Không có dữ liệu
               </TableCell>
             </TableRow>
