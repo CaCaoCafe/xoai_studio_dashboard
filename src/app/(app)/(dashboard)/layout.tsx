@@ -18,6 +18,7 @@ export default function HomeLayout({
       <AppSidebar variant="inset" />
       <SidebarInset>
         {/* <SitebarHeader /> */}
+        {/* {children} */}
         <div className="@container/main flex flex-1 flex-col">
           {children}
         </div>

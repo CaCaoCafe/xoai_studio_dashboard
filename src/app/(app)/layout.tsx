@@ -19,9 +19,9 @@ export default async function HomeLayout({
         <SiteHeader user={s.user} />
         <div className="flex-1 mt-2">{children}</div>
 
-        <div className="flex-1 content-end z-20">
+        {/* <div className="flex-1 content-end z-20">
           <SiteFooter />
-        </div>
+        </div> */}
       </main>
     </AuthProvider>
   );

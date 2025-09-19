@@ -54,11 +54,6 @@ const data = {
       icon: IconMessageStar,
     },
     {
-      name: "Lịch sử hội thoại",
-      url: "/lich-su-hoi-thoai",
-      icon: IconHistory,
-    },
-    {
       name: "Cấu hình trợ lý ảo AI",
       url: "/cau-hinh-ai",
       icon: IconBrain,

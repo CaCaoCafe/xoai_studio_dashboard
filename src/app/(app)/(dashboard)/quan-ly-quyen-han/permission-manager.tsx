@@ -2,13 +2,6 @@
 
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Plus } from "lucide-react";
 import {
   Table,
@@ -31,24 +24,82 @@ import {
 import { Input } from "@/components/ui/input";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
+import { createPermission, getPermissions } from "@/lib/data/quyen-han";
+import useSWR from "swr";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/error-message";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 
-export default function PermissionManagerPage() {
-  const PAGE_SIZE = 20;
-  const [currentPage, setCurrentPage] = useState(1);
+interface PermissionManagerPageProps {
+  page: number;
+}
+
+export default function PermissionManagerPage({ page }: PermissionManagerPageProps) {
+  const PAGE_SIZE = 10;
+  const [currentPage, setCurrentPage] = useState(page);
+  const router = useRouter();
 
   const [isCreatePermOpen, setIsCreatePermOpen] = useState(false);
-  const [permName, setPermName] = useState("");
-  const [permDesc, setPermDesc] = useState("");
+  // shadcn form schema & setup
+  const createPermSchema = z.object({
+    ten: z
+      .string()
+      .trim()
+      .min(1, "Vui lòng nhập tên quyền")
+      .max(100, "Tên quyền tối đa 100 ký tự"),
+    mo_ta: z
+      .string()
+      .trim()
+      .max(150, "Mô tả tối đa 150 ký tự")
+      .optional()
+      .or(z.literal("")),
+  });
+  type CreatePermValues = z.infer<typeof createPermSchema>;
+  const permForm = useForm<CreatePermValues>({
+    resolver: zodResolver(createPermSchema),
+    defaultValues: { ten: "", mo_ta: "" },
+  });
 
+  const { data, error, isLoading, mutate } = useSWR(
+      ["quyen-han", currentPage, PAGE_SIZE],
+      ([, page, size]) => getPermissions(page, size),
+      {
+        revalidateOnFocus: false,
+        shouldRetryOnError: false,
+      }
+    );
 
-  // const totalItems = perms.length;
-  // const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  // const startIndex = (currentPage - 1) * PAGE_SIZE;
-  // const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
-  // const pagedData = perms.slice(startIndex, endIndex);
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(`/quan-ly-quyen-han?trang=${newPage}`);
+  };
+
+  const handleCreatePerm = async (values: CreatePermValues) => {
+    const ten = values.ten.trim();
+    const mo_ta = values.mo_ta?.toString().trim();
+    try {
+      await createPermission({ ten, mo_ta: mo_ta ? mo_ta : undefined });
+      toast.success("Tạo quyền thành công");
+      setIsCreatePermOpen(false);
+      permForm.reset();
+      await mutate();
+    } catch (err: any) {
+      const message = getErrorMessage(
+        err?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    }
+  };
   return (
     <>
       <SitebarHeader>
@@ -65,7 +116,13 @@ export default function PermissionManagerPage() {
       </SitebarHeader>
 
       {/* Create Perm Dialog */}
-      <Dialog open={isCreatePermOpen} onOpenChange={setIsCreatePermOpen}>
+      <Dialog
+        open={isCreatePermOpen}
+        onOpenChange={(open) => {
+          setIsCreatePermOpen(open);
+          if (!open) permForm.reset();
+        }}
+      >
         <DialogContent className="sm:max-w-[700px]">
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
@@ -76,35 +133,63 @@ export default function PermissionManagerPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <Input
-            placeholder="Tên quyền"
-            className="h-14 rounded border-[#0000003B]"
-            value={permName}
-            onChange={(e) => setPermName(e.target.value)}
-          />
+          <Form {...permForm}>
+            <form
+              onSubmit={permForm.handleSubmit(handleCreatePerm)}
+              className="space-y-6"
+            >
+              <FormField
+                control={permForm.control}
+                name="ten"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        placeholder="Tên quyền"
+                        className="h-12 rounded border-[#0000003B]"
+                        disabled={permForm.formState.isSubmitting}
+                        maxLength={100}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <Input
-            placeholder="Mô tả"
-            className="h-14 rounded border-[#0000003B]"
-            value={permDesc}
-            onChange={(e) => setPermDesc(e.target.value)}
-          />
+              <FormField
+                control={permForm.control}
+                name="mo_ta"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        placeholder="Mô tả"
+                        className="h-12 rounded border-[#0000003B]"
+                        disabled={permForm.formState.isSubmitting}
+                        maxLength={150}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-         
-
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button
-                className="bg-primary text-white hover:bg-primary/90 rounded-full"
-                onClick={() => {
-                  setIsCreatePermOpen(false);
-                  setPermName("");
-                }}
-              >
-                Tạo quyền
-              </Button>
-            </DialogClose>
-          </DialogFooter>
+              <DialogFooter>
+                <Button
+                  type="submit"
+                  className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                  disabled={permForm.formState.isSubmitting}
+                >
+                  {permForm.formState.isSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  {permForm.formState.isSubmitting ? "Đang tạo..." : "Tạo quyền"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 
@@ -117,28 +202,54 @@ export default function PermissionManagerPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {/* {pagedData.map((perm, idx) => (
-            <TableRow key={perm.id}>
-              <TableCell className="text-center font-medium">
-                {startIndex + idx + 1}
-              </TableCell>
-              <TableCell>{perm.ten}</TableCell>
-              <TableCell className="max-w-[800px] whitespace-pre-wrap">
-                {perm.mo_ta}
+          {isLoading && (
+            <TableRow>
+              <TableCell colSpan={3} className="text-center py-6 text-muted-foreground">
+                Đang tải...
               </TableCell>
             </TableRow>
-          ))} */}
+          )}
+          {error && (
+            <TableRow>
+              <TableCell colSpan={3} className="text-center py-6 text-red-500">
+                Có lỗi xảy ra, vui lòng thử lại sau.
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
+            <TableRow>
+              <TableCell colSpan={3} className="text-center py-6">
+                Không có dữ liệu
+              </TableCell>
+            </TableRow>
+          )}
+          {data?.items?.map((perm, idx) => {
+            const size = data?.size ?? PAGE_SIZE;
+            const startIndex = (currentPage - 1) * size;
+            const rowIndex = startIndex + idx + 1;
+            return (
+              <TableRow key={perm.id}>
+                <TableCell className="text-center font-medium">{rowIndex}</TableCell>
+                <TableCell>{perm.ten}</TableCell>
+                <TableCell className="max-w-[800px] whitespace-pre-wrap">
+                  {perm.mo_ta || "-"}
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
 
       {/* pagination */}
-      <div className="mt-4 flex justify-center p-6">
-        {/* <PaginationControl
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        /> */}
-      </div>
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-center p-6">
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
     </>
   );
 }
