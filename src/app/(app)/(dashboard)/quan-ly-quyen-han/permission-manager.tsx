@@ -30,6 +30,10 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 
 interface PermissionManagerPageProps {
   page: number;
@@ -41,9 +45,25 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
   const router = useRouter();
 
   const [isCreatePermOpen, setIsCreatePermOpen] = useState(false);
-  const [permName, setPermName] = useState("");
-  const [permDesc, setPermDesc] = useState("");
-  const [creating, setCreating] = useState(false);
+  // shadcn form schema & setup
+  const createPermSchema = z.object({
+    ten: z
+      .string()
+      .trim()
+      .min(1, "Vui lòng nhập tên quyền")
+      .max(100, "Tên quyền tối đa 100 ký tự"),
+    mo_ta: z
+      .string()
+      .trim()
+      .max(150, "Mô tả tối đa 150 ký tự")
+      .optional()
+      .or(z.literal("")),
+  });
+  type CreatePermValues = z.infer<typeof createPermSchema>;
+  const permForm = useForm<CreatePermValues>({
+    resolver: zodResolver(createPermSchema),
+    defaultValues: { ten: "", mo_ta: "" },
+  });
 
   const { data, error, isLoading, mutate } = useSWR(
       ["quyen-han", currentPage, PAGE_SIZE],
@@ -62,6 +82,23 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
     router.push(`/quan-ly-quyen-han?trang=${newPage}`);
+  };
+
+  const handleCreatePerm = async (values: CreatePermValues) => {
+    const ten = values.ten.trim();
+    const mo_ta = values.mo_ta?.toString().trim();
+    try {
+      await createPermission({ ten, mo_ta: mo_ta ? mo_ta : undefined });
+      toast.success("Tạo quyền thành công");
+      setIsCreatePermOpen(false);
+      permForm.reset();
+      await mutate();
+    } catch (err: any) {
+      const message = getErrorMessage(
+        err?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    }
   };
   return (
     <>
@@ -83,10 +120,7 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
         open={isCreatePermOpen}
         onOpenChange={(open) => {
           setIsCreatePermOpen(open);
-          if (!open && !creating) {
-            setPermName("");
-            setPermDesc("");
-          }
+          if (!open) permForm.reset();
         }}
       >
         <DialogContent className="sm:max-w-[700px]">
@@ -99,55 +133,63 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
             </DialogDescription>
           </DialogHeader>
 
-          <Input
-            placeholder="Tên quyền"
-            className="h-12 rounded border-[#0000003B]"
-            value={permName}
-            onChange={(e) => setPermName(e.target.value)}
-            disabled={creating}
-            maxLength={100}
-          />
-
-          <Input
-            placeholder="Mô tả"
-            className="h-12 rounded border-[#0000003B]"
-            value={permDesc}
-            onChange={(e) => setPermDesc(e.target.value)}
-            disabled={creating}
-            maxLength={255}
-          />
-
-          <DialogFooter>
-            <Button
-              className="bg-primary text-white hover:bg-primary/90 rounded-full"
-              disabled={creating || permName.trim().length === 0}
-              onClick={async () => {
-                const ten = permName.trim();
-                const mo_ta = permDesc.trim();
-                if (ten.length === 0) return;
-                setCreating(true);
-                try {
-                  await createPermission({ ten, mo_ta: mo_ta || undefined });
-                  toast.success("Tạo quyền thành công");
-                  setIsCreatePermOpen(false);
-                  setPermName("");
-                  setPermDesc("");
-                  await mutate();
-                } catch (err: any) {
-                  const message = getErrorMessage(
-                    err?.response?.data?.detail ||
-                      "Có lỗi xảy ra, vui lòng thử lại."
-                  );
-                  toast.error(message);
-                } finally {
-                  setCreating(false);
-                }
-              }}
+          <Form {...permForm}>
+            <form
+              onSubmit={permForm.handleSubmit(handleCreatePerm)}
+              className="space-y-6"
             >
-              {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {creating ? "Đang tạo..." : "Tạo quyền"}
-            </Button>
-          </DialogFooter>
+              <FormField
+                control={permForm.control}
+                name="ten"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        placeholder="Tên quyền"
+                        className="h-12 rounded border-[#0000003B]"
+                        disabled={permForm.formState.isSubmitting}
+                        maxLength={100}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={permForm.control}
+                name="mo_ta"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        placeholder="Mô tả"
+                        className="h-12 rounded border-[#0000003B]"
+                        disabled={permForm.formState.isSubmitting}
+                        maxLength={150}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter>
+                <Button
+                  type="submit"
+                  className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                  disabled={permForm.formState.isSubmitting}
+                >
+                  {permForm.formState.isSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  {permForm.formState.isSubmitting ? "Đang tạo..." : "Tạo quyền"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 

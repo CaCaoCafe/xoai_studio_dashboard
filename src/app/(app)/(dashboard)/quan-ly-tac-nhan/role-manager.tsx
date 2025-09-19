@@ -13,40 +13,112 @@ import {
 } from "@/components/ui/table";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { roles } from "./roles";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
-import { permissions } from "./permissions";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
+import useSWR from "swr";
+import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/error-message";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { createTacNhan, getTacNhans } from "@/lib/data/tac-nhan";
+import { getAllPermissions, QuyenHan } from "@/lib/data/quyen-han";
 
-export default function RoleManagerPage() {
-  const PAGE_SIZE = 20;
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
-  const [agencyName, setAgencyName] = useState("");
+interface RoleManagerPageProps {
+  page: number;
+}
 
-  const [isCreateDepartmentOpen, setIsCreateDepartmentOpen] = useState(false);
-  const [departmentName, setDepartmentName] = useState("");
+export default function RoleManagerPage({ page }: RoleManagerPageProps) {
+  const PAGE_SIZE = 10;
+  const [currentPage, setCurrentPage] = useState(page);
+  const router = useRouter();
 
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState(false);
-  const [roleName, setRoleName] = useState("");
-  const [roleDesc, setRoleDesc] = useState("");
+  const [selectedPerms, setSelectedPerms] = useState<Set<string>>(new Set());
 
-  const totalItems = roles.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
-  const pagedData = roles.slice(startIndex, endIndex);
+  // form schema & setup
+  const createRoleSchema = z.object({
+    ten: z
+      .string()
+      .trim()
+      .min(1, "Vui lòng nhập tên tác nhân")
+      .max(100, "Tên tác nhân tối đa 100 ký tự"),
+    mo_ta: z
+      .string()
+      .trim()
+      .max(150, "Mô tả tối đa 150 ký tự")
+      .optional()
+      .or(z.literal("")),
+  });
+  type CreateRoleValues = z.infer<typeof createRoleSchema>;
+  const roleForm = useForm<CreateRoleValues>({
+    resolver: zodResolver(createRoleSchema),
+    defaultValues: { ten: "", mo_ta: "" },
+  });
+
+  const { data, error, isLoading, mutate } = useSWR(
+    ["tac-nhan", currentPage, PAGE_SIZE],
+    ([, page, size]) => getTacNhans(page, size),
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+    }
+  );
+
+  const { data: allPerms, isLoading: isLoadingPerms, error: permsError } = useSWR(
+    ["quyen-han", "all"],
+    () => getAllPermissions(),
+    { revalidateOnFocus: false, shouldRetryOnError: false }
+  );
+
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(`/quan-ly-tac-nhan?trang=${newPage}`);
+  };
+
+  const togglePerm = (id: string) => {
+    setSelectedPerms((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleCreateRole = async (values: CreateRoleValues) => {
+    const ten = values.ten.trim();
+    const mo_ta = values.mo_ta?.toString().trim();
+    try {
+      await createTacNhan({ ten, mo_ta: mo_ta ? mo_ta : undefined });
+      toast.success("Tạo tác nhân thành công");
+      setIsCreateRoleOpen(false);
+      roleForm.reset();
+      setSelectedPerms(new Set());
+      await mutate();
+    } catch (err: any) {
+      const message = getErrorMessage(
+        err?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    }
+  };
   return (
     <>
       <SitebarHeader>
@@ -63,7 +135,16 @@ export default function RoleManagerPage() {
       </SitebarHeader>
 
       {/* Create Role Dialog */}
-      <Dialog open={isCreateRoleOpen} onOpenChange={setIsCreateRoleOpen}>
+      <Dialog
+        open={isCreateRoleOpen}
+        onOpenChange={(open) => {
+          setIsCreateRoleOpen(open);
+          if (!open) {
+            roleForm.reset();
+            setSelectedPerms(new Set());
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-[700px]">
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
@@ -74,50 +155,92 @@ export default function RoleManagerPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <Input
-            placeholder="Tên tác nhân"
-            className="h-14 rounded border-[#0000003B]"
-            value={roleName}
-            onChange={(e) => setRoleName(e.target.value)}
-          />
-          <Input
-            placeholder="Mô tả"
-            className="h-14 rounded border-[#0000003B]"
-            value={roleDesc}
-            onChange={(e) => setRoleDesc(e.target.value)}
-          />
+          <Form {...roleForm}>
+            <form onSubmit={roleForm.handleSubmit(handleCreateRole)} className="space-y-6">
+              <FormField
+                control={roleForm.control}
+                name="ten"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        placeholder="Tên tác nhân"
+                        className="h-12 rounded border-[#0000003B]"
+                        disabled={roleForm.formState.isSubmitting}
+                        maxLength={100}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <div className="h-[300px] w-full overflow-auto">
-            {permissions.map((permission) => (
-              <div key={permission.id} className="pr-1">
-                <div className="flex items-center justify-between py-4">
-                  <div className="text-sm">
-                    <p className="font-medium">{permission.ten}</p>
-                    <span className="text-muted-foreground">
-                      {permission.mo_ta}
-                    </span>
+              <FormField
+                control={roleForm.control}
+                name="mo_ta"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        placeholder="Mô tả"
+                        className="h-12 rounded border-[#0000003B]"
+                        disabled={roleForm.formState.isSubmitting}
+                        maxLength={150}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="h-[300px] w-full overflow-auto">
+                {isLoadingPerms && (
+                  <div className="flex h-full items-center justify-center text-muted-foreground">
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang tải quyền...
                   </div>
+                )}
+                {permsError && (
+                  <div className="p-4 text-sm text-red-500">Không tải được danh sách quyền.</div>
+                )}
+                {!isLoadingPerms && !permsError && (allPerms?.items?.length ?? 0) === 0 && (
+                  <div className="p-4 text-sm text-muted-foreground">Không có quyền nào.</div>
+                )}
+                {!isLoadingPerms && !permsError && (allPerms?.items ?? []).map((permission: QuyenHan) => (
+                  <div key={permission.id} className="pr-1">
+                    <div className="flex items-center justify-between py-4">
+                      <div className="text-sm">
+                        <p className="font-medium">{permission.ten}</p>
+                        <span className="text-muted-foreground">{permission.mo_ta || "-"}</span>
+                      </div>
 
-                  <Checkbox className="size-6 rounded border-[#0000003B]" />
-                </div>
-                <Separator />
+                      <Checkbox
+                        className="size-6 rounded border-[#0000003B]"
+                        checked={selectedPerms.has(permission.id)}
+                        onCheckedChange={(_) => togglePerm(permission.id)}
+                        disabled={roleForm.formState.isSubmitting}
+                      />
+                    </div>
+                    <Separator />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
 
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button
-                className="bg-primary text-white hover:bg-primary/90 rounded-full"
-                onClick={() => {
-                  setIsCreateRoleOpen(false);
-                  setRoleName("");
-                }}
-              >
-                Tạo tác nhân
-              </Button>
-            </DialogClose>
-          </DialogFooter>
+              <DialogFooter>
+                <Button
+                  type="submit"
+                  className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                  disabled={roleForm.formState.isSubmitting}
+                >
+                  {roleForm.formState.isSubmitting && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  {roleForm.formState.isSubmitting ? "Đang tạo..." : "Tạo tác nhân"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 
@@ -130,28 +253,53 @@ export default function RoleManagerPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {pagedData.map((role, idx) => (
-            <TableRow key={role.id}>
-              <TableCell className="text-center font-medium">
-                {startIndex + idx + 1}
-              </TableCell>
-              <TableCell>{role.ten}</TableCell>
-              <TableCell className="max-w-[800px] whitespace-pre-wrap">
-                {role.mo_ta}
+          {isLoading && (
+            <TableRow>
+              <TableCell colSpan={3} className="text-center py-6 text-muted-foreground">
+                Đang tải...
               </TableCell>
             </TableRow>
-          ))}
+          )}
+          {error && (
+            <TableRow>
+              <TableCell colSpan={3} className="text-center py-6 text-red-500">
+                Có lỗi xảy ra, vui lòng thử lại sau.
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
+            <TableRow>
+              <TableCell colSpan={3} className="text-center py-6">
+                Không có dữ liệu
+              </TableCell>
+            </TableRow>
+          )}
+          {data?.items?.map((role, idx) => {
+            const size = data?.size ?? PAGE_SIZE;
+            const rowIndex = startIndex + idx + 1;
+            return (
+              <TableRow key={role.id}>
+                <TableCell className="text-center font-medium">{rowIndex}</TableCell>
+                <TableCell>{role.ten}</TableCell>
+                <TableCell className="max-w-[800px] whitespace-pre-wrap">
+                  {role.mo_ta || "-"}
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
 
       {/* pagination */}
-      <div className="mt-4 flex justify-center p-6">
-        <PaginationControl
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-center p-6">
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
     </>
   );
 }

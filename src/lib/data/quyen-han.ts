@@ -22,8 +22,8 @@ export type TaoQuyenHanPayload = {
 
 export async function getPermissions(
   page: number = 1,
-  size: number = 10,
-//   search?: string
+  size: number = 10
+  //   search?: string
 ): Promise<TatCaQuyenHanResponse> {
   const res = await axiosInstance.get(`/quyen-han/`, {
     params: {
@@ -33,6 +33,39 @@ export async function getPermissions(
     },
   });
   return res.data;
+}
+
+export async function getAllPermissions(): Promise<TatCaQuyenHanResponse> {
+  const size = 100;
+  let page = 1;
+  let allPermissions: QuyenHan[] = [];
+  let total = 0;
+  let hasMoreData = true;
+  let isFirstRequest = true;
+
+  const sleep = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+
+  while (hasMoreData) {
+    if (!isFirstRequest) {
+      // Wait for 500ms between requests to avoid spamming
+      await sleep(500);
+    } else {
+      isFirstRequest = false;
+    }
+    const res = await getPermissions(page, size);
+    allPermissions = allPermissions.concat(res.items);
+    total = res.total;
+    hasMoreData = page < res.page;
+    page++;
+  }
+
+  return {
+    items: allPermissions,
+    total,
+    page: 1,
+    size: allPermissions.length,
+  };
 }
 
 export async function createPermission(
