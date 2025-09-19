@@ -243,17 +243,6 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           setDetailOpen(open);
         }}
         user={selectedUser}
-        options={{
-          quyenHan: [],
-          phongBan: [],
-          coQuan: [],
-          tinhThanh: ["Thanh Hóa", "Hà Nội", "TP. Hồ Chí Minh"],
-          phuongXa: [
-            "Phường Điện Biên Phủ",
-            "Phường Tràng Tiền",
-            "Xã Đa Phước",
-          ],
-        }}
         onSave={() => {
           // Saving disabled until full integration with API mutation implemented
           setDetailOpen(false);
