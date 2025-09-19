@@ -13,7 +13,7 @@ async function handler(
   const target =
     joinUrl(process.env.API_BASE_URL!, path.join("/")) + req.nextUrl.search;
 
-    console.log("API Proxy to:", target);
+  console.log("API Proxy to:", target);
 
   const session = await getSession();
 
@@ -21,20 +21,19 @@ async function handler(
 
   if (session.accessToken)
     headers.set("Authorization", `Bearer ${session.accessToken}`);
+  
   headers.delete("cookie");
   headers.delete("host");
 
-  const body =
-    req.method === "GET" || req.method === "HEAD"
-      ? undefined
-      : await req.arrayBuffer();
+  const isBodyless = req.method === "GET" || req.method === "HEAD";
+  const body = isBodyless ? undefined : await req.blob();
 
   const upstream = await fetch(target, {
     method: req.method,
     headers,
     body,
     cache: "no-store",
-    redirect: "manual",
+    redirect: "follow",
   });
 
   return new Response(upstream.body, {

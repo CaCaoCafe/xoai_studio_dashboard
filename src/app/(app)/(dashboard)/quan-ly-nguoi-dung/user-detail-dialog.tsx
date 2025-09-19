@@ -13,11 +13,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import type { User } from "./users-manager";
-import { Pencil, PencilIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-picker";
+import { useForm } from "react-hook-form";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Select,
   SelectTrigger,
@@ -36,50 +42,112 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { NguoiDung, updateUser, deleteUser } from "@/lib/data/nguoi-dung";
+import { useEffect, useState } from "react";
+import { CoQuan } from "@/lib/data/co-quan";
+import { useAgencies } from "@/hooks/use-agencies";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/error-message";
+import { useAuth } from "../../auth-provider";
 
 interface UserDetailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user?: User | null;
-  options: {
-    quyenHan: string[];
-    phongBan: string[];
-    coQuan: string[];
-    tinhThanh: string[];
-    phuongXa: string[];
-    gioiTinh?: string[];
-  };
-  onSave: (updated: User) => void;
+  user?: NguoiDung | null;
+  onDelete?: (id: string) => void;
+  onSave: (updated: NguoiDung) => void;
 }
 
 export default function UserDetailDialog({
   open,
   onOpenChange,
   user,
-  options,
+  onDelete,
   onSave,
 }: UserDetailDialogProps) {
   const initials = getInitials(user?.ten || "");
   const [isEditing, setIsEditing] = React.useState(false);
-  const [form, setForm] = React.useState<User | null>(user ?? null);
-  const genderOptions =
-    options.gioiTinh && options.gioiTinh.length > 0
-      ? options.gioiTinh
-      : ["Nam", "Nữ"];
+  const genderOptions = ["Nam", "Nữ"];
+  const { user: authUser } = useAuth();
+
+  type FormValues = {
+    ten: string;
+    gioi_tinh?: string;
+    chuc_vu?: string;
+    co_quan_id?: string;
+  };
+
+  const form = useForm<FormValues>({
+    defaultValues: {
+      ten: user?.ten || "",
+      gioi_tinh: user?.gioi_tinh || undefined,
+      chuc_vu: user?.chuc_vu || "",
+      co_quan_id: user?.co_quan_id || undefined,
+    },
+  });
 
   React.useEffect(() => {
-    setForm(user ?? null);
+    form.reset({
+      ten: user?.ten || "",
+      gioi_tinh: user?.gioi_tinh || undefined,
+      chuc_vu: user?.chuc_vu || "",
+      co_quan_id: user?.co_quan_id || undefined,
+    });
     setIsEditing(false);
   }, [user, open]);
 
-  const update = (patch: Partial<User>) => {
-    setForm((prev) => (prev ? { ...prev, ...patch } : prev));
+  // Load agencies list via shared hook (SWR cache)
+  const { agencies, isLoading: loadingAgencies } = useAgencies();
+
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const onSubmit = async (values: FormValues) => {
+    if (!user) return;
+    setSubmitting(true);
+    try {
+      const updated = await updateUser(user.id, {
+        ten: values.ten.trim(),
+        chuc_vu: values.chuc_vu || undefined,
+        gioi_tinh: values.gioi_tinh || undefined,
+        co_quan_id: values.co_quan_id || undefined,
+      });
+      toast.success("Cập nhật người dùng thành công");
+      onSave(updated);
+      setIsEditing(false);
+    } catch (e: any) {
+      const message = getErrorMessage(
+        e?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleSave = () => {
-    if (!form) return;
-    onSave(form);
-    setIsEditing(false);
+  const handleDelete = async () => {
+    if (!user) return;
+
+    if (authUser?.id === user.id)
+      return toast.error("Không thể xóa chính bạn.");
+
+    setDeleting(true);
+    toast.promise(deleteUser(user.id), {
+      loading: "Đang xử lý...",
+      success: () => {
+        setDeleting(false);
+        onDelete?.(user.id);
+        onOpenChange(false);
+        return "Xóa người dùng thành công";
+      },
+      error: (e) => {
+        setDeleting(false);
+        const message = getErrorMessage(
+          e?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
+        );
+        return message;
+      },
+    });
   };
 
   return (
@@ -103,9 +171,7 @@ export default function UserDetailDialog({
             </AvatarFallback>
           </Avatar>
           <h2 className="mt-3 text-xl font-semibold">{user?.ten || "—"}</h2>
-          <p className="text-sm text-muted-foreground">
-            {user?.quyen_han || ""}
-          </p>
+          <p className="text-sm text-muted-foreground">{user?.chuc_vu || ""}</p>
           <Separator className="mt-4" />
         </div>
 
@@ -125,231 +191,187 @@ export default function UserDetailDialog({
           </Button>
         </div>
 
-        {/* Details grid */}
-        <div className="grid grid-cols-1 gap-x-10 px-6 pb-2 sm:grid-cols-2">
-          <EditableField
-            editing={isEditing}
-            label="Giới tính"
-            renderView={form?.gioi_tinh}
-            renderEdit={
-              <Select
-                value={form?.gioi_tinh || ""}
-                onValueChange={(v) => update({ gioi_tinh: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn giới tính" />
-                </SelectTrigger>
-                <SelectContent>
-                  {genderOptions.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Địa chỉ"
-            renderView={form?.dia_chi}
-            renderEdit={
-              <Input
-                value={form?.dia_chi || ""}
-                onChange={(e) => update({ dia_chi: e.target.value })}
-              />
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Ngày sinh"
-            renderView={form?.ngay_sinh}
-            renderEdit={
-              <DatePicker
-                className="w-full"
-                value={stringToDate(form?.ngay_sinh)}
-                onChange={(d) => update({ ngay_sinh: dateToString(d) })}
-                placeholder="Chọn ngày sinh"
-              />
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Quản trị viên"
-            renderView={form?.quyen_han}
-            renderEdit={
-              <Select
-                value={form?.quyen_han || ""}
-                onValueChange={(v) => update({ quyen_han: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn quyền hạn" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.quyenHan.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Số điện thoại"
-            renderView={form?.so_dien_thoai}
-            renderEdit={
-              <Input
-                value={form?.so_dien_thoai || ""}
-                onChange={(e) => update({ so_dien_thoai: e.target.value })}
-              />
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Phòng ban"
-            renderView={form?.phong_ban}
-            renderEdit={
-              <Select
-                value={form?.phong_ban || ""}
-                onValueChange={(v) => update({ phong_ban: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn phòng ban" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.phongBan.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Tỉnh/Thành Phố"
-            renderView={form?.tinh_thanh}
-            renderEdit={
-              <Select
-                value={form?.tinh_thanh || ""}
-                onValueChange={(v) => update({ tinh_thanh: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn Tỉnh/Thành" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.tinhThanh.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Cơ Quan"
-            renderView={form?.co_quan}
-            renderEdit={
-              <Select
-                value={form?.co_quan || ""}
-                onValueChange={(v) => update({ co_quan: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn cơ quan" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.coQuan.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Phường/Xã"
-            renderView={form?.phuong_xa}
-            renderEdit={
-              <Select
-                value={form?.phuong_xa || ""}
-                onValueChange={(v) => update({ phuong_xa: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn phường/xã" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.phuongXa.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-            className="border-b sm:border-none"
-          />
-          <EditableField
-            editing={isEditing}
-            label="Thời gian công tác"
-            renderView={form?.thoi_gian_cong_tac}
-            renderEdit={
-              <DatePicker
-                className="w-full"
-                value={stringToDate(form?.thoi_gian_cong_tac)}
-                onChange={(d) =>
-                  update({ thoi_gian_cong_tac: dateToString(d) })
-                }
-                placeholder="Chọn thời gian công tác"
-              />
-            }
-            className="border-none"
-          />
-        </div>
-
-        <DialogFooter className="px-6 pb-4 sm:justify-end">
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="outline"
-                className="border-destructive text-destructive hover:text-destructive hover:bg-destructive/10 rounded-full"
-              >
-                Xóa người dùng
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent className="w-[450px]">
-              <AlertDialogHeader className="flex items-center justify-center">
-                <AlertDialogTitle>Thông báo</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Bạn muốn xóa người dùng này?
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter className="sm:grid sm:grid-cols-2 gap-3 w-full">
-                <AlertDialogCancel className="rounded-full">
-                  Quay lại
-                </AlertDialogCancel>
-                <AlertDialogAction className="bg-destructive hover:bg-destructive/70 rounded-full">
-                  Xóa
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-
-          <Button
-            type="button"
-            disabled={!isEditing || !form}
-            onClick={handleSave}
-            className="rounded-full min-w-32"
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="grid grid-cols-1 gap-x-10 px-6 pb-2 sm:grid-cols-2"
           >
-            Lưu lại
-          </Button>
-        </DialogFooter>
+            <EditableField
+              editing={isEditing}
+              label="Họ tên"
+              renderView={user?.ten}
+              renderEdit={
+                <FormField
+                  control={form.control}
+                  name="ten"
+                  rules={{ required: "Vui lòng nhập họ tên" }}
+                  render={({ field }) => (
+                    <FormItem className="gap-1">
+                      <FormControl>
+                        <Input
+                          className="w-full"
+                          placeholder="Họ và tên"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              }
+            />
+
+            <EditableField
+              editing={isEditing}
+              label="Giới tính"
+              renderView={user?.gioi_tinh}
+              renderEdit={
+                <FormField
+                  control={form.control}
+                  name="gioi_tinh"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Giới tính" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {genderOptions.map((opt) => (
+                              <SelectItem key={opt} value={opt}>
+                                {opt}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              }
+            />
+
+            <EditableField
+              editing={isEditing}
+              label="Chức vụ"
+              renderView={user?.chuc_vu}
+              renderEdit={
+                <FormField
+                  control={form.control}
+                  name="chuc_vu"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Input
+                          className="w-full"
+                          placeholder="Chức vụ"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              }
+            />
+
+            <EditableField
+              editing={isEditing}
+              label="Cơ quan"
+              renderView={getAgencyName(user?.co_quan_id, agencies)}
+              renderEdit={
+                <FormField
+                  control={form.control}
+                  name="co_quan_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          disabled={loadingAgencies || agencies.length === 0}
+                        >
+                          <SelectTrigger className="w-full whitespace-normal *:data-[slot=select-value]:text-start *:data-[slot=select-value]:break-all *:data-[slot=select-value]:![display:-webkit-box]">
+                            <SelectValue
+                              placeholder={
+                                loadingAgencies
+                                  ? "Đang tải..."
+                                  : agencies.length === 0
+                                  ? "Vui lòng tạo cơ quan"
+                                  : "Cơ quan"
+                              }
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {agencies.map((a) => (
+                              <SelectItem key={a.id} value={a.id}>
+                                {a.ten_co_quan}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              }
+            />
+
+            <DialogFooter className="col-span-full px-0 py-4 sm:justify-end">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="border-destructive text-destructive hover:text-destructive hover:bg-destructive/10 rounded-full"
+                  >
+                    Xóa người dùng
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="w-[450px]">
+                  <AlertDialogHeader className="flex items-center justify-center">
+                    <AlertDialogTitle>Thông báo</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Bạn muốn xóa người dùng này?
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter className="sm:grid sm:grid-cols-2 gap-3 w-full">
+                    <AlertDialogCancel className="rounded-full">
+                      Quay lại
+                    </AlertDialogCancel>
+
+                    {/* <Button
+                      className="bg-destructive hover:bg-destructive/70 rounded-full"
+                      onClick={handleDelete}
+                      disabled={deleting}
+                    >
+                      {deleting ? "Đang xóa..." : "Xóa"}
+                    </Button> */}
+                    <AlertDialogAction
+                      className="bg-destructive hover:bg-destructive/70 rounded-full"
+                      onClick={handleDelete}
+                      disabled={deleting}
+                    >
+                      {deleting ? "Đang xóa..." : "Xóa"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+              <Button
+                type="submit"
+                disabled={!isEditing || submitting}
+                className="rounded-full min-w-32"
+              >
+                {submitting ? "Đang lưu..." : "Lưu lại"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );
@@ -417,41 +439,9 @@ function getInitials(name: string) {
   return (first + last).toUpperCase();
 }
 
-function toDateInputValue(d?: string) {
-  if (!d) return "";
-  const m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!m) return "";
-  const dd = m[1].padStart(2, "0");
-  const mm = m[2].padStart(2, "0");
-  const yyyy = m[3];
-  return `${yyyy}-${mm}-${dd}`;
+function getAgencyName(id: string | null | undefined, agencies: CoQuan[]) {
+  if (!id) return "—";
+  return agencies.find((a) => a.id === id)?.ten_co_quan || id;
 }
 
-function fromDateInputValue(v?: string) {
-  if (!v) return "";
-  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!m) return v;
-  const yyyy = m[1];
-  const mm = m[2];
-  const dd = m[3];
-  return `${dd}/${mm}/${yyyy}`;
-}
-
-function stringToDate(s?: string): Date | undefined {
-  if (!s) return undefined;
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!m) return undefined;
-  const dd = parseInt(m[1], 10);
-  const mm = parseInt(m[2], 10) - 1; // JS month 0-index
-  const yyyy = parseInt(m[3], 10);
-  const d = new Date(yyyy, mm, dd);
-  return isNaN(d.getTime()) ? undefined : d;
-}
-
-function dateToString(d?: Date): string {
-  if (!d) return "";
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
-}
+// Removed unused date helpers since dates are not edited here.
