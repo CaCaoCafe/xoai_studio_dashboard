@@ -244,7 +244,6 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
         }}
         user={selectedUser}
         onSave={() => {
-          // Saving disabled until full integration with API mutation implemented
           setDetailOpen(false);
         }}
       />

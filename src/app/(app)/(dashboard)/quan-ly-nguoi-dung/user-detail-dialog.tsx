@@ -42,17 +42,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { NguoiDung, updateUser } from "@/lib/data/nguoi-dung";
+import { NguoiDung, updateUser, deleteUser } from "@/lib/data/nguoi-dung";
 import { useEffect, useState } from "react";
 import { getAllAgencies, CoQuan } from "@/lib/data/co-quan";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
+import { useAuth } from "../../auth-provider";
 
 interface UserDetailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user?: NguoiDung | null;
-
+  onDelete?: (id: string) => void;
   onSave: (updated: NguoiDung) => void;
 }
 
@@ -60,12 +61,13 @@ export default function UserDetailDialog({
   open,
   onOpenChange,
   user,
-
+  onDelete,
   onSave,
 }: UserDetailDialogProps) {
   const initials = getInitials(user?.ten || "");
   const [isEditing, setIsEditing] = React.useState(false);
   const genderOptions = ["Nam", "Nữ"];
+  const { user: authUser } = useAuth();
 
   type FormValues = {
     ten: string;
@@ -114,13 +116,14 @@ export default function UserDetailDialog({
   }, []);
 
   const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const onSubmit = async (values: FormValues) => {
     if (!user) return;
     setSubmitting(true);
     try {
       const updated = await updateUser(user.id, {
-        ten: values.ten,
+        ten: values.ten.trim(),
         chuc_vu: values.chuc_vu || undefined,
         gioi_tinh: values.gioi_tinh || undefined,
         co_quan_id: values.co_quan_id || undefined,
@@ -135,6 +138,30 @@ export default function UserDetailDialog({
       toast.error(message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!user) return;
+
+    if (authUser?.id === user.id)
+      return toast.error("Không thể xóa chính bạn.");
+
+    setDeleting(true);
+    try {
+      await deleteUser(user.id);
+      toast.success("Xóa người dùng thành công");
+
+      onDelete?.(user.id);
+    } catch (e: any) {
+      const message = getErrorMessage(
+        e?.response?.data?.detail ||
+          "Có lỗi xảy ra, vui lòng thử lại sau."
+      );
+      toast.error(message);
+    } finally {
+      setDeleting(false);
+      onOpenChange(false);
     }
   };
 
@@ -331,8 +358,20 @@ export default function UserDetailDialog({
                     <AlertDialogCancel className="rounded-full">
                       Quay lại
                     </AlertDialogCancel>
-                    <AlertDialogAction className="bg-destructive hover:bg-destructive/70 rounded-full">
-                      Xóa
+
+                    {/* <Button
+                      className="bg-destructive hover:bg-destructive/70 rounded-full"
+                      onClick={handleDelete}
+                      disabled={deleting}
+                    >
+                      {deleting ? "Đang xóa..." : "Xóa"}
+                    </Button> */}
+                    <AlertDialogAction
+                      className="bg-destructive hover:bg-destructive/70 rounded-full"
+                      onClick={handleDelete}
+                      disabled={deleting}
+                    >
+                      {deleting ? "Đang xóa..." : "Xóa"}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
