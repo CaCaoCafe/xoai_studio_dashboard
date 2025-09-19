@@ -2,13 +2,6 @@
 
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Plus } from "lucide-react";
 import {
   Table,
@@ -33,11 +26,10 @@ import { roles } from "./roles";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
 import { permissions } from "./permissions";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 
-export default function PermissionManagerPage() {
+export default function RoleManagerPage() {
   const PAGE_SIZE = 20;
   const [currentPage, setCurrentPage] = useState(1);
   const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
@@ -48,6 +40,7 @@ export default function PermissionManagerPage() {
 
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState(false);
   const [roleName, setRoleName] = useState("");
+  const [roleDesc, setRoleDesc] = useState("");
 
   const totalItems = roles.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
@@ -58,129 +51,40 @@ export default function PermissionManagerPage() {
     <>
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
-          <h1 className="text-xl font-medium">Danh sách quyền đã tạo</h1>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                className="rounded-full border-primary text-primary"
-              >
-                <Plus />
-                Tùy chọn tạo
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={() => setIsCreateRoleOpen(true)}>
-                <Plus className="text-primary" />
-                Tạo quyền
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem onClick={() => setIsCreateAgencyOpen(true)}>
-                <Plus className="text-primary" /> Tạo cơ quan
-              </DropdownMenuItem>
-
-              <DropdownMenuSeparator />
-
-              <DropdownMenuItem onClick={() => setIsCreateDepartmentOpen(true)}>
-                <Plus className="text-primary" /> Tạo phòng ban
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <h1 className="text-xl font-medium">Danh sách tác nhân đã tạo</h1>
+          <Button
+            onClick={() => setIsCreateRoleOpen(true)}
+            className="rounded-full"
+          >
+            <Plus />
+            Tạo tác nhân
+          </Button>
         </div>
       </SitebarHeader>
-
-      {/* Create Agency Dialog */}
-      <Dialog open={isCreateAgencyOpen} onOpenChange={setIsCreateAgencyOpen}>
-        <DialogContent className="sm:max-w-[480px]">
-          <DialogHeader>
-            <DialogTitle className="text-primary text-2xl">
-              Tạo cơ quan
-            </DialogTitle>
-            <DialogDescription className="hidden">
-              Nhập tên cơ quan để tạo mới trong hệ thống.
-            </DialogDescription>
-          </DialogHeader>
-
-          <Input
-            placeholder="Tên cơ quan"
-            className="h-14 rounded"
-            value={agencyName}
-            onChange={(e) => setAgencyName(e.target.value)}
-          />
-
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button
-                className="bg-primary text-white hover:bg-primary/90 rounded-full"
-                onClick={() => {
-                  setIsCreateAgencyOpen(false);
-                  setAgencyName("");
-                }}
-              >
-                Tạo cơ quan
-              </Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Create Department Dialog */}
-      <Dialog
-        open={isCreateDepartmentOpen}
-        onOpenChange={setIsCreateDepartmentOpen}
-      >
-        <DialogContent className="sm:max-w-[480px]">
-          <DialogHeader>
-            <DialogTitle className="text-primary text-2xl">
-              Tạo phòng ban
-            </DialogTitle>
-            <DialogDescription className="hidden">
-              Nhập tên phòng ban để tạo mới trong hệ thống.
-            </DialogDescription>
-          </DialogHeader>
-
-          <Input
-            placeholder="Tên phòng ban"
-            className="h-14 rounded"
-            value={departmentName}
-            onChange={(e) => setDepartmentName(e.target.value)}
-          />
-
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button
-                className="bg-primary text-white hover:bg-primary/90 rounded-full"
-                onClick={() => {
-                  setIsCreateAgencyOpen(false);
-                  setAgencyName("");
-                }}
-              >
-                Tạo phòng ban
-              </Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Create Role Dialog */}
       <Dialog open={isCreateRoleOpen} onOpenChange={setIsCreateRoleOpen}>
         <DialogContent className="sm:max-w-[700px]">
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
-              Tạo quyền
+              Tạo tác nhân
             </DialogTitle>
             <DialogDescription className="hidden">
-              Nhập tên quyền để tạo mới trong hệ thống.
+              Nhập tên tác nhân để tạo mới trong hệ thống.
             </DialogDescription>
           </DialogHeader>
 
           <Input
-            placeholder="Tên quyền"
+            placeholder="Tên tác nhân"
             className="h-14 rounded border-[#0000003B]"
             value={roleName}
             onChange={(e) => setRoleName(e.target.value)}
+          />
+          <Input
+            placeholder="Mô tả"
+            className="h-14 rounded border-[#0000003B]"
+            value={roleDesc}
+            onChange={(e) => setRoleDesc(e.target.value)}
           />
 
           <div className="h-[300px] w-full overflow-auto">
@@ -194,7 +98,7 @@ export default function PermissionManagerPage() {
                     </span>
                   </div>
 
-                  <Checkbox className="size-6 rounded border-[#0000003B]"/>
+                  <Checkbox className="size-6 rounded border-[#0000003B]" />
                 </div>
                 <Separator />
               </div>
@@ -210,7 +114,7 @@ export default function PermissionManagerPage() {
                   setRoleName("");
                 }}
               >
-                Tạo quyền
+                Tạo tác nhân
               </Button>
             </DialogClose>
           </DialogFooter>
@@ -221,8 +125,8 @@ export default function PermissionManagerPage() {
         <TableHeader className="bg-[#f5f5f5]">
           <TableRow>
             <TableHead className="w-[80px] text-center">STT</TableHead>
-            <TableHead>Tên</TableHead>
-            <TableHead>Mô tả quyền</TableHead>
+            <TableHead>Tên tác nhân</TableHead>
+            <TableHead>Mô tả tác nhân</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

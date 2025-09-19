@@ -24,9 +24,13 @@ const data = {
       icon: IconUserCog,
     },
     {
-      title: "Phân quyền người dùng",
-      url: "/phan-quyen-nguoi-dung",
+      title: "Tác nhân và quyền hạn",
+      url: "#",
       icon: IconLockOpen,
+      subItems: [
+        { title: "Quản lý tác nhân", url: "/quan-ly-tac-nhan" },
+        { title: "Quản lý quyền hạn", url: "/quan-ly-quyen-han" },
+      ]
     },
   ],
 
