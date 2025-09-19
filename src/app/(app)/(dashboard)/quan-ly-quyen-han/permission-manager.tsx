@@ -136,7 +136,7 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
                 } catch (err: any) {
                   const message = getErrorMessage(
                     err?.response?.data?.detail ||
-                      "Có lỗi xảy ra khi tạo quyền, vui lòng thử lại."
+                      "Có lỗi xảy ra, vui lòng thử lại."
                   );
                   toast.error(message);
                 } finally {
