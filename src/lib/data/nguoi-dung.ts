@@ -29,6 +29,13 @@ export type TaoNguoiDungPayload = {
   co_quan_id?: string;
 };
 
+export type CapNhatNguoiDungPayload = {
+  ten?: string;
+  chuc_vu?: string;
+  gioi_tinh?: string;
+  co_quan_id?: string;
+};
+
 export async function getAllUsers(
   page?: number,
   size?: number
@@ -46,5 +53,18 @@ export async function createUser(
   payload: TaoNguoiDungPayload
 ): Promise<NguoiDung> {
   const res = await axiosInstance.post("/nguoi-dung/register", payload);
+  return res.data;
+}
+
+export async function updateUser(
+  id: string,
+  payload: CapNhatNguoiDungPayload
+): Promise<NguoiDung> {
+  const res = await axiosInstance.put(`/nguoi-dung/${id}`, payload);
+  return res.data;
+}
+
+export async function deleteUser(id: string) {
+  const res = await axiosInstance.delete(`/nguoi-dung/${id}`);
   return res.data;
 }

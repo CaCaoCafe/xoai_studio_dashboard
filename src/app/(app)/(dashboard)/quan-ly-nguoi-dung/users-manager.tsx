@@ -34,7 +34,7 @@ import {
 import { Loader2, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
-import { getAllUsers } from "@/lib/data/nguoi-dung";
+import { getAllUsers, NguoiDung } from "@/lib/data/nguoi-dung";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -74,7 +74,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [selectedUser, setSelectedUser] = useState<NguoiDung | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
@@ -207,20 +207,12 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                   // Placeholder: adapt UserDetailDialog later if needed
                   setSelectedIndex(idx);
                   setSelectedUser({
-                    ten: nguoi.ten,
-                    quyen_han: "-",
-                    phong_ban: "-",
-                    co_quan: nguoi.co_quan_id || "-",
-                    ngay_sinh: "-",
-                    so_dien_thoai: "-",
-                    thoi_gian_cong_tac: nguoi.thoi_gian_tao,
+                    ...nguoi,
                   });
                   setDetailOpen(true);
                 }}
               >
-                <TableCell className="text-center">
-                  {rowIndex}
-                </TableCell>
+                <TableCell className="text-center">{rowIndex}</TableCell>
                 <TableCell>{nguoi.ten || "-"}</TableCell>
                 <TableCell>{nguoi.email || "-"}</TableCell>
                 <TableCell>-</TableCell>

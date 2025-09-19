@@ -13,11 +13,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import type { User } from "./users-manager";
-import { Pencil, PencilIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
-import { DatePicker } from "@/components/ui/date-picker";
 import {
   Select,
   SelectTrigger,
@@ -36,11 +34,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { NguoiDung } from "@/lib/data/nguoi-dung";
+import { useEffect, useState } from "react";
+import { getAllAgencies, CoQuan } from "@/lib/data/co-quan";
 
 interface UserDetailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  user?: User | null;
+  user?: NguoiDung | null;
   options: {
     quyenHan: string[];
     phongBan: string[];
@@ -49,7 +50,7 @@ interface UserDetailDialogProps {
     phuongXa: string[];
     gioiTinh?: string[];
   };
-  onSave: (updated: User) => void;
+  onSave: (updated: NguoiDung) => void;
 }
 
 export default function UserDetailDialog({
@@ -61,7 +62,7 @@ export default function UserDetailDialog({
 }: UserDetailDialogProps) {
   const initials = getInitials(user?.ten || "");
   const [isEditing, setIsEditing] = React.useState(false);
-  const [form, setForm] = React.useState<User | null>(user ?? null);
+  const [form, setForm] = React.useState<NguoiDung | null>(user ?? null);
   const genderOptions =
     options.gioiTinh && options.gioiTinh.length > 0
       ? options.gioiTinh
@@ -72,7 +73,27 @@ export default function UserDetailDialog({
     setIsEditing(false);
   }, [user, open]);
 
-  const update = (patch: Partial<User>) => {
+  // Load agencies list similar to add-new-user-dialog
+  const [agencies, setAgencies] = useState<CoQuan[]>([]);
+  const [loadingAgencies, setLoadingAgencies] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingAgencies(true);
+    getAllAgencies()
+      .then((res) => {
+        if (active) setAgencies(res.items);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingAgencies(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const update = (patch: Partial<NguoiDung>) => {
     setForm((prev) => (prev ? { ...prev, ...patch } : prev));
   };
 
@@ -103,9 +124,7 @@ export default function UserDetailDialog({
             </AvatarFallback>
           </Avatar>
           <h2 className="mt-3 text-xl font-semibold">{user?.ten || "—"}</h2>
-          <p className="text-sm text-muted-foreground">
-            {user?.quyen_han || ""}
-          </p>
+          <p className="text-sm text-muted-foreground">{user?.chuc_vu || ""}</p>
           <Separator className="mt-4" />
         </div>
 
@@ -125,8 +144,18 @@ export default function UserDetailDialog({
           </Button>
         </div>
 
-        {/* Details grid */}
         <div className="grid grid-cols-1 gap-x-10 px-6 pb-2 sm:grid-cols-2">
+          <EditableField
+            editing={isEditing}
+            label="Họ tên"
+            renderView={form?.ten}
+            renderEdit={
+              <Input
+                value={form?.ten || ""}
+                onChange={(e) => update({ ten: e.target.value })}
+              />
+            }
+          />
           <EditableField
             editing={isEditing}
             label="Giới tính"
@@ -149,167 +178,49 @@ export default function UserDetailDialog({
               </Select>
             }
           />
+
           <EditableField
             editing={isEditing}
-            label="Địa chỉ"
-            renderView={form?.dia_chi}
+            label="Chức vụ"
+            renderView={form?.chuc_vu}
             renderEdit={
               <Input
-                value={form?.dia_chi || ""}
-                onChange={(e) => update({ dia_chi: e.target.value })}
+                value={form?.chuc_vu || ""}
+                onChange={(e) => update({ chuc_vu: e.target.value })}
               />
             }
           />
+
           <EditableField
             editing={isEditing}
-            label="Ngày sinh"
-            renderView={form?.ngay_sinh}
-            renderEdit={
-              <DatePicker
-                className="w-full"
-                value={stringToDate(form?.ngay_sinh)}
-                onChange={(d) => update({ ngay_sinh: dateToString(d) })}
-                placeholder="Chọn ngày sinh"
-              />
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Quản trị viên"
-            renderView={form?.quyen_han}
+            label="Cơ quan"
+            renderView={form?.co_quan_id}
             renderEdit={
               <Select
-                value={form?.quyen_han || ""}
-                onValueChange={(v) => update({ quyen_han: v })}
+                value={form?.co_quan_id || ""}
+                onValueChange={(v) => update({ co_quan_id: v })}
+                disabled={loadingAgencies || agencies.length === 0}
               >
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn quyền hạn" />
+                  <SelectValue
+                    placeholder={
+                      loadingAgencies
+                        ? "Đang tải..."
+                        : agencies.length === 0
+                        ? "Vui lòng tạo cơ quan"
+                        : "Cơ quan"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
-                  {options.quyenHan.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
+                  {agencies.map((a) => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.ten_co_quan}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Số điện thoại"
-            renderView={form?.so_dien_thoai}
-            renderEdit={
-              <Input
-                value={form?.so_dien_thoai || ""}
-                onChange={(e) => update({ so_dien_thoai: e.target.value })}
-              />
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Phòng ban"
-            renderView={form?.phong_ban}
-            renderEdit={
-              <Select
-                value={form?.phong_ban || ""}
-                onValueChange={(v) => update({ phong_ban: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn phòng ban" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.phongBan.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Tỉnh/Thành Phố"
-            renderView={form?.tinh_thanh}
-            renderEdit={
-              <Select
-                value={form?.tinh_thanh || ""}
-                onValueChange={(v) => update({ tinh_thanh: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn Tỉnh/Thành" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.tinhThanh.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Cơ Quan"
-            renderView={form?.co_quan}
-            renderEdit={
-              <Select
-                value={form?.co_quan || ""}
-                onValueChange={(v) => update({ co_quan: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn cơ quan" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.coQuan.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-          />
-          <EditableField
-            editing={isEditing}
-            label="Phường/Xã"
-            renderView={form?.phuong_xa}
-            renderEdit={
-              <Select
-                value={form?.phuong_xa || ""}
-                onValueChange={(v) => update({ phuong_xa: v })}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Chọn phường/xã" />
-                </SelectTrigger>
-                <SelectContent>
-                  {options.phuongXa.map((opt) => (
-                    <SelectItem key={opt} value={opt}>
-                      {opt}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            }
-            className="border-b sm:border-none"
-          />
-          <EditableField
-            editing={isEditing}
-            label="Thời gian công tác"
-            renderView={form?.thoi_gian_cong_tac}
-            renderEdit={
-              <DatePicker
-                className="w-full"
-                value={stringToDate(form?.thoi_gian_cong_tac)}
-                onChange={(d) =>
-                  update({ thoi_gian_cong_tac: dateToString(d) })
-                }
-                placeholder="Chọn thời gian công tác"
-              />
-            }
-            className="border-none"
           />
         </div>
 
@@ -417,41 +328,4 @@ function getInitials(name: string) {
   return (first + last).toUpperCase();
 }
 
-function toDateInputValue(d?: string) {
-  if (!d) return "";
-  const m = d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!m) return "";
-  const dd = m[1].padStart(2, "0");
-  const mm = m[2].padStart(2, "0");
-  const yyyy = m[3];
-  return `${yyyy}-${mm}-${dd}`;
-}
-
-function fromDateInputValue(v?: string) {
-  if (!v) return "";
-  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!m) return v;
-  const yyyy = m[1];
-  const mm = m[2];
-  const dd = m[3];
-  return `${dd}/${mm}/${yyyy}`;
-}
-
-function stringToDate(s?: string): Date | undefined {
-  if (!s) return undefined;
-  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (!m) return undefined;
-  const dd = parseInt(m[1], 10);
-  const mm = parseInt(m[2], 10) - 1; // JS month 0-index
-  const yyyy = parseInt(m[3], 10);
-  const d = new Date(yyyy, mm, dd);
-  return isNaN(d.getTime()) ? undefined : d;
-}
-
-function dateToString(d?: Date): string {
-  if (!d) return "";
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
-}
+// Removed unused date helpers since dates are not edited here.
