@@ -15,13 +15,6 @@ import { useState } from "react";
 import AddNewUserDialog from "./add-new-user-dialog";
 import UserDetailDialog from "./user-detail-dialog";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -49,6 +42,7 @@ import {
 import { createAgency } from "@/lib/data/co-quan";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
+import { useAgencies } from "@/hooks/use-agencies";
 
 export type User = {
   ten: string;
@@ -76,12 +70,12 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<NguoiDung | null>(null);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
   const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
-  // const [isCreateDepartmentOpen, setIsCreateDepartmentOpen] = useState(false);
-  // const [departmentName, setDepartmentName] = useState("");
 
-  const { data, error, isLoading } = useSWR(
+  // Agencies cache (shared via SWR)
+  const { agencies, refresh: refreshAgencies } = useAgencies();
+
+  const { data, error, isLoading, mutate } = useSWR(
     ["nguoi-dung", currentPage, PAGE_SIZE],
     ([, page, size]) => getAllUsers(page, size),
     {
@@ -125,6 +119,8 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
       };
       await createAgency(payload);
       toast.success("Tạo cơ quan thành công");
+
+      await refreshAgencies();
       setIsCreateAgencyOpen(false);
       agencyForm.reset();
     } catch (err: any) {
@@ -152,7 +148,11 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
               <Plus />
               Tạo cơ quan
             </Button>
-            <AddNewUserDialog />
+            <AddNewUserDialog
+              onCreated={() => {
+                mutate();
+              }}
+            />
           </div>
         </div>
       </SitebarHeader>
@@ -165,10 +165,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             <TableHead>Email</TableHead>
             <TableHead>Quyền hạn</TableHead>
             <TableHead>Cơ Quan</TableHead>
-
             <TableHead>Chức vụ</TableHead>
-
-            {/* <TableHead>Số điện thoại</TableHead> */}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -202,9 +199,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
               <TableRow
                 key={nguoi.id}
                 className="hover:bg-muted/50"
-                // onClick handler kept for future detail dialog when API shape is integrated
                 onClick={() => {
-                  // Placeholder: adapt UserDetailDialog later if needed
                   setSelectedIndex(idx);
                   setSelectedUser({
                     ...nguoi,
@@ -216,7 +211,9 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                 <TableCell>{nguoi.ten || "-"}</TableCell>
                 <TableCell>{nguoi.email || "-"}</TableCell>
                 <TableCell>-</TableCell>
-                <TableCell>{nguoi.co_quan_id || "-"}</TableCell>
+                <TableCell>
+                  {getAgencyName(nguoi.co_quan_id, agencies) || "-"}
+                </TableCell>
                 <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
               </TableRow>
             );
@@ -235,7 +232,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
         </div>
       )}
 
-      {/* Detail dialog currently kept but without dynamic list-based options */}
+      {/* Detail dialog */}
       <UserDetailDialog
         open={detailOpen}
         onOpenChange={(open) => {
@@ -243,8 +240,15 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           setDetailOpen(open);
         }}
         user={selectedUser}
-        onSave={() => {
+        onSave={(updated) => {
+          setSelectedUser(updated);
           setDetailOpen(false);
+          mutate();
+        }}
+        onDelete={() => {
+          setSelectedUser(null);
+          setDetailOpen(false);
+          mutate();
         }}
       />
 
@@ -303,44 +307,14 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           </Form>
         </DialogContent>
       </Dialog>
-
-      {/* Create Department Dialog */}
-      {/* <Dialog
-        open={isCreateDepartmentOpen}
-        onOpenChange={setIsCreateDepartmentOpen}
-      >
-        <DialogContent className="sm:max-w-[480px]">
-          <DialogHeader>
-            <DialogTitle className="text-primary text-2xl">
-              Tạo phòng ban
-            </DialogTitle>
-            <DialogDescription className="hidden">
-              Nhập tên phòng ban để tạo mới trong hệ thống.
-            </DialogDescription>
-          </DialogHeader>
-
-          <Input
-            placeholder="Tên phòng ban"
-            className="h-14 rounded"
-            value={departmentName}
-            onChange={(e) => setDepartmentName(e.target.value)}
-          />
-
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button
-                className="bg-primary text-white hover:bg-primary/90 rounded-full"
-                onClick={() => {
-                  setIsCreateAgencyOpen(false);
-                  setDepartmentName("");
-                }}
-              >
-                Tạo phòng ban
-              </Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog> */}
     </>
   );
+}
+
+function getAgencyName(
+  id: string | null | undefined,
+  agencies: { id: string; ten_co_quan: string }[]
+) {
+  if (!id) return "";
+  return agencies.find((a) => a.id === id)?.ten_co_quan || id;
 }

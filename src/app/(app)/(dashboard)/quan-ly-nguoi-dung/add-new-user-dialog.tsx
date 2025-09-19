@@ -26,9 +26,9 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-import { useEffect, useState } from "react";
-import { createUser, TaoNguoiDungPayload } from "@/lib/data/nguoi-dung";
-import { getAllAgencies, CoQuan } from "@/lib/data/co-quan";
+import { useState } from "react";
+import { createUser, TaoNguoiDungPayload, NguoiDung } from "@/lib/data/nguoi-dung";
+import { useAgencies } from "@/hooks/use-agencies";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
 
@@ -41,7 +41,12 @@ type FormValues = {
   chuc_vu?: string; // optional
 };
 
-export default function AddNewUserDialog() {
+export default function AddNewUserDialog({
+  onCreated,
+}: {
+  onCreated?: (user: NguoiDung) => void;
+}) {
+  const [open, setOpen] = useState(false);
   const form = useForm<FormValues>({
     defaultValues: {
       email: "",
@@ -53,25 +58,9 @@ export default function AddNewUserDialog() {
     },
   });
 
-  const [agencies, setAgencies] = useState<CoQuan[]>([]);
-  const [loadingAgencies, setLoadingAgencies] = useState(false);
+  const { agencies, isLoading: loadingAgencies } = useAgencies();
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setLoadingAgencies(true);
-    getAllAgencies()
-      .then((res) => {
-        if (active) setAgencies(res.items);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingAgencies(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  
 
   const onSubmit = async (values: FormValues) => {
     const payload: TaoNguoiDungPayload = {
@@ -85,9 +74,11 @@ export default function AddNewUserDialog() {
     };
     setSubmitting(true);
     try {
-      await createUser(payload);
+  const created = await createUser(payload);
       toast.success("Tạo người dùng thành công");
+      onCreated?.(created);
       form.reset();
+  setOpen(false);
     } catch (e: any) {
       const message = getErrorMessage(
         e.response.data.detail || "Có lỗi xảy ra, vui lòng thử lại."
@@ -95,11 +86,12 @@ export default function AddNewUserDialog() {
       toast.error(message);
     } finally {
       setSubmitting(false);
+      
     }
   };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="rounded-full">Thêm người dùng</Button>
       </DialogTrigger>

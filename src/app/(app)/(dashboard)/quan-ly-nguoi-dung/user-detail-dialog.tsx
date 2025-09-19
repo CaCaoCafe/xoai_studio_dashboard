@@ -44,7 +44,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { NguoiDung, updateUser, deleteUser } from "@/lib/data/nguoi-dung";
 import { useEffect, useState } from "react";
-import { getAllAgencies, CoQuan } from "@/lib/data/co-quan";
+import { CoQuan } from "@/lib/data/co-quan";
+import { useAgencies } from "@/hooks/use-agencies";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
 import { useAuth } from "../../auth-provider";
@@ -95,25 +96,8 @@ export default function UserDetailDialog({
     setIsEditing(false);
   }, [user, open]);
 
-  // Load agencies list similar to add-new-user-dialog
-  const [agencies, setAgencies] = useState<CoQuan[]>([]);
-  const [loadingAgencies, setLoadingAgencies] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    setLoadingAgencies(true);
-    getAllAgencies()
-      .then((res) => {
-        if (active) setAgencies(res.items);
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setLoadingAgencies(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  // Load agencies list via shared hook (SWR cache)
+  const { agencies, isLoading: loadingAgencies } = useAgencies();
 
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -148,21 +132,22 @@ export default function UserDetailDialog({
       return toast.error("Không thể xóa chính bạn.");
 
     setDeleting(true);
-    try {
-      await deleteUser(user.id);
-      toast.success("Xóa người dùng thành công");
-
-      onDelete?.(user.id);
-    } catch (e: any) {
-      const message = getErrorMessage(
-        e?.response?.data?.detail ||
-          "Có lỗi xảy ra, vui lòng thử lại sau."
-      );
-      toast.error(message);
-    } finally {
-      setDeleting(false);
-      onOpenChange(false);
-    }
+    toast.promise(deleteUser(user.id), {
+      loading: "Đang xử lý...",
+      success: () => {
+        setDeleting(false);
+        onDelete?.(user.id);
+        onOpenChange(false);
+        return "Xóa người dùng thành công";
+      },
+      error: (e) => {
+        setDeleting(false);
+        const message = getErrorMessage(
+          e?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
+        );
+        return message;
+      },
+    });
   };
 
   return (
