@@ -70,7 +70,7 @@ interface UsersManagerPageProps {
 }
 
 export default function UsersManagerPage({ page }: UsersManagerPageProps) {
-  const PAGE_SIZE = 20;
+  const PAGE_SIZE = 10;
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
   const [detailOpen, setDetailOpen] = useState(false);
@@ -78,8 +78,8 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
-  const [isCreateDepartmentOpen, setIsCreateDepartmentOpen] = useState(false);
-  const [departmentName, setDepartmentName] = useState("");
+  // const [isCreateDepartmentOpen, setIsCreateDepartmentOpen] = useState(false);
+  // const [departmentName, setDepartmentName] = useState("");
 
   const { data, error, isLoading } = useSWR(
     ["nguoi-dung", currentPage, PAGE_SIZE],
@@ -143,31 +143,15 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Quản lý người dùng</h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="rounded-full border-primary text-primary"
-                >
-                  <Plus />
-                  Tùy chọn tạo
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem onClick={() => setIsCreateAgencyOpen(true)}>
-                  <Plus className="text-primary" /> Tạo cơ quan
-                </DropdownMenuItem>
-
-                <DropdownMenuSeparator />
-
-                <DropdownMenuItem
-                  onClick={() => setIsCreateDepartmentOpen(true)}
-                >
-                  <Plus className="text-primary" /> Tạo phòng ban
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <div className="flex flex-wrap items-center gap-2 justify-end">
+            <Button
+              onClick={() => setIsCreateAgencyOpen(true)}
+              variant="outline"
+              className="rounded-full border-primary text-primary"
+            >
+              <Plus />
+              Tạo cơ quan
+            </Button>
             <AddNewUserDialog />
           </div>
         </div>
@@ -178,12 +162,13 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
             <TableHead>Tên</TableHead>
+            <TableHead>Email</TableHead>
             <TableHead>Quyền hạn</TableHead>
             <TableHead>Cơ Quan</TableHead>
-            <TableHead>Phòng Ban</TableHead>
+
             <TableHead>Chức vụ</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Số điện thoại</TableHead>
+
+            {/* <TableHead>Số điện thoại</TableHead> */}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -233,16 +218,14 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                   setDetailOpen(true);
                 }}
               >
-                <TableCell className="font-medium text-center">
+                <TableCell className="text-center">
                   {rowIndex}
                 </TableCell>
                 <TableCell>{nguoi.ten || "-"}</TableCell>
-                <TableCell>-</TableCell>
-                <TableCell>{nguoi.co_quan_id || "-"}</TableCell>
-                <TableCell>-</TableCell>
-                <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
                 <TableCell>{nguoi.email || "-"}</TableCell>
                 <TableCell>-</TableCell>
+                <TableCell>{nguoi.co_quan_id || "-"}</TableCell>
+                <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
               </TableRow>
             );
           })}
@@ -342,7 +325,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
       </Dialog>
 
       {/* Create Department Dialog */}
-      <Dialog
+      {/* <Dialog
         open={isCreateDepartmentOpen}
         onOpenChange={setIsCreateDepartmentOpen}
       >
@@ -377,7 +360,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             </DialogClose>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      </Dialog> */}
     </>
   );
 }

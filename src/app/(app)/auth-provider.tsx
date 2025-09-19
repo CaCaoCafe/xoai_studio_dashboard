@@ -113,7 +113,7 @@ export default function AuthProvider({
     toast.info("Phiên đăng nhập đã hết hạn.", {
       description: "Vui lòng đăng nhập lại.",
       action: {
-        label: "Đăng nhập ngay",
+        label: "Đến trang đăng nhập",
         onClick: () => {
           router.refresh();
         },
