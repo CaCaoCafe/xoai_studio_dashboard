@@ -181,7 +181,7 @@ export default function ReportPage() {
       </div>
 
       <div className="hidden lg:block w-[400px] px-6 py-4">
-        <AiAssistant />
+        <AiAssistant className="!h-full" />
       </div>
     </section>
   );

@@ -5,10 +5,20 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import Image from "next/image";
 import AIAvt from "#/images/Sparkle AI.svg";
+import { cn } from "@/lib/utils";
 
-export default function AiAssistant() {
+interface AiAssistantProps {
+  className?: string;
+}
+
+export default function AiAssistant({ className }: AiAssistantProps) {
   return (
-    <div className="bg-[#FDF8F7] rounded-2xl p-4 flex flex-col justify-between gap-4 w-full h-[740px]">
+    <div
+      className={cn(
+        "bg-[#FDF8F7] rounded-2xl p-4 flex flex-col justify-between gap-4 w-full h-[740px]",
+        className
+      )}
+    >
       <h1 className="text-[22px]">Trợ lý ảo AI</h1>
       <div className="flex-1 flex flex-col gap-2 items-center justify-center">
         <div className="bg-[#FFEEE0] rounded-full size-10 flex items-center justify-center">
