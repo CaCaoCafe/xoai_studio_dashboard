@@ -11,6 +11,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
@@ -153,6 +158,53 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                 </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
+                {navigationItems.map((item) => {
+                  if (item.type === "dropdown") {
+                    return (
+                      <DropdownMenuSub key={item.label}>
+                        <DropdownMenuSubTrigger className="lg:hidden">
+                          {item.label}
+                        </DropdownMenuSubTrigger>
+                        <DropdownMenuPortal>
+                          <DropdownMenuSubContent>
+                            {item.items?.map((dropdownItem) => (
+                              <DropdownMenuItem
+                                key={dropdownItem.href}
+                                className="lg:hidden"
+                                asChild
+                              >
+                                <Link href={dropdownItem.href}>
+                                  {dropdownItem.label}
+                                </Link>
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuSubContent>
+                        </DropdownMenuPortal>
+                      </DropdownMenuSub>
+                    );
+                  }
+
+                  return (
+                    <DropdownMenuItem
+                      key={item.href}
+                      className="lg:hidden"
+                      asChild
+                    >
+                      <Link
+                        href={item.href!}
+                        target={item.isExternal ? "_blank" : undefined}
+                      >
+                        {item.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  );
+                })}
+
+                <DropdownMenuItem className="lg:hidden" asChild>
+                  <Link href="/so-tay-thong-minh/new">Trợ lý ảo AI</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="lg:hidden" />
+
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut />
                   Đăng xuất
@@ -170,7 +222,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
             </Button>
             <Button
               asChild
-              className="bg-white text-[#CC5F33] w-fit px-4 font-medium rounded-full"
+              className="bg-white text-[#CC5F33] w-fit px-4 font-medium rounded-full hover:bg-white/90 hover:text-[#CC5F33]"
             >
               <Link href="/dang-ky">Đăng ký</Link>
             </Button>
