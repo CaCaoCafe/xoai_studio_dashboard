@@ -8,7 +8,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 type SessionUser = {
@@ -54,6 +54,7 @@ export default function AuthProvider({
   initialExp = null,
 }: Props) {
   const router = useRouter();
+  const pathName = usePathname();
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(initialUser);
   const [exp, setExp] = useState<number | null>(initialExp);
@@ -115,7 +116,9 @@ export default function AuthProvider({
       action: {
         label: "Đến trang đăng nhập",
         onClick: () => {
-          router.refresh();
+          if (pathName !== "/") return router.refresh();
+
+          return router.push(`/dang-nhap`);
         },
       },
       duration: 10000,
