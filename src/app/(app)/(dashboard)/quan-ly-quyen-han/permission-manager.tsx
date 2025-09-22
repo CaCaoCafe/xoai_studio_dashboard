@@ -104,14 +104,14 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
     <>
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
-          <h1 className="text-xl font-medium">Danh sách quyền đã tạo</h1>
-          <Button
+          <h1 className="text-xl font-medium">Danh sách quyền hạn</h1>
+          {/* <Button
             onClick={() => setIsCreatePermOpen(true)}
             className="rounded-full"
           >
             <Plus />
             Tạo quyền
-          </Button>
+          </Button> */}
         </div>
       </SitebarHeader>
 
