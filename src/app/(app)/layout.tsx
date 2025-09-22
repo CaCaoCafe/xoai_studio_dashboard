@@ -1,5 +1,4 @@
 import SiteHeader from "@/components/site-header";
-import SiteFooter from "@/components/site-footer";
 import { getSession } from "@/lib/session";
 import AuthProvider from "./auth-provider";
 

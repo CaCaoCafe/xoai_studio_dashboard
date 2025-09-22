@@ -215,7 +215,6 @@ export default function FeedbackPage() {
             <TableHead className="w-[60px] text-center">STT</TableHead>
 
             <TableHead>Họ tên</TableHead>
-            <TableHead>Phòng ban</TableHead>
             <TableHead>Cơ quan</TableHead>
             <TableHead>Chức vụ</TableHead>
             <TableHead>Ngày tạo</TableHead>
@@ -243,7 +242,6 @@ export default function FeedbackPage() {
                   {startIndex + idx + 1}
                 </TableCell>
                 <TableCell className="py-3">{item.user.ten}</TableCell>
-                <TableCell className="py-3">{item.user.phong_ban}</TableCell>
                 <TableCell className="py-3">{item.user.co_quan}</TableCell>
                 <TableCell className="py-3">{item.user.chuc_vu || "—"}</TableCell>
                 <TableCell className="py-3">{format(item.createdAt, "dd/MM/yyyy")}</TableCell>
