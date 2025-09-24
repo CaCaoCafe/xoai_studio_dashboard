@@ -32,8 +32,18 @@ import { getErrorMessage } from "@/lib/error-message";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { createTacNhan, getTacNhans } from "@/lib/data/tac-nhan";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  createTacNhan,
+  getTacNhans,
+  assignQuyenHantoTacNhan,
+} from "@/lib/data/tac-nhan";
 import { getAllPermissions, QuyenHan } from "@/lib/data/quyen-han";
 
 interface RoleManagerPageProps {
@@ -46,7 +56,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
   const router = useRouter();
 
   const [isCreateRoleOpen, setIsCreateRoleOpen] = useState(false);
-  const [selectedPerms, setSelectedPerms] = useState<Set<string>>(new Set());
+  // permissions are handled by react-hook-form field `quyen_han_ids`
 
   // form schema & setup
   const createRoleSchema = z.object({
@@ -61,11 +71,12 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
       .max(150, "Mô tả tối đa 150 ký tự")
       .optional()
       .or(z.literal("")),
+    quyen_han_ids: z.array(z.string()).min(1, "Vui lòng chọn ít nhất 1 quyền"),
   });
   type CreateRoleValues = z.infer<typeof createRoleSchema>;
   const roleForm = useForm<CreateRoleValues>({
     resolver: zodResolver(createRoleSchema),
-    defaultValues: { ten: "", mo_ta: "" },
+    defaultValues: { ten: "", mo_ta: "", quyen_han_ids: [] },
   });
 
   const { data, error, isLoading, mutate } = useSWR(
@@ -77,11 +88,14 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
     }
   );
 
-  const { data: allPerms, isLoading: isLoadingPerms, error: permsError } = useSWR(
-    ["quyen-han", "all"],
-    () => getAllPermissions(),
-    { revalidateOnFocus: false, shouldRetryOnError: false }
-  );
+  const {
+    data: allPerms,
+    isLoading: isLoadingPerms,
+    error: permsError,
+  } = useSWR(["quyen-han", "all"], () => getAllPermissions(), {
+    revalidateOnFocus: false,
+    shouldRetryOnError: false,
+  });
 
   const totalItems = data?.total ?? 0;
   const size = data?.size ?? PAGE_SIZE;
@@ -93,24 +107,20 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
     router.push(`/quan-ly-tac-nhan?trang=${newPage}`);
   };
 
-  const togglePerm = (id: string) => {
-    setSelectedPerms((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   const handleCreateRole = async (values: CreateRoleValues) => {
     const ten = values.ten.trim();
     const mo_ta = values.mo_ta?.toString().trim();
+    const quyen_han_ids = values.quyen_han_ids ?? [];
     try {
-      await createTacNhan({ ten, mo_ta: mo_ta ? mo_ta : undefined });
-      toast.success("Tạo tác nhân thành công");
+      const created = await createTacNhan({
+        ten,
+        mo_ta: mo_ta ? mo_ta : undefined,
+      });
+      await assignQuyenHantoTacNhan(created.id, { quyen_han_ids });
+      toast.success("Tạo tác nhân thành công!");
+
       setIsCreateRoleOpen(false);
       roleForm.reset();
-      setSelectedPerms(new Set());
       await mutate();
     } catch (err: any) {
       const message = getErrorMessage(
@@ -141,7 +151,6 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
           setIsCreateRoleOpen(open);
           if (!open) {
             roleForm.reset();
-            setSelectedPerms(new Set());
           }
         }}
       >
@@ -156,7 +165,10 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
           </DialogHeader>
 
           <Form {...roleForm}>
-            <form onSubmit={roleForm.handleSubmit(handleCreateRole)} className="space-y-6">
+            <form
+              onSubmit={roleForm.handleSubmit(handleCreateRole)}
+              className="space-y-6"
+            >
               <FormField
                 control={roleForm.control}
                 name="ten"
@@ -195,37 +207,111 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
                 )}
               />
 
-              <div className="h-[300px] w-full overflow-auto">
-                {isLoadingPerms && (
-                  <div className="flex h-full items-center justify-center text-muted-foreground">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Đang tải quyền...
-                  </div>
-                )}
-                {permsError && (
-                  <div className="p-4 text-sm text-red-500">Không tải được danh sách quyền.</div>
-                )}
-                {!isLoadingPerms && !permsError && (allPerms?.items?.length ?? 0) === 0 && (
-                  <div className="p-4 text-sm text-muted-foreground">Không có quyền nào.</div>
-                )}
-                {!isLoadingPerms && !permsError && (allPerms?.items ?? []).map((permission: QuyenHan) => (
-                  <div key={permission.id} className="pr-1">
-                    <div className="flex items-center justify-between py-4">
-                      <div className="text-sm">
-                        <p className="font-medium">{permission.ten}</p>
-                        <span className="text-muted-foreground">{permission.mo_ta || "-"}</span>
-                      </div>
+              <FormField
+                control={roleForm.control}
+                name="quyen_han_ids"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="w-full rounded-md">
+                      {/* Select all header */}
+                      {(() => {
+                        const items = allPerms?.items ?? [];
+                        const allIds = items.map((p: QuyenHan) => p.id);
+                        const selected = new Set(
+                          (field.value ?? []) as string[]
+                        );
+                        const isAllSelected =
+                          allIds.length > 0 &&
+                          allIds.every((id: string) => selected.has(id));
+                        const canToggle =
+                          !isLoadingPerms && !permsError && allIds.length > 0;
+                        return (
+                          <div className="flex items-center justify-end px-4 py-3">
+                            {/* <p className="text-sm font-medium">Quyền hạn</p> */}
+                            <div className="flex items-center gap-2 text-sm">
+                              <Checkbox
+                                className="size-5 rounded border-[#0000003B]"
+                                checked={isAllSelected}
+                                onCheckedChange={(checked) => {
+                                  if (!canToggle) return;
+                                  if (checked === true) field.onChange(allIds);
+                                  else field.onChange([]);
+                                }}
+                                disabled={
+                                  roleForm.formState.isSubmitting || !canToggle
+                                }
+                              />
+                              <span>Chọn tất cả</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                      {/* <Separator className="px-4"/> */}
+                      {/* Scrollable list */}
+                      <div className="h-[260px] w-full overflow-auto">
+                        {isLoadingPerms && (
+                          <div className="flex h-full items-center justify-center text-muted-foreground">
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
+                            Đang tải quyền...
+                          </div>
+                        )}
+                        {permsError && (
+                          <div className="p-4 text-sm text-red-500">
+                            Không tải được danh sách quyền.
+                          </div>
+                        )}
+                        {!isLoadingPerms &&
+                          !permsError &&
+                          (allPerms?.items?.length ?? 0) === 0 && (
+                            <div className="p-4 text-sm text-muted-foreground">
+                              Không có quyền nào.
+                            </div>
+                          )}
+                        {!isLoadingPerms &&
+                          !permsError &&
+                          (allPerms?.items ?? []).map(
+                            (permission: QuyenHan) => {
+                              const isChecked = (field.value ?? []).includes(
+                                permission.id
+                              );
+                              return (
+                                <div key={permission.id} className="pr-1">
+                                  <div className="flex items-center justify-between py-4">
+                                    <div className="text-sm">
+                                      <p className="font-medium">
+                                        {permission.ten}
+                                      </p>
+                                      <span className="text-muted-foreground">
+                                        {permission.mo_ta || "-"}
+                                      </span>
+                                    </div>
 
-                      <Checkbox
-                        className="size-6 rounded border-[#0000003B]"
-                        checked={selectedPerms.has(permission.id)}
-                        onCheckedChange={(_) => togglePerm(permission.id)}
-                        disabled={roleForm.formState.isSubmitting}
-                      />
+                                    <Checkbox
+                                      className="size-6 rounded border-[#0000003B]"
+                                      checked={isChecked}
+                                      onCheckedChange={(checked) => {
+                                        const set = new Set(
+                                          field.value ?? ([] as string[])
+                                        );
+                                        if (checked === true)
+                                          set.add(permission.id);
+                                        else set.delete(permission.id);
+                                        field.onChange(Array.from(set));
+                                      }}
+                                      disabled={roleForm.formState.isSubmitting}
+                                    />
+                                  </div>
+                                  <Separator />
+                                </div>
+                              );
+                            }
+                          )}
+                      </div>
                     </div>
-                    <Separator />
-                  </div>
-                ))}
-              </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <DialogFooter>
                 <Button
@@ -236,7 +322,9 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
                   {roleForm.formState.isSubmitting && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  {roleForm.formState.isSubmitting ? "Đang tạo..." : "Tạo tác nhân"}
+                  {roleForm.formState.isSubmitting
+                    ? "Đang tạo..."
+                    : "Tạo tác nhân"}
                 </Button>
               </DialogFooter>
             </form>
@@ -255,7 +343,10 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
         <TableBody>
           {isLoading && (
             <TableRow>
-              <TableCell colSpan={3} className="text-center py-6 text-muted-foreground">
+              <TableCell
+                colSpan={3}
+                className="text-center py-6 text-muted-foreground"
+              >
                 Đang tải...
               </TableCell>
             </TableRow>
@@ -279,7 +370,9 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
             const rowIndex = startIndex + idx + 1;
             return (
               <TableRow key={role.id}>
-                <TableCell className="text-center font-medium">{rowIndex}</TableCell>
+                <TableCell className="text-center font-medium">
+                  {rowIndex}
+                </TableCell>
                 <TableCell>{role.ten}</TableCell>
                 <TableCell className="max-w-[800px] whitespace-pre-wrap">
                   {role.mo_ta || "-"}

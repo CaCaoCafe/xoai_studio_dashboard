@@ -20,6 +20,16 @@ export type TaoTacNhanPayload = {
   mo_ta?: string;
 };
 
+export type AssignPayload = {
+  quyen_han_ids: string[];
+};
+
+export type AssignSuccess = {
+  assigned_count: number;
+  total_requested: number;
+  message: string;
+};
+
 export async function getTacNhans(
   page: number = 1,
   size: number = 10
@@ -37,5 +47,16 @@ export async function createTacNhan(
   payload: TaoTacNhanPayload
 ): Promise<TacNhan> {
   const res = await axiosInstance.post("/tac-nhan/", payload);
+  return res.data;
+}
+
+export async function assignQuyenHantoTacNhan(
+  tacnhanId: string,
+  payload: AssignPayload
+): Promise<AssignSuccess> {
+  const res = await axiosInstance.post(
+    `/tac-nhan-quyen-han/${tacnhanId}/assign-multiple`,
+    payload
+  );
   return res.data;
 }
