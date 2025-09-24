@@ -1,7 +1,6 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Feedback } from "./feedback-data";
 import {
   Dialog,
   DialogContent,
@@ -14,10 +13,18 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { format } from "date-fns";
 
+// Local type aligned with what FeedbackPage passes
+export type FeedbackDetail = {
+  id: string;
+  createdAt: string; // ISO string
+  content: string;
+  user: { ten: string; co_quan?: string; chuc_vu?: string };
+};
+
 interface FeedbackDetailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  feedback: Feedback;
+  feedback: FeedbackDetail;
 }
 
 export default function FeedbackDetailDialog({
@@ -54,22 +61,18 @@ export default function FeedbackDetailDialog({
           <div className="grid grid-cols-1 w-full pb-4">
             <div className="flex justify-between w-full py-[20px]">
               <p className="font-medium text-muted-foreground">Chức vụ:</p>
-              <p>{user?.chuc_vu || "—"}</p>
+              <p>{user?.chuc_vu || "-"}</p>
             </div>
             <Separator />
-            <div className="flex justify-between w-full py-[20px]">
-              <p className="font-medium text-muted-foreground">Phòng ban:</p>
-              <p>{user?.phong_ban || "—"}</p>
-            </div>
-            <Separator />
+            
             <div className="flex justify-between w-full py-[20px]">
               <p className="font-medium text-muted-foreground">Ngày tạo phản hồi:</p>
-              <p>{format(feedback.createdAt, "dd/MM/yyyy") || "—"}</p>
+              <p>{feedback.createdAt ? format(new Date(feedback.createdAt), "dd/MM/yyyy") : "-"}</p>
             </div>
             <Separator />
             <div className="flex flex-col gap-4 w-full py-[20px] items-start">
               <p className="font-medium text-muted-foreground">Phản hồi:</p>
-              <p className="text-sm text-left">{feedback.content || "—"}</p>
+              <p className="text-sm text-left">{feedback.content || "-"}</p>
             </div>
           </div>
         </div>

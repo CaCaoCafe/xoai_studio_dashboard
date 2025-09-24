@@ -9,130 +9,71 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { SingleDatePicker } from "@/components/ui/single-date-picker";
-import { formatDateToYYYYMMDD } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import PaginationControl from "@/components/pagination-control";
 import FeedbackDetailDialog from "./feedback-detail-dialog";
-import { Feedback, feedbacks } from "./feedback-data";
 import { format } from "date-fns";
+import useSWR from "swr";
+import { getFeedbacks, type PhanHoiSoTay } from "@/lib/data/phan-hoi";
+import { useRouter } from "next/navigation";
 
-export default function FeedbackPage() {
-  const [timeRangeType, setTimeRangeType] = useState("7days");
-  // Custom date range state
-  const [startDate, setStartDate] = useState<Date>(new Date());
-  const [endDate, setEndDate] = useState<Date>(new Date());
-  // pagination + selection state
-  const PAGE_SIZE = 20;
-  const [currentPage, setCurrentPage] = useState(1);
+// Local shape for displaying feedback detail dialog
+type FeedbackDetail = {
+  id: string;
+  createdAt: string; // ISO string
+  content: string;
+  user: { ten: string; co_quan?: string; chuc_vu?: string };
+};
+
+interface FeedbackPageProps {
+  page: number;
+}
+
+export default function FeedbackPage({ page }: FeedbackPageProps) {
+  const PAGE_SIZE = 10;
+  const [currentPage, setCurrentPage] = useState(page);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [selectedFeedback, setSelectedFeedback] = useState<Feedback | null>(
-    null
+  const [selectedFeedback, setSelectedFeedback] =
+    useState<FeedbackDetail | null>(null);
+  const router = useRouter();
+
+  const { data, error, isLoading } = useSWR(
+    ["phan-hoi-so-tay", currentPage, PAGE_SIZE],
+    ([, p, size]) => getFeedbacks(p, size),
+    { revalidateOnFocus: false, shouldRetryOnError: false }
   );
 
-  // Update date range based on selected timeRangeType
-  useEffect(() => {
-    const today = new Date();
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
 
-    switch (timeRangeType) {
-      case "yesterday": {
-        const yesterday = new Date(today);
-        yesterday.setDate(today.getDate() - 1);
-        setStartDate(yesterday);
-        setEndDate(yesterday);
-        break;
-      }
-      case "7days": {
-        const sevenDaysAgo = new Date(today);
-        sevenDaysAgo.setDate(today.getDate() - 6);
-        setStartDate(sevenDaysAgo);
-        setEndDate(today);
-        break;
-      }
-      case "thismonth": {
-        const firstDayThisMonth = new Date(
-          today.getFullYear(),
-          today.getMonth(),
-          1
-        );
-        setStartDate(firstDayThisMonth);
-        setEndDate(today);
-        break;
-      }
-      case "lastmonth": {
-        const firstDayLastMonth = new Date(
-          today.getFullYear(),
-          today.getMonth() - 1,
-          1
-        );
-        const lastDayLastMonth = new Date(
-          today.getFullYear(),
-          today.getMonth(),
-          0
-        );
-        setStartDate(firstDayLastMonth);
-        setEndDate(lastDayLastMonth);
-        break;
-      }
-      case "today": {
-        setStartDate(today);
-        setEndDate(today);
-        break;
-      }
-
-      // default: {
-      //   setStartDate(today);
-      //   setEndDate(today);
-      //   break;
-      // }
-    }
-  }, [timeRangeType]);
-
-  const handleTimeRangeTypeChange = (newValue: string) => {
-    // If changing from 'yesterday' to 'custom', set date to today
-    if (timeRangeType === "yesterday" && newValue === "custom") {
-      const today = new Date();
-      setStartDate(today);
-      setEndDate(today);
-    }
-
-    setTimeRangeType(newValue);
-  };
-
-  // Calculate date range based on startDate and endDate
-  const dateRange = useMemo(() => {
-    const start = formatDateToYYYYMMDD(startDate);
-    const end = formatDateToYYYYMMDD(endDate);
-    return { start, end };
-  }, [startDate, endDate]);
-
-  // show all feedbacks (no date filtering), sorted by newest first
-  const allFeedbacks = useMemo(() => {
-    // return [...feedbacks].sort((a, b) =>
-    //   b.createdAt.localeCompare(a.createdAt)
-    // );
-    return feedbacks;
-  }, []);
-
-  const totalItems = allFeedbacks.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const endIndex = Math.min(startIndex + PAGE_SIZE, totalItems);
-  const pagedData = allFeedbacks.slice(startIndex, endIndex);
+  // normalize API items for UI
+  const displayItems: FeedbackDetail[] = useMemo(() => {
+    const items = data?.items ?? [];
+    return items.map((it: PhanHoiSoTay) => ({
+      id: it.id,
+      createdAt: it.thoi_gian_phan_hoi,
+      content: it.noi_dung,
+      user: {
+        // API currently returns only nguoi_dung_id or nguoi_phan_hoi_id.
+        // Show it in the Họ tên column per requirement.
+        ten: (it as any).nguoi_dung_id || it.nguoi_phan_hoi_id || "",
+        co_quan: undefined,
+        chuc_vu: undefined,
+      },
+    }));
+  }, [data?.items]);
 
   // clamp current page if it exceeds totalPages when list shrinks
   useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
+    if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(`/phan-hoi?trang=${newPage}`);
+  };
 
   return (
     <>
@@ -141,81 +82,14 @@ export default function FeedbackPage() {
           <h1 className="text-xl font-medium line-clamp-1">
             Phản hồi của người dùng
           </h1>
-
-          <div className="flex flex-1 flex-wrap items-center gap-1.5 justify-end">
-            <Select
-              value={timeRangeType}
-              onValueChange={handleTimeRangeTypeChange}
-            >
-              <SelectTrigger className="min-w-[120px] border-[#00000026] !rounded-full font-medium">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="yesterday">Hôm qua</SelectItem>
-                <SelectItem value="today">Hôm nay</SelectItem>
-                <SelectItem value="7days">7 ngày qua</SelectItem>
-                <SelectItem value="thismonth">Tháng này</SelectItem>
-                <SelectItem value="lastmonth">Tháng trước</SelectItem>
-                <SelectItem value="custom">Tùy chọn</SelectItem>
-              </SelectContent>
-            </Select>
-            {/* date pickers */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {!(timeRangeType === "today" || timeRangeType === "yesterday") ? (
-                <>
-                  <SingleDatePicker
-                    className="date-picker-custom"
-                    date={startDate}
-                    placeholder="Từ"
-                    onDateChange={(date) => {
-                      if (date) {
-                        setStartDate(date);
-                        if (timeRangeType !== "custom") {
-                          setTimeRangeType("custom");
-                        }
-                      }
-                    }}
-                  />
-                  <SingleDatePicker
-                    className="date-picker-custom"
-                    date={endDate}
-                    placeholder="Đến:"
-                    onDateChange={(date) => {
-                      if (date) {
-                        setEndDate(date);
-                        if (timeRangeType !== "custom") {
-                          setTimeRangeType("custom");
-                        }
-                      }
-                    }}
-                  />
-                </>
-              ) : (
-                <SingleDatePicker
-                  className="date-picker-custom"
-                  date={startDate}
-                  placeholder="Ngày:"
-                  onDateChange={(date) => {
-                    if (date) {
-                      setStartDate(date);
-                      setEndDate(date);
-                    }
-                  }}
-                />
-              )}
-            </div>
-          </div>
         </div>
       </SitebarHeader>
       {/* Table */}
-
       <Table>
         <TableHeader className="bg-[#f5f5f5]">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
-
             <TableHead>Họ tên</TableHead>
-            <TableHead>Phòng ban</TableHead>
             <TableHead>Cơ quan</TableHead>
             <TableHead>Chức vụ</TableHead>
             <TableHead>Ngày tạo</TableHead>
@@ -223,14 +97,31 @@ export default function FeedbackPage() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {pagedData.length === 0 ? (
+          {isLoading && (
+            <TableRow>
+              <TableCell
+                colSpan={7}
+                className="text-center py-8 text-muted-foreground"
+              >
+                Đang tải...
+              </TableCell>
+            </TableRow>
+          )}
+          {error && (
+            <TableRow>
+              <TableCell colSpan={7} className="text-center py-8 text-red-500">
+                Có lỗi xảy ra, vui lòng thử lại sau.
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading && !error && displayItems.length === 0 ? (
             <TableRow>
               <TableCell colSpan={7} className="text-center py-8">
                 Không có phản hồi.
               </TableCell>
             </TableRow>
           ) : (
-            pagedData.map((item, idx) => (
+            displayItems.map((item, idx) => (
               <TableRow
                 key={item.id}
                 className="cursor-pointer hover:bg-muted/50"
@@ -243,10 +134,13 @@ export default function FeedbackPage() {
                   {startIndex + idx + 1}
                 </TableCell>
                 <TableCell className="py-3">{item.user.ten}</TableCell>
-                <TableCell className="py-3">{item.user.phong_ban}</TableCell>
-                <TableCell className="py-3">{item.user.co_quan}</TableCell>
-                <TableCell className="py-3">{item.user.chuc_vu || "—"}</TableCell>
-                <TableCell className="py-3">{format(item.createdAt, "dd/MM/yyyy")}</TableCell>
+                <TableCell className="py-3">-</TableCell>
+                <TableCell className="py-3">-</TableCell>
+                <TableCell className="py-3">
+                  {item.createdAt
+                    ? format(new Date(item.createdAt), "dd/MM/yyyy")
+                    : "-"}
+                </TableCell>
                 <TableCell className="whitespace-normal py-3">
                   <span className="line-clamp-2">{item.content}</span>
                 </TableCell>
@@ -257,13 +151,15 @@ export default function FeedbackPage() {
       </Table>
 
       {/* pagination */}
-      <div className="mt-4 flex justify-center p-6">
-        <PaginationControl
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-center p-6">
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
 
       {/* detail dialog */}
       <FeedbackDetailDialog
@@ -272,9 +168,9 @@ export default function FeedbackPage() {
         feedback={
           selectedFeedback || {
             id: "",
-            createdAt: formatDateToYYYYMMDD(new Date()),
+            createdAt: new Date().toISOString(),
             content: "",
-            user: { ten: "", phong_ban: "", co_quan: "", chuc_vu: "" },
+            user: { ten: "", co_quan: "-", chuc_vu: "-" },
           }
         }
       />
