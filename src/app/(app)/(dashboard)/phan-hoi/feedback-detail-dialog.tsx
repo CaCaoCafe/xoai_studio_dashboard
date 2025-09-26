@@ -11,6 +11,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { PhanHoiSoTay } from "@/lib/data/phan-hoi";
 import { format } from "date-fns";
 
 // Local type aligned with what FeedbackPage passes
@@ -24,7 +25,7 @@ export type FeedbackDetail = {
 interface FeedbackDetailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  feedback: FeedbackDetail;
+  feedback: PhanHoiSoTay | undefined;
 }
 
 export default function FeedbackDetailDialog({
@@ -32,7 +33,7 @@ export default function FeedbackDetailDialog({
   onOpenChange,
   feedback,
 }: FeedbackDetailDialogProps) {
-  const { user } = feedback;
+  if (!feedback) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -48,31 +49,31 @@ export default function FeedbackDetailDialog({
           <Avatar className="h-16 w-16 ring-4 ring-background">
             <AvatarImage
               src="/images/user-account.svg"
-              alt={user?.ten || "User"}
+              alt={feedback.nguoi_dung.ten || "User"}
             />
             <AvatarFallback className="text-base font-semibold">
-              {user?.ten}
+              {feedback.nguoi_dung.ten}
             </AvatarFallback>
           </Avatar>
-          <h2 className="mt-3 text-xl font-semibold">{user?.ten || "—"}</h2>
-          <p className="text-sm text-muted-foreground">{user?.co_quan || ""}</p>
+          <h2 className="mt-3 text-xl font-semibold">{feedback.nguoi_dung.ten || "—"}</h2>
+          <p className="text-sm text-muted-foreground">{feedback.nguoi_dung.co_quan_id || ""}</p>
           <Separator className="mt-4" />
 
           <div className="grid grid-cols-1 w-full pb-4">
             <div className="flex justify-between w-full py-[20px]">
               <p className="font-medium text-muted-foreground">Chức vụ:</p>
-              <p>{user?.chuc_vu || "-"}</p>
+              <p>{feedback.nguoi_dung.chuc_vu || "-"}</p>
             </div>
             <Separator />
             
             <div className="flex justify-between w-full py-[20px]">
               <p className="font-medium text-muted-foreground">Ngày tạo phản hồi:</p>
-              <p>{feedback.createdAt ? format(new Date(feedback.createdAt), "dd/MM/yyyy") : "-"}</p>
+              <p>{feedback.thoi_gian_phan_hoi ? format(new Date(feedback.thoi_gian_phan_hoi), "dd/MM/yyyy") : "-"}</p>
             </div>
             <Separator />
             <div className="flex flex-col gap-4 w-full py-[20px] items-start">
               <p className="font-medium text-muted-foreground">Phản hồi:</p>
-              <p className="text-sm text-left">{feedback.content || "-"}</p>
+              <p className="text-sm text-left">{feedback.noi_dung || "-"}</p>
             </div>
           </div>
         </div>
