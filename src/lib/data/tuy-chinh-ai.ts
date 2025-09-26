@@ -1,3 +1,5 @@
+import axiosInstance from "../axios";
+
 export type TuyChinhAI = {
   id: string;
   nguoi_dung_id: string;
@@ -29,6 +31,22 @@ export type CapNhatTuyChinhAIPayload = {
   hoat_dong?: boolean;
 };
 
-// export async function getAllAIConfigs(): Promise<TuyChinhAIListResponse> {
+export async function getTuyChinhAI(): Promise<TuyChinhAIListResponse> {
+  const res = await axiosInstance.get("/tuy-chinh-ai/?page=1&size=10");
+  return res.data;
+}
 
-// }
+export async function updateTuyChinhAI(
+  id: string,
+  payload: CapNhatTuyChinhAIPayload
+): Promise<TuyChinhAI> {
+  const res = await axiosInstance.put(`/tuy-chinh-ai/${id}`, payload);
+  return res.data;
+}
+
+export async function createTuyChinhAI(
+  payload: TaoTuyChinhAIPayload
+): Promise<TuyChinhAI> {
+  const res = await axiosInstance.post("/tuy-chinh-ai/", payload);
+  return res.data;
+}
