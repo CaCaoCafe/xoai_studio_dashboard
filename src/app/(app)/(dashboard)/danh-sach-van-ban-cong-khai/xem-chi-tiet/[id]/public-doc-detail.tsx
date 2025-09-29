@@ -96,7 +96,7 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
               <Trash2 />
               Xóa văn bản
             </Button>
-            <Button
+            {/* <Button
               className="rounded-full text-[#006FFF] border-[#006FFF] hover:bg-[#006FFF]/20 hover:text-[#006FFF]"
               variant="outline"
               onClick={() => setIsHidden(!isHidden)}
@@ -110,7 +110,7 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
             >
               <Pencil />
               Chỉnh sửa văn bản
-            </Button>
+            </Button> */}
           </div>
         </div>
       </SitebarHeader>

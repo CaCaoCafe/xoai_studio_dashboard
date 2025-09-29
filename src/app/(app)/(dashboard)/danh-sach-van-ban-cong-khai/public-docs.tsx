@@ -61,7 +61,7 @@ export default function PublicDocs() {
             <TableHead>Cơ quan ban hành</TableHead>
             <TableHead>Loại văn bản</TableHead>
             <TableHead>Lĩnh vực</TableHead>
-            <TableHead>Tài liệu</TableHead>
+            {/* <TableHead>Tài liệu</TableHead> */}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -77,7 +77,9 @@ export default function PublicDocs() {
                 key={item.id}
                 className="cursor-pointer hover:bg-muted/50"
                 onClick={() => {
-                  router.push(`/danh-sach-van-ban-cong-khai/xem-chi-tiet/${item.id}`);
+                  router.push(
+                    `/danh-sach-van-ban-cong-khai/xem-chi-tiet/${item.id}`
+                  );
                 }}
               >
                 <TableCell className="font-medium text-center py-3">
@@ -90,7 +92,7 @@ export default function PublicDocs() {
                 <TableCell className="py-3">{item.co_quan_ban_hanh}</TableCell>
                 <TableCell className="py-3">{item.loai_van_ban}</TableCell>
                 <TableCell className="py-3">{item.linh_vuc}</TableCell>
-                <TableCell className="py-3">
+                {/* <TableCell className="py-3">
                   <Select>
                     <SelectTrigger className="w-[114px] text-primary data-[placeholder]:text-primary [&_svg]:!text-primary shadow-none border-none font-medium px-1">
                       <SelectValue placeholder="Hành động" />
@@ -98,10 +100,9 @@ export default function PublicDocs() {
                     <SelectContent>
                       <SelectItem value="hide">Ẩn văn bản</SelectItem>
                       <SelectItem value="display">Hiện văn bản</SelectItem>
-                      {/* <SelectItem value="delete">Xóa văn bản</SelectItem> */}
                     </SelectContent>
                   </Select>
-                </TableCell>
+                </TableCell> */}
               </TableRow>
             ))
           )}
