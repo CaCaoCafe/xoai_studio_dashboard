@@ -209,7 +209,7 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
         {data.tai_lieu_dinh_kem && (
           <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
             <Viewer
-              fileUrl={data.tai_lieu_dinh_kem}
+              fileUrl={"/api/v1/van-ban/view-pdf?filepath=" + data.tai_lieu_dinh_kem}
               plugins={[
                 // Register plugins
                 defaultLayoutPluginInstance,
