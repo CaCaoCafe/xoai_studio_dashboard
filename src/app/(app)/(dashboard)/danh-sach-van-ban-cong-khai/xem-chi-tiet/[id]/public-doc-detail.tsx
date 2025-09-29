@@ -12,7 +12,6 @@ import {
   Upload,
 } from "lucide-react";
 import Link from "next/link";
-import { publicDocuments } from "../../public-docs-data";
 import { Viewer, Worker } from "@react-pdf-viewer/core";
 import { defaultLayoutPlugin } from "@react-pdf-viewer/default-layout";
 import "@react-pdf-viewer/core/lib/styles/index.css";
