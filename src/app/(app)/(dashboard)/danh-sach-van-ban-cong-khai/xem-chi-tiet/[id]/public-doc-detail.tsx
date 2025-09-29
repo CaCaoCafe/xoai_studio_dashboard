@@ -20,8 +20,10 @@ import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 import { useState } from "react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -40,7 +42,10 @@ import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
 import PDFIcon from "#/images/pdf.svg";
 import useSWR from "swr";
-import { getDocumentById } from "@/lib/data/van-ban";
+import { deleteDocument, getDocumentById } from "@/lib/data/van-ban";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/error-message";
 
 interface PublicDocDetailProps {
   id: string;
@@ -48,6 +53,7 @@ interface PublicDocDetailProps {
 
 export default function PublicDocDetail({ id }: PublicDocDetailProps) {
   const defaultLayoutPluginInstance = defaultLayoutPlugin();
+  const router = useRouter();
 
   const { data, isLoading, error } = useSWR(
     ["chi-tiet-van-ban", id],
@@ -56,9 +62,10 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
   );
 
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
-  const [isHidden, setIsHidden] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  // const [isHidden, setIsHidden] = useState(false);
+  // const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -142,6 +149,23 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
     );
   }
 
+  const handleDelete = async () => {
+    try {
+      setIsDeleting(true);
+      await deleteDocument(id);
+      setIsConfirmDeleteOpen(false);
+      toast.success("Xóa văn bản thành công!");
+      router.push("/danh-sach-van-ban-cong-khai");
+    } catch (e: any) {
+      const message = getErrorMessage(
+        e.response.data.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <>
       <SitebarHeader>
@@ -186,12 +210,12 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
       </SitebarHeader>
 
       <div className="flex-1 flex flex-col gap-6 p-4 mx-12 lg:mx-16">
-        {isHidden && (
+        {/* {isHidden && (
           <span className="flex gap-2 items-center rounded-full w-fit bg-[#e0e0e0] text-[#8f8f8f] py-1 px-4 font-medium">
             <EyeOff className="size-5" />
             Văn bản đang bị ẩn
           </span>
-        )}
+        )} */}
         <h1 className="text-2xl font-medium uppercase">{data.tieu_de}</h1>
 
         {data.duong_dan && (
@@ -209,7 +233,9 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
         {data.tai_lieu_dinh_kem && (
           <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
             <Viewer
-              fileUrl={"/api/v1/van-ban/view-pdf?filepath=" + data.tai_lieu_dinh_kem}
+              fileUrl={
+                "/api/v1/van-ban/view-pdf?filepath=" + data.tai_lieu_dinh_kem
+              }
               plugins={[
                 // Register plugins
                 defaultLayoutPluginInstance,
@@ -219,29 +245,40 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
         )}
       </div>
 
-      <AlertDialog
-        open={isConfirmDeleteOpen}
-        onOpenChange={setIsConfirmDeleteOpen}
-      >
-        <AlertDialogContent className="w-[450px]">
-          <AlertDialogHeader className="flex items-center justify-center">
-            <AlertDialogTitle>Thông báo</AlertDialogTitle>
-            <AlertDialogDescription>
+      <Dialog open={isConfirmDeleteOpen} onOpenChange={setIsConfirmDeleteOpen}>
+        <DialogContent className="w-[450px]">
+          <DialogHeader className="flex items-center justify-center">
+            <DialogTitle>Thông báo</DialogTitle>
+            <DialogDescription>
               Bạn có chắc chắn muốn xóa văn bản này?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:grid sm:grid-cols-2 gap-3 w-full">
-            <AlertDialogCancel className="rounded-full">
-              Quay lại
-            </AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive hover:bg-destructive/70 rounded-full">
-              Xóa
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </DialogDescription>
+          </DialogHeader>
 
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogFooter className="sm:grid sm:grid-cols-2 gap-3 w-full">
+            <DialogClose asChild>
+              <Button className="rounded-full" variant="outline">
+                Quay lại
+              </Button>
+            </DialogClose>
+            <Button
+              className="bg-destructive hover:bg-destructive/70 rounded-full"
+              onClick={handleDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <>
+                  <Loader className="size-4 animate-spin" />
+                  Đang xóa...
+                </>
+              ) : (
+                <>Xóa</>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent
           onOpenAutoFocus={(e) => e.preventDefault()}
           className="md:min-w-[575px]"
@@ -282,7 +319,7 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
             </span>
           </div>
         </DialogContent>
-      </Dialog>
+      </Dialog> */}
     </>
   );
 }
