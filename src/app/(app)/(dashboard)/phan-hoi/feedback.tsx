@@ -47,23 +47,6 @@ export default function FeedbackPage({ page }: FeedbackPageProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / size));
   const startIndex = (currentPage - 1) * size;
 
-  // normalize API items for UI
-  // const displayItems: FeedbackDetail[] = useMemo(() => {
-  //   const items = data?.items ?? [];
-  //   return items.map((it: PhanHoiSoTay) => ({
-  //     id: it.id,
-  //     createdAt: it.thoi_gian_phan_hoi,
-  //     content: it.noi_dung,
-  //     user: {
-  //       // API currently returns only nguoi_dung_id or nguoi_phan_hoi_id.
-  //       // Show it in the Họ tên column per requirement.
-  //       ten: (it as any).nguoi_dung_id || it.nguoi_phan_hoi_id || "",
-  //       co_quan: undefined,
-  //       chuc_vu: undefined,
-  //     },
-  //   }));
-  // }, [data?.items]);
-
   // clamp current page if it exceeds totalPages when list shrinks
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);

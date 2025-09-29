@@ -70,13 +70,13 @@ export async function uploadVanban(
 }
 
 export async function getDocuments(
-  page: number = 1,
-  size: number = 10
+  skip: number = 0,
+  limit: number = 10
 ): Promise<VanBanListResponse> {
   const res = await axiosInstance.get(`/van-ban/`, {
     params: {
-      page,
-      size,
+      skip,
+      limit,
     },
   });
   return res.data;

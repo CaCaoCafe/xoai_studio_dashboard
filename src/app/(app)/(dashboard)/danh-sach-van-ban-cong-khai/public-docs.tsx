@@ -2,8 +2,7 @@
 
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
-import { publicDocuments } from "./public-docs-data";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -12,36 +11,51 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import PaginationControl from "@/components/pagination-control";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
+import { getDocuments } from "@/lib/data/van-ban";
+import useSWR from "swr";
 
-export default function PublicDocs() {
-  const publicDocs = publicDocuments;
-  const allDocs = useMemo(() => {
-    return publicDocs;
-  }, [publicDocs]);
+interface PublicDocsProps {
+  page: number;
+}
+
+export default function PublicDocs({ page }: PublicDocsProps) {
+
   const PAGE_SIZE = 10;
-  const [currentPage, setCurrentPage] = useState(1);
-  const totalItems = allDocs.length;
-  const totalPages = Math.ceil(totalItems / PAGE_SIZE);
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const endIndex = startIndex + PAGE_SIZE;
-  const pagedData = allDocs.slice(startIndex, endIndex);
+  const [currentPage, setCurrentPage] = useState<number>(page);
+
+  const skip = (currentPage - 1) * PAGE_SIZE;
+
+  const { data, error, isLoading } = useSWR(
+    ["van-ban", skip, PAGE_SIZE],
+    ([, s, size]) => getDocuments(s, size),
+    { revalidateOnFocus: false, shouldRetryOnError: false }
+  );
+  const router = useRouter();
+
+  const safeFormatDate = (value: string | null | undefined) => {
+    if (!value) return "-";
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? "-" : format(d, "dd/MM/yyyy");
+  };
+
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
 
   useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(totalPages);
-    }
-  }, [currentPage, totalPages]);
-  const router = useRouter();
+    // Avoid clamping to 1 before data is loaded, which would reset page unexpectedly
+    if (isLoading || !data) return;
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [isLoading, data, currentPage, totalPages]);
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(`/danh-sach-van-ban-cong-khai?trang=${newPage}`);
+  };
 
   return (
     <>
@@ -57,22 +71,33 @@ export default function PublicDocs() {
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
             <TableHead>Số ký hiệu</TableHead>
+            <TableHead>Tiêu đề</TableHead>
             <TableHead>Ngày ban hành</TableHead>
             <TableHead>Cơ quan ban hành</TableHead>
             <TableHead>Loại văn bản</TableHead>
-            <TableHead>Lĩnh vực</TableHead>
-            {/* <TableHead>Tài liệu</TableHead> */}
           </TableRow>
         </TableHeader>
         <TableBody>
-          {pagedData.length === 0 ? (
+          {isLoading ? (
             <TableRow>
-              <TableCell colSpan={7} className="text-center py-8">
+              <TableCell colSpan={6} className="text-center py-8">
+                Đang tải dữ liệu...
+              </TableCell>
+            </TableRow>
+          ) : error ? (
+            <TableRow>
+              <TableCell colSpan={6} className="text-center py-8 text-red-600">
+                Có lỗi xảy ra, vui lòng thử lại sau.
+              </TableCell>
+            </TableRow>
+          ) : (data?.cac_van_ban?.length ?? 0) === 0 ? (
+            <TableRow>
+              <TableCell colSpan={6} className="text-center py-8">
                 Không có dữ liệu
               </TableCell>
             </TableRow>
           ) : (
-            pagedData.map((item, idx) => (
+            data!.cac_van_ban.map((item, idx) => (
               <TableRow
                 key={item.id}
                 className="cursor-pointer hover:bg-muted/50"
@@ -85,24 +110,21 @@ export default function PublicDocs() {
                 <TableCell className="font-medium text-center py-3">
                   {startIndex + idx + 1}
                 </TableCell>
-                <TableCell className="py-3">{item.so_ky_hieu}</TableCell>
+                <TableCell className="py-3">{item.ma_van_ban ?? "-"}</TableCell>
                 <TableCell className="py-3">
-                  {format(item.ngay_ban_hanh, "dd/MM/yyyy")}
+                  <p className="line-clamp-3 whitespace-normal">
+                    {item.tieu_de ?? "-"}
+                  </p>
                 </TableCell>
-                <TableCell className="py-3">{item.co_quan_ban_hanh}</TableCell>
-                <TableCell className="py-3">{item.loai_van_ban}</TableCell>
-                <TableCell className="py-3">{item.linh_vuc}</TableCell>
-                {/* <TableCell className="py-3">
-                  <Select>
-                    <SelectTrigger className="w-[114px] text-primary data-[placeholder]:text-primary [&_svg]:!text-primary shadow-none border-none font-medium px-1">
-                      <SelectValue placeholder="Hành động" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="hide">Ẩn văn bản</SelectItem>
-                      <SelectItem value="display">Hiện văn bản</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </TableCell> */}
+                <TableCell className="py-3">
+                  {safeFormatDate(item.ngay_ban_hanh)}
+                </TableCell>
+                <TableCell className="py-3">
+                  {item.co_quan_ban_hanh ?? "-"}
+                </TableCell>
+                <TableCell className="py-3">
+                  {item.loai_van_ban ?? "-"}
+                </TableCell>
               </TableRow>
             ))
           )}
@@ -110,13 +132,15 @@ export default function PublicDocs() {
       </Table>
 
       {/* pagination */}
-      <div className="mt-4 flex justify-center p-6">
-        <PaginationControl
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-center p-4">
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
     </>
   );
 }
