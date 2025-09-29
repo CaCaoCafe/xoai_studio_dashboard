@@ -147,12 +147,12 @@ export default function SignInForm() {
               </Label>
             </div>
 
-            <Link
+            {/* <Link
               href="/quen-mat-khau"
               className="text-sm text-[#276FFF] underline"
             >
               Quên mật khẩu?
-            </Link>
+            </Link> */}
           </div>
 
           <Button
