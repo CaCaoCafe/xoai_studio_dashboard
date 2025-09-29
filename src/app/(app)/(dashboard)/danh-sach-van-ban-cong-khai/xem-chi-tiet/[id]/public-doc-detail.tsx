@@ -2,7 +2,15 @@
 
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
-import { Eye, EyeOff, MoveLeft, Pencil, Trash2, Upload } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Loader,
+  MoveLeft,
+  Pencil,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import Link from "next/link";
 import { publicDocuments } from "../../public-docs-data";
 import { Viewer, Worker } from "@react-pdf-viewer/core";
@@ -31,22 +39,83 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Image from "next/image";
 import PDFIcon from "#/images/pdf.svg";
+import useSWR from "swr";
+import { getDocumentById } from "@/lib/data/van-ban";
 
 interface PublicDocDetailProps {
   id: string;
 }
 
 export default function PublicDocDetail({ id }: PublicDocDetailProps) {
-  const publicDocs = publicDocuments;
-  const document = publicDocs.find((doc) => doc.id === id);
   const defaultLayoutPluginInstance = defaultLayoutPlugin();
+
+  const { data, isLoading, error } = useSWR(
+    ["chi-tiet-van-ban", id],
+    ([, id]) => getDocumentById(id),
+    { revalidateOnFocus: false, shouldRetryOnError: false }
+  );
 
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
 
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
-  if (!document)
+  if (isLoading) {
+    return (
+      <>
+        <SitebarHeader>
+          <div className="flex w-full items-center justify-between">
+            <Button
+              className="rounded-full text-primary hover:text-primary hover:bg-sidebar-accent/50"
+              variant="ghost"
+              asChild
+            >
+              <Link href={"/danh-sach-van-ban-cong-khai"}>
+                <MoveLeft />
+                Trở về trang trước
+              </Link>
+            </Button>
+          </div>
+        </SitebarHeader>
+
+        <div className="flex-1 flex flex-col gap-6 p-4 mx-12 lg:mx-16 items-center justify-center">
+          <div className="flex items-center gap-2">
+            <Loader className="size-5 animate-spin" />
+            Đang tải dữ liệu...
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <SitebarHeader>
+          <div className="flex w-full items-center justify-between">
+            <Button
+              className="rounded-full text-primary hover:text-primary hover:bg-sidebar-accent/50"
+              variant="ghost"
+              asChild
+            >
+              <Link href={"/danh-sach-van-ban-cong-khai"}>
+                <MoveLeft />
+                Trở về trang trước
+              </Link>
+            </Button>
+          </div>
+        </SitebarHeader>
+
+        <div className="flex-1 flex flex-col gap-6 p-4 mx-12 lg:mx-16 items-center justify-center">
+          <div className="flex items-center gap-2">
+            Có lỗi xảy ra, vui lòng thử lại sau.
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (!data) {
     return (
       <>
         <SitebarHeader>
@@ -71,6 +140,7 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
         </div>
       </>
     );
+  }
 
   return (
     <>
@@ -122,17 +192,31 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
             Văn bản đang bị ẩn
           </span>
         )}
-        <h1 className="text-2xl font-medium uppercase">{document.tieu_de}</h1>
+        <h1 className="text-2xl font-medium uppercase">{data.tieu_de}</h1>
 
-        <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
-          <Viewer
-            fileUrl="/documents/1834-QD-BYT.pdf"
-            plugins={[
-              // Register plugins
-              defaultLayoutPluginInstance,
-            ]}
-          />
-        </Worker>
+        {data.duong_dan && (
+          <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
+            <Viewer
+              fileUrl={"/api/proxy?url=" + data.duong_dan}
+              plugins={[
+                // Register plugins
+                defaultLayoutPluginInstance,
+              ]}
+            />
+          </Worker>
+        )}
+
+        {data.tai_lieu_dinh_kem && (
+          <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
+            <Viewer
+              fileUrl={data.tai_lieu_dinh_kem}
+              plugins={[
+                // Register plugins
+                defaultLayoutPluginInstance,
+              ]}
+            />
+          </Worker>
+        )}
       </div>
 
       <AlertDialog
@@ -179,15 +263,14 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
               id="file-title"
               placeholder="Tiêu đề..."
               className="border-[#0000003B] rounded resize-none max-h-24"
-              defaultValue={document.tieu_de}
-
+              defaultValue={data.tieu_de ?? ""}
             />
           </div>
 
           <div className="h-[284px] border-2 border-dashed rounded-2xl border-[#0000003B] p-10 flex flex-col items-center justify-center gap-4">
             <div className="flex flex-col items-center gap-0">
               <Image src={PDFIcon} alt="PDF Icon" className="w-14 h-auto" />
-              <span className="font-medium">{document.so_ky_hieu}</span>
+              <span className="font-medium">{data.ma_van_ban}</span>
             </div>
             <Button className="rounded-full !px-6">
               <Upload />
