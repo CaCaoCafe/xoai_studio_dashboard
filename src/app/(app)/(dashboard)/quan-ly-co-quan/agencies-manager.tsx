@@ -316,7 +316,10 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
           }
         }}
       >
-        <DialogContent className="sm:max-w-[480px]">
+        <DialogContent
+          className="sm:max-w-[480px]"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+        >
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
               Chi tiết cơ quan
@@ -349,8 +352,8 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                 )}
               />
 
-              <DialogFooter className="pt-2 gap-2">
-                <DialogClose asChild>
+              <DialogFooter className="gap-2">
+                {/* <DialogClose asChild>
                   <Button
                     type="button"
                     variant="outline"
@@ -359,7 +362,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                   >
                     Hủy
                   </Button>
-                </DialogClose>
+                </DialogClose> */}
                 <Button
                   type="submit"
                   disabled={updatingAgency}
