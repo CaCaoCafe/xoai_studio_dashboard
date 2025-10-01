@@ -81,3 +81,16 @@ export async function getAllAgencies(
     size: allAgencies.length,
   };
 }
+
+export async function updateAgency(
+  id: string,
+  payload: TaoCoQuanPayload
+): Promise<CoQuan> {
+  const res = await axiosInstance.put(`/co-quan/${id}/`, payload);
+  return res.data;
+}
+
+export async function deleteAgency(id: string) {
+  const res = await axiosInstance.delete(`/co-quan/${id}`);
+  return res.data;
+}
