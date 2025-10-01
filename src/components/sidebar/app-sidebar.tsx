@@ -15,6 +15,7 @@ import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
 import { NavAIAssistant } from "./nav-ai-assistant";
 import { NavUsersManager } from "./nav-users-manager";
 import { NavDocsManager } from "./nav-docs-manager";
+import { LandmarkIcon } from "lucide-react";
 
 const data = {
   usersManager: [
@@ -22,6 +23,11 @@ const data = {
       title: "Quản lý người dùng",
       url: "/quan-ly-nguoi-dung",
       icon: IconUserCog,
+    },
+    {
+      title: "Quản lý cơ quan",
+      url: "/quan-ly-co-quan",
+      icon: LandmarkIcon as any,
     },
     {
       title: "Tác nhân và quyền hạn",

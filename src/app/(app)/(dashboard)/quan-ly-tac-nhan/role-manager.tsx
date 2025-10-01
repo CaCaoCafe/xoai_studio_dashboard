@@ -226,11 +226,14 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
                         const canToggle =
                           !isLoadingPerms && !permsError && allIds.length > 0;
                         return (
-                          <div className="flex items-center justify-end px-4 py-3">
-                            {/* <p className="text-sm font-medium">Quyền hạn</p> */}
+                          <div className="flex items-center justify-between pr-3.5 py-3">
+                            <p className="text-sm font-semibold text-[#00000061]">
+                              Các quyền đã có:
+                            </p>
                             <div className="flex items-center gap-2 text-sm">
+                              <span>Chọn tất cả</span>
                               <Checkbox
-                                className="size-5 rounded border-[#0000003B]"
+                                className="size-6 rounded border-[#0000003B]"
                                 checked={isAllSelected}
                                 onCheckedChange={(checked) => {
                                   if (!canToggle) return;
@@ -241,7 +244,6 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
                                   roleForm.formState.isSubmitting || !canToggle
                                 }
                               />
-                              <span>Chọn tất cả</span>
                             </div>
                           </div>
                         );

@@ -28,6 +28,14 @@ export async function createAgency(payload: TaoCoQuanPayload): Promise<CoQuan> {
   return res.data;
 }
 
+export async function getAgencies(
+  page: number,
+  size: number
+): Promise<TatCaCoQuanResponse> {
+  const res = await axiosInstance.get(`/co-quan/?page=${page}&size=${size}`);
+  return res.data;
+}
+
 export async function getAllAgencies(
   search?: string
 ): Promise<TatCaCoQuanResponse> {
@@ -72,4 +80,17 @@ export async function getAllAgencies(
     page: 1,
     size: allAgencies.length,
   };
+}
+
+export async function updateAgency(
+  id: string,
+  payload: TaoCoQuanPayload
+): Promise<CoQuan> {
+  const res = await axiosInstance.put(`/co-quan/${id}/`, payload);
+  return res.data;
+}
+
+export async function deleteAgency(id: string) {
+  const res = await axiosInstance.delete(`/co-quan/${id}`);
+  return res.data;
 }
