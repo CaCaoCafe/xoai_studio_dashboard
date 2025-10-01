@@ -221,6 +221,7 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
           <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
             <Viewer
               fileUrl={"/api/proxy?url=" + data.duong_dan}
+              // fileUrl={data.duong_dan}
               plugins={[
                 // Register plugins
                 defaultLayoutPluginInstance,
