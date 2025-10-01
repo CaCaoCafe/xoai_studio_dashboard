@@ -28,6 +28,14 @@ export async function createAgency(payload: TaoCoQuanPayload): Promise<CoQuan> {
   return res.data;
 }
 
+export async function getAgencies(
+  page: number,
+  size: number
+): Promise<TatCaCoQuanResponse> {
+  const res = await axiosInstance.get(`/co-quan/?page=${page}&size=${size}`);
+  return res.data;
+}
+
 export async function getAllAgencies(
   search?: string
 ): Promise<TatCaCoQuanResponse> {
