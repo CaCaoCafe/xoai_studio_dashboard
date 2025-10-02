@@ -1,8 +1,10 @@
 import axiosInstance from "../axios";
+import { CoQuan } from "./co-quan";
 
 export type VanBan = {
   id: string;
   co_quan_ban_hanh: string | null;
+  co_quan: CoQuan | null;
   tieu_de: string | null;
   tieu_de_khong_dau: string | null;
   ten_van_ban: string | null;

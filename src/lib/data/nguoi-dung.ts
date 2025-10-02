@@ -1,4 +1,5 @@
 import axiosInstance from "../axios";
+import { CoQuan } from "./co-quan";
 
 export type NguoiDung = {
   id: string;
@@ -7,6 +8,7 @@ export type NguoiDung = {
   chuc_vu: string | null;
   gioi_tinh: string | null;
   co_quan_id: string | null;
+  co_quan: CoQuan | null;
   hoat_dong: boolean;
   ten_khong_dau: string | null;
   thoi_gian_tao: string; // ISO date string

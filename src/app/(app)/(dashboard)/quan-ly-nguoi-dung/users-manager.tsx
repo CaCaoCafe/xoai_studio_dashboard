@@ -211,9 +211,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                 <TableCell>{nguoi.ten || "-"}</TableCell>
                 <TableCell>{nguoi.email || "-"}</TableCell>
                 <TableCell>-</TableCell>
-                <TableCell>
-                  {getAgencyName(nguoi.co_quan_id, agencies) || "-"}
-                </TableCell>
+                <TableCell>{nguoi.co_quan?.ten_co_quan || "-"}</TableCell>
                 <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
               </TableRow>
             );
@@ -309,12 +307,4 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
       </Dialog>
     </>
   );
-}
-
-function getAgencyName(
-  id: string | null | undefined,
-  agencies: { id: string; ten_co_quan: string }[]
-) {
-  if (!id) return "";
-  return agencies.find((a) => a.id === id)?.ten_co_quan || id;
 }

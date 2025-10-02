@@ -120,7 +120,7 @@ export default function PublicDocs({ page }: PublicDocsProps) {
                   {safeFormatDate(item.ngay_ban_hanh)}
                 </TableCell>
                 <TableCell className="py-3">
-                  {item.co_quan_ban_hanh ?? "-"}
+                  {item.co_quan?.ten_co_quan ?? "-"}
                 </TableCell>
                 <TableCell className="py-3">
                   {item.loai_van_ban ?? "-"}
