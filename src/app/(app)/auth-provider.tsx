@@ -113,18 +113,18 @@ export default function AuthProvider({
     setExp(null);
     toast.info("Phiên đăng nhập đã hết hạn.", {
       description: "Vui lòng đăng nhập lại.",
-      action: {
-        label: "Đến trang đăng nhập",
-        onClick: () => {
-          if (pathName !== "/") return router.refresh();
+      // action: {
+      //   label: "Đến trang đăng nhập",
+      //   onClick: () => {
+      //     if (pathName !== "/") return router.refresh();
 
-          return router.push(`/dang-nhap`);
-        },
-      },
-      duration: 10000,
+      //     return router.push(`/dang-nhap`);
+      //   },
+      // },
+      // duration: 10000,
     });
 
-    // router.replace("/dang-nhap");
+    router.refresh();
   }
 
   const value = useMemo<AuthState>(
