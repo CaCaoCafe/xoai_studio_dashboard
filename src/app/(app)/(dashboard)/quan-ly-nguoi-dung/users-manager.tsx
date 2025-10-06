@@ -182,7 +182,10 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           {error && (
             <TableRow>
               <TableCell colSpan={6} className="text-center py-6 text-red-500">
-                Có lỗi xảy ra, vui lòng thử lại sau.
+                {getErrorMessage(
+                  (error as any)?.response?.data?.detail ||
+                    "Có lỗi xảy ra, vui lòng thử lại."
+                )}
               </TableCell>
             </TableRow>
           )}

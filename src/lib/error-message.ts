@@ -1,4 +1,5 @@
 const errorMessages: Record<string, string> = {
+  "FORBIDDEN": "Bạn không có quyền thực hiện hành động này.",
   "INVALID_CREDENTIALS": "Tài khoản hoặc mật khẩu không chính xác.",
   "TEN_CO_QUAN_EXISTS": "Tên cơ quan đã tồn tại, hãy chọn tên khác.",
   "USER_NOT_FOUND": "Người dùng không tồn tại.",

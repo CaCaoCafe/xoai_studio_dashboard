@@ -197,7 +197,10 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
           {error && (
             <TableRow>
               <TableCell colSpan={5} className="text-center py-6 text-red-500">
-                Có lỗi xảy ra, vui lòng thử lại sau.
+                {getErrorMessage(
+                  (error as any)?.response?.data?.detail ||
+                    "Có lỗi xảy ra, vui lòng thử lại."
+                )}
               </TableCell>
             </TableRow>
           )}

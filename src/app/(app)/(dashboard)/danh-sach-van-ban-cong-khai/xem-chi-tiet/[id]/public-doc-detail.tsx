@@ -114,7 +114,10 @@ export default function PublicDocDetail({ id }: PublicDocDetailProps) {
 
         <div className="flex-1 flex flex-col gap-6 p-4 mx-12 lg:mx-16 items-center justify-center">
           <div className="flex items-center gap-2">
-            Có lỗi xảy ra, vui lòng thử lại sau.
+            {getErrorMessage(
+              (error as any)?.response?.data?.detail ||
+                "Có lỗi xảy ra, vui lòng thử lại."
+            )}
           </div>
         </div>
       </>
