@@ -28,20 +28,37 @@ const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL;
 
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
-  { href: frontendUrl+"/gioi-thieu", label: "Giới thiệu", type: "link", isExternal: false },
   {
-    href: frontendUrl+"/so-tay-thong-minh",
+    href: frontendUrl + "/gioi-thieu",
+    label: "Giới thiệu",
+    type: "link",
+    isExternal: true,
+  },
+  {
+    href: frontendUrl + "/so-tay-thong-minh",
     label: "Sổ tay thông minh",
     type: "link",
-    isExternal: false,
+    isExternal: true,
   },
   {
     label: "Hệ thống VBPL",
     type: "dropdown",
     items: [
-      { href: frontendUrl+"/tong-hop-vbpl", label: "Tổng hợp VBPL" },
-      { href: frontendUrl+"/van-ban-moi", label: "Văn bản mới" },
-      { href: frontendUrl+"/du-thao-vbpl", label: "Dự thảo VBPL" },
+      {
+        href: frontendUrl + "/tong-hop-vbpl",
+        label: "Tổng hợp VBPL",
+        isExternal: true,
+      },
+      {
+        href: frontendUrl + "/van-ban-moi",
+        label: "Văn bản mới",
+        isExternal: true,
+      },
+      {
+        href: frontendUrl + "/du-thao-vbpl",
+        label: "Dự thảo VBPL",
+        isExternal: true,
+      },
     ],
   },
   {
@@ -107,7 +124,12 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                       asChild
                       className="hover:bg-[#FFEBE5]! rounded-none cursor-pointer"
                     >
-                      <Link href={dropdownItem.href}>{dropdownItem.label}</Link>
+                      <Link
+                        href={dropdownItem.href}
+                        target={dropdownItem.isExternal ? "_blank" : undefined}
+                      >
+                        {dropdownItem.label}
+                      </Link>
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuContent>
@@ -138,7 +160,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
           asChild
           className="rounded-full bg-gradient-to-r from-[#FF9812] to-[#FFAD76] font-medium px-2.5 text-sm text-black"
         >
-          <Link href="/so-tay-thong-minh/new">
+          <Link href={`${frontendUrl}/so-tay-thong-minh/`} target="_blank">
             <AutoAwesomeIcon sx={{ fontSize: 15 }} />
             Trợ lý ảo AI
           </Link>
@@ -203,7 +225,9 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                 })}
 
                 <DropdownMenuItem className="lg:hidden" asChild>
-                  <Link href={`${frontendUrl}/so-tay-thong-minh/`}>Trợ lý ảo AI</Link>
+                  <Link href={`${frontendUrl}/so-tay-thong-minh/`}>
+                    Trợ lý ảo AI
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="lg:hidden" />
 
