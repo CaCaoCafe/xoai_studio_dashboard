@@ -19,6 +19,8 @@ async function handler(
 
   const headers = new Headers(req.headers);
 
+  headers.set("ngrok-skip-browser-warning", "69420");
+
   if (session.accessToken)
     headers.set("Authorization", `Bearer ${session.accessToken}`);
   
