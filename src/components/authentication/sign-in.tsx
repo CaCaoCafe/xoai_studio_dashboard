@@ -12,7 +12,13 @@ import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "../ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "../ui/form";
 import { getErrorMessage } from "@/lib/error-message";
 
 export default function SignInForm() {
@@ -79,7 +85,7 @@ export default function SignInForm() {
         </div>
       </div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form className="w-full" onSubmit={form.handleSubmit(onSubmit)}>
           <div className="w-full space-y-10">
             <FormField
               control={form.control}
@@ -135,42 +141,43 @@ export default function SignInForm() {
               )}
             />
 
-          <div className="flex flex-wrap justify-between items-center">
-            <div className="flex items-center gap-3">
-              <Checkbox
-                id="remember-me"
-                className="border-2 border-[#3D3C3E] rounded-xs"
-                checked
-              />
-              <Label htmlFor="remember-me" className="text-base font-normal">
-                Ghi nhớ
-              </Label>
-            </div>
+            <div className="flex flex-wrap justify-between items-center">
+              <div className="flex items-center gap-3">
+                <Checkbox
+                  id="remember-me"
+                  className="border-2 border-[#3D3C3E] rounded-xs"
+                  checked
+                />
+                <Label htmlFor="remember-me" className="text-base font-normal">
+                  Ghi nhớ
+                </Label>
+              </div>
 
-            {/* <Link
+              {/* <Link
               href="/quen-mat-khau"
               className="text-sm text-[#276FFF] underline"
             >
               Quên mật khẩu?
             </Link> */}
-          </div>
+            </div>
 
-          <Button
-            disabled={submitting}
-            className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer"
-          >
-            {submitting && <Loader2 className="animate-spin" />}
-            {submitting ? "Đang đăng nhập..." : "Đăng nhập"}
-          </Button>
+            <Button
+              disabled={submitting}
+              className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer"
+            >
+              {submitting && <Loader2 className="animate-spin" />}
+              {submitting ? "Đang đăng nhập..." : "Đăng nhập"}
+            </Button>
 
-          <div className="w-full text-center justify-center text-sm">
-            <span className="text-[#1D1B2099]">
-              Phát triển và vận hành bởi{" "}
-              <strong className="text-black">
-                AI Luật - Trợ lý AI LuatVietnam.vn
-              </strong>
-            </span>
-          </div>
+            <div className="w-full text-center justify-center text-sm">
+              <span className="text-[#1D1B2099]">
+                Phát triển và vận hành bởi
+                <br />
+                <strong className="text-black">
+                  Công ty CP Công nghệ và Truyền thông MediaX
+                </strong>
+              </span>
+            </div>
           </div>
         </form>
       </Form>

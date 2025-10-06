@@ -78,6 +78,8 @@ export default function SignUpForm() {
       return;
     }
 
+    form.reset();
+
     return toast.success("Đăng ký thành công!", {
       action: {
         label: "Đăng nhập ngay",
@@ -251,9 +253,10 @@ export default function SignUpForm() {
 
           <div className="w-full text-center justify-center text-sm">
             <span className="text-[#1D1B2099]">
-              Phát triển và vận hành bởi{" "}
+              Phát triển và vận hành bởi
+              <br />
               <strong className="text-black">
-                AI Luật - Trợ lý AI LuatVietnam.vn
+                Công ty CP Công nghệ và Truyền thông MediaX
               </strong>
             </span>
           </div>
