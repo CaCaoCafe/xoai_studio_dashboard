@@ -29,10 +29,10 @@ const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL;
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
   {
-    href: frontendUrl + "/gioi-thieu",
+    href: "/gioi-thieu",
     label: "Giới thiệu",
     type: "link",
-    isExternal: true,
+    isExternal: false,
   },
   {
     href: frontendUrl + "/so-tay-thong-minh",
