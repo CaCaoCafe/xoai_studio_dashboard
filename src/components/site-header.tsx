@@ -24,11 +24,13 @@ import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { LogOut } from "lucide-react";
 
+const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL;
+
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
-  { href: "/gioi-thieu", label: "Giới thiệu", type: "link", isExternal: false },
+  { href: frontendUrl+"/gioi-thieu", label: "Giới thiệu", type: "link", isExternal: false },
   {
-    href: "/so-tay-thong-minh",
+    href: frontendUrl+"/so-tay-thong-minh",
     label: "Sổ tay thông minh",
     type: "link",
     isExternal: false,
@@ -37,9 +39,9 @@ const navigationItems = [
     label: "Hệ thống VBPL",
     type: "dropdown",
     items: [
-      { href: "/tong-hop-vbpl", label: "Tổng hợp VBPL" },
-      { href: "/van-ban-moi", label: "Văn bản mới" },
-      { href: "/du-thao-vbpl", label: "Dự thảo VBPL" },
+      { href: frontendUrl+"/tong-hop-vbpl", label: "Tổng hợp VBPL" },
+      { href: frontendUrl+"/van-ban-moi", label: "Văn bản mới" },
+      { href: frontendUrl+"/du-thao-vbpl", label: "Dự thảo VBPL" },
     ],
   },
   {
@@ -201,7 +203,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                 })}
 
                 <DropdownMenuItem className="lg:hidden" asChild>
-                  <Link href="/so-tay-thong-minh/new">Trợ lý ảo AI</Link>
+                  <Link href={`${frontendUrl}/so-tay-thong-minh/`}>Trợ lý ảo AI</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="lg:hidden" />
 
