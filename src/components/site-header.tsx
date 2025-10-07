@@ -172,7 +172,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
         {!!user ? (
           <>
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 cursor-pointer px-2">
+              <DropdownMenuTrigger className="flex items-center gap-2 cursor-pointer px-2 w-[165px] justify-end" >
                 <Avatar>
                   <AvatarImage src="/images/user-account.svg" />
                   <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
@@ -181,7 +181,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                   {user.name}
                 </span>
               </DropdownMenuTrigger>
-              <DropdownMenuContent>
+              <DropdownMenuContent align="end">
                 {navigationItems.map((item) => {
                   if (item.type === "dropdown") {
                     return (
