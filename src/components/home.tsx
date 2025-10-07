@@ -50,7 +50,7 @@ import SiteFooter from "./site-footer";
 export default function Home() {
   return (
     <>
-      <div className="w-full flex flex-col justify-center items-center py-10 px-10">
+      <div className="w-full flex flex-col flex-1 justify-center items-center py-10 px-10">
         <div className="flex flex-col gap-6 items-center justify-center max-w-full lg:max-w-[60vw]">
           <Image src={QuocHuy} alt="Quốc Huy" className="size-16" />
 

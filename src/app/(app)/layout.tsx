@@ -16,7 +16,7 @@ export default async function HomeLayout({
     >
       <main className="flex flex-col flex-1 min-h-screen">
         <SiteHeader user={s.user} />
-        <div className="flex-1 mt-2">{children}</div>
+        <div className="flex flex-col flex-1 mt-2">{children}</div>
 
         {/* <div className="flex-1 content-end z-20">
           <SiteFooter />
