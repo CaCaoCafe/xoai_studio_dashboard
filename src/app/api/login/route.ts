@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { decodeJwtPayload } from "@/lib/jwt";
 import { cookies } from "next/headers";
+import { CoQuan } from "@/lib/data/co-quan";
 
 type Me = {
   email: string;
@@ -9,11 +10,20 @@ type Me = {
   chuc_vu: string | null;
   gioi_tinh: string | null;
   co_quan_id: string | null;
+  co_quan: CoQuan | null;
   id: string;
   hoat_dong: boolean;
   ten_khong_dau: string | null;
   thoi_gian_tao: string;
   thoi_gian_sua: string;
+};
+
+type LoginResponse = {
+  token: {
+    access_token: string;
+    token_type: string;
+  };
+  user: Me;
 };
 
 export async function POST(req: Request) {
@@ -27,7 +37,7 @@ export async function POST(req: Request) {
   });
 
   if (!loginRes.ok) {
-    let detail = "Đăng nhập thất bại.";
+    let detail = "Có lỗi xảy ra, vui lòng thử lại sau";
     try {
       const j = await loginRes.json();
       if (j?.detail) detail = j.detail;
@@ -35,23 +45,37 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: detail }, { status: 401 });
   }
 
-  const { access_token } = (await loginRes.json()) as { access_token: string };
-  const { exp } = decodeJwtPayload(access_token);
+  const loginData = (await loginRes.json()) as
+    | LoginResponse
+    | {
+        access_token?: string;
+        token_type?: string;
+      };
+
+  const accessToken =
+    (loginData as LoginResponse)?.token?.access_token ??
+    (loginData as { access_token?: string }).access_token ??
+    "";
+  const tokenType =
+    (loginData as LoginResponse)?.token?.token_type ??
+    (loginData as { token_type?: string }).token_type;
+
+  if (!accessToken) {
+    return NextResponse.json(
+      { error: "Không nhận được access token từ máy chủ" },
+      { status: 500 }
+    );
+  }
+
+  const { exp } = decodeJwtPayload(accessToken);
   const nowSec = Math.floor(Date.now() / 1000);
-  const skew = 30; // giãn 30s cho chắc
+  const skew = 30; 
   const ttlSec = exp ? Math.max(0, exp - nowSec - skew) : 60 * 60 * 24 * 7;
-  // Kéo hồ sơ
-  let user: Me | null = null;
-  try {
-    const meRes = await fetch(`${process.env.API_BASE_URL}/nguoi-dung/me`, {
-      headers: { Authorization: `Bearer ${access_token}` },
-      cache: "no-store",
-    });
-    if (meRes.ok) user = (await meRes.json()) as Me;
-  } catch {}
+  const user = (loginData as LoginResponse)?.user ?? null;
 
   const session = await getSession();
-  session.accessToken = access_token;
+  session.accessToken = accessToken;
+  if (tokenType) (session as any).tokenType = tokenType;
   session.user = user
     ? {
         id: user.id,

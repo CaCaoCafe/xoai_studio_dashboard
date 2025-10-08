@@ -3,6 +3,7 @@ const errorMessages: Record<string, string> = {
   "INVALID_CREDENTIALS": "Tài khoản hoặc mật khẩu không chính xác.",
   "TEN_CO_QUAN_EXISTS": "Tên cơ quan đã tồn tại, hãy chọn tên khác.",
   "USER_NOT_FOUND": "Người dùng không tồn tại.",
+  "USER_NOT_VERIFIED": "Tài khoản chưa được xác thực.",
   "EMAIL_EXISTS": "Email đã được sử dụng, vui lòng chọn email khác.",
   "PASSWORD_MUST_BE_AT_LEAST_6_CHARACTERS": "Mật khẩu phải có ít nhất 6 ký tự.",
   "TEN_QUYEN_HAN_EXISTS": "Tên quyền hạn đã tồn tại, vui lòng chọn tên khác.",
