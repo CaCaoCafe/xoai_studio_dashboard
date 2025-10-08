@@ -54,7 +54,7 @@ export async function getAllUsers(
 export async function createUser(
   payload: TaoNguoiDungPayload
 ): Promise<NguoiDung> {
-  const res = await axiosInstance.post("/nguoi-dung/register", payload);
+  const res = await axiosInstance.post("/nguoi-dung/", payload);
   return res.data;
 }
 
