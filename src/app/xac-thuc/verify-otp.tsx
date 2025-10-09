@@ -16,7 +16,6 @@ import { getErrorMessage } from "@/lib/error-message";
 import { mutate } from "swr";
 import { resendOTP } from "@/lib/data/nguoi-dung";
 
-//TODO: redirect
 
 export default function VerifyOTPPage() {
   const router = useRouter();

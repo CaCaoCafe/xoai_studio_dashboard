@@ -18,7 +18,7 @@ import {
 } from "../ui/form";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const SignUpSchema = z
   .object({
@@ -38,6 +38,9 @@ const SignUpSchema = z
 type SignUpValues = z.infer<typeof SignUpSchema>;
 
 export default function SignUpForm() {
+  const sp = useSearchParams();
+  const redirect = sp.get("redirect") ?? "/";
+
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -94,7 +97,7 @@ export default function SignUpForm() {
       // },
     });
     return router.push(
-      "/xac-thuc?email=" + encodeURIComponent(values.email) + "&flow=dang-ky"
+      "/xac-thuc?email=" + encodeURIComponent(values.email) + "&flow=dang-ky" + "&redirect=" + encodeURIComponent(redirect)
     );
   };
 
@@ -104,7 +107,7 @@ export default function SignUpForm() {
         <p className="text-[45px]">Đăng ký</p>
         <div className="text-base flex flex-wrap gap-1 justify-center">
           <span>Bạn đã có tài khoản?</span>
-          <Link href="/dang-nhap" className="text-[#276FFF]">
+          <Link href={`/dang-nhap?redirect=${encodeURIComponent(redirect)}`} className="text-[#276FFF]">
             Đăng nhập
           </Link>
         </div>
