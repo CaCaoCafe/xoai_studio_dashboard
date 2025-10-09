@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = new Set(["/", "/dang-nhap", "/dang-ky", "/quen-mat-khau"]);
+const PUBLIC = new Set(["/", "/dang-nhap", "/dang-ky", "/xac-thuc", "/quen-mat-khau"]);
 const SID = "auth.sid"; // cookie iron-session
 const EXP = "auth.exp"; // cookie exp (giây)
 

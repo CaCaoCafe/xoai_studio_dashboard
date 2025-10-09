@@ -17,6 +17,8 @@ import {
   FormMessage,
 } from "../ui/form";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/error-message";
+import { useRouter } from "next/navigation";
 
 const SignUpSchema = z
   .object({
@@ -36,6 +38,7 @@ const SignUpSchema = z
 type SignUpValues = z.infer<typeof SignUpSchema>;
 
 export default function SignUpForm() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<SignUpValues>({
@@ -56,7 +59,6 @@ export default function SignUpForm() {
   };
 
   const onSubmit = async (values: SignUpValues) => {
-    console.log("Sign up values", values);
     setIsLoading(true);
 
     const res = await fetch("/api/v1/nguoi-dung/register", {
@@ -68,26 +70,32 @@ export default function SignUpForm() {
         password: values.password,
       }),
     });
+    console.log("Sign up response", res);
 
     setIsLoading(false);
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      const error = data?.error ?? "Có lỗi xảy ra, vui lòng thử lại.";
+      const error =
+        getErrorMessage(data?.detail) ?? "Có lỗi xảy ra, vui lòng thử lại.";
       toast.error(error);
       return;
     }
 
     form.reset();
 
-    return toast.success("Đăng ký thành công!", {
-      action: {
-        label: "Đăng nhập ngay",
-        onClick: () => {
-          window.location.href = "/dang-nhap";
-        },
-      },
+    toast.success("Đăng ký thành công!", {
+      description: "Vui lòng kiểm tra email để kích hoạt tài khoản.",
+      // action: {
+      //   label: "Đăng nhập ngay",
+      //   onClick: () => {
+      //     window.location.href = "/dang-nhap";
+      //   },
+      // },
     });
+    return router.push(
+      "/xac-thuc?email=" + encodeURIComponent(values.email) + "&flow=dang-ky"
+    );
   };
 
   return (
@@ -219,10 +227,10 @@ export default function SignUpForm() {
             render={({ field }) => (
               <FormItem>
                 <FormControl>
-                  <div className="flex items-center gap-3">
+                  <div className="flex gap-2">
                     <Checkbox
                       id="terms"
-                      className="border-2 border-[#3D3C3E] rounded-xs"
+                      className="border-2 border-[#3D3C3E] rounded-xs mt-1"
                       checked={!!field.value}
                       onCheckedChange={(checked) =>
                         field.onChange(checked === true)
