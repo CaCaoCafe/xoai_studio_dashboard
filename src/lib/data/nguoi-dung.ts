@@ -15,6 +15,14 @@ export type NguoiDung = {
   thoi_gian_sua: string; // ISO date string
 };
 
+export type AuthResponse = {
+  token: {
+    access_token: string;
+    token_type: string;
+  };
+  user: NguoiDung;
+};
+
 export type TatCaNguoiDungResponse = {
   nguoi_dung: NguoiDung[];
   total: number;
@@ -68,5 +76,10 @@ export async function updateUser(
 
 export async function deleteUser(id: string) {
   const res = await axiosInstance.delete(`/nguoi-dung/${id}`);
+  return res.data;
+}
+
+export async function resendOTP(email: string) {
+  const res = await axiosInstance.post(`/nguoi-dung/resend-otp`, { email });
   return res.data;
 }

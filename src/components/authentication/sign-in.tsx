@@ -79,7 +79,7 @@ export default function SignInForm() {
         <p className="text-[45px]">Đăng nhập</p>
         <div className="text-base flex flex-wrap gap-1 justify-center">
           <span>Bạn chưa có tài khoản?</span>
-          <Link href="/dang-ky" className="text-[#276FFF]">
+          <Link href={`/dang-ky?redirect=${encodeURIComponent(redirect)}`} className="text-[#276FFF]">
             Đăng ký
           </Link>
         </div>

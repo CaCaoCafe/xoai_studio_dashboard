@@ -181,7 +181,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                   {user.name}
                 </span>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <DropdownMenuContent align="end" className="min-w-[165px]">
                 {navigationItems.map((item) => {
                   if (item.type === "dropdown") {
                     return (
