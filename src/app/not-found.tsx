@@ -17,17 +17,17 @@ export default function NotFound() {
         <h1
           style={{
             fontSize: "120px",
-            fontWeight: "700",
-            color: "rgb(237 107 54 / 80%)",
+            fontWeight: "900",
+            color: "rgb(240 24 24 / 80%)",
             textShadow: "1px 4px 6px #fff, 0 0 0 #000, 1px 4px 6px #fff",
           }}
         >
           404
         </h1>
-        <p className="text-center font-medium text-3xl">
+        <p className="text-center font-medium text-2xl">
           Không tìm thấy trang liên kết!
         </p>
-        <Button className="mt-10 rounded-full w-full" asChild>
+        <Button className="mt-10 w-full" asChild>
           <Link href="/">Quay lại trang chủ</Link>
         </Button>
       </div>

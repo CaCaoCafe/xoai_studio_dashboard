@@ -202,7 +202,7 @@ export default function VerifyOTPPage() {
       <Button
         type="submit"
         disabled={submitting || value.trim().length < 6}
-        className="-mt-2 w-full rounded-full"
+        className="-mt-2 w-full"
       >
         {submitting && <Loader2 className="animate-spin" />}
         {submitting ? "Đang xác thực..." : "Xác nhận"}

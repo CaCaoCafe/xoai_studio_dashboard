@@ -23,7 +23,7 @@ import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { LogOut } from "lucide-react";
+import { LockIcon, LogOut } from "lucide-react";
 
 const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL;
 
@@ -226,6 +226,13 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="lg:hidden" />
+
+                <DropdownMenuItem asChild>
+                  <Link href="/doi-mat-khau">
+                    <LockIcon />
+                    Đổi mật khẩu
+                  </Link>
+                </DropdownMenuItem>
 
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut />
