@@ -150,6 +150,7 @@ export default function SignInForm() {
                   id="remember-me"
                   className="border-2 border-[#3D3C3E] rounded-xs"
                   // checked
+                  defaultChecked
                 />
                 <Label htmlFor="remember-me" className="text-base font-normal">
                   Ghi nhớ

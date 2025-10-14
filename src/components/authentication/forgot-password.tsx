@@ -104,7 +104,7 @@ export default function ForgotPassword() {
 
           <DialogFooter>
             <DialogClose asChild>
-              <Button className="bg-[#B3261E] hover:bg-[#B3261E]/80 min-h-12 rounded-full w-full cursor-pointer">
+              <Button className="bg-[#B3261E] hover:bg-[#B3261E]/80 min-h-12 w-full cursor-pointer">
                 Đóng ({countdown}s)
               </Button>
             </DialogClose>
