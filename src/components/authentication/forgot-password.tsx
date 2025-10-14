@@ -13,10 +13,37 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
+
+import { getErrorMessage } from "@/lib/error-message";
+import { Loader2 } from "lucide-react";
+import { sendResetPasswordEmail } from "@/lib/data/quen-mat-khau";
 
 export default function ForgotPassword() {
   const [isOpen, setIsOpen] = useState(false);
   const [countdown, setCountdown] = useState(10);
+
+  const [isSending, setIsSending] = useState(false);
+  const [email, setEmail] = useState("");
+
+  const handleSendEmail = async () => {
+    if (!email) return toast.error("Vui lòng nhập Email!");
+    setIsSending(true);
+    try {
+      const res = await sendResetPasswordEmail(email);
+      console.log(res);
+      setIsOpen(true);
+      setEmail("");
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error.response.data.detail || "Có lỗi xảy ra, vui lòng thử lại."
+        )
+      );
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -36,56 +63,54 @@ export default function ForgotPassword() {
   }, [isOpen, countdown]);
 
   return (
-    <div className="flex flex-col gap-10 items-center justify-center min-h-screen w-full px-10">
-      <div className="flex flex-col items-center text-center gap-2">
-        <p className="text-[45px]">Quên mật khẩu</p>
-        <p>*Nhập địa chỉ Email của bạn để khôi phục mật khẩu</p>
-      </div>
+    <>
+      <div className="flex flex-col gap-10 items-center justify-center min-h-screen w-full px-10">
+        <div className="flex flex-col items-center text-center gap-2">
+          <p className="text-[45px]">Quên mật khẩu</p>
+          <p>Nhập địa chỉ Email của bạn để khôi phục mật khẩu</p>
+        </div>
 
-      <div className="w-full space-y-10">
-        <Input
-          type="text"
-          placeholder="Email"
-          className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
-          required
-        />
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogTrigger className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer text-white text-sm">
-            Gửi mật khẩu
-          </DialogTrigger>
-          <DialogContent
-            className="p-10 rounded-3xl max-w-[450px]! gap-6"
-            showCloseButton={false}
+        <div className="w-full space-y-10">
+          <Input
+            type="text"
+            placeholder="Email"
+            className="h-14 text-base! border border-[#5C555E5C] rounded-sm"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Button
+            className="w-full h-12! cursor-pointer text-sm"
+            disabled={isSending}
+            onClick={handleSendEmail}
           >
-            <DialogHeader className="text-center justify-center items-center">
-              <DialogTitle className="text-[22px]">Thông báo</DialogTitle>
-              <DialogDescription className="text-center text-base text-black">
-                Chúng tôi đã gửi link reset mật khẩu đến email của bạn. Vui lòng
-                kiểm tra email.
-              </DialogDescription>
-            </DialogHeader>
-
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button className="bg-[#B3261E] hover:bg-[#B3261E]/80 min-h-12 rounded-full w-full cursor-pointer">
-                  Đóng ({countdown}s)
-                </Button>
-              </DialogClose>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-        {/* <Button className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer">
-          Gửi mật khẩu
-        </Button> */}
-        {/* <div className="w-full text-center justify-center text-sm">
-          <span className="text-[#1D1B2099]">
-            Phát triển và vận hành bởi{" "}
-            <strong className="text-black">
-              AI Luật - Trợ lý AI LuatVietnam.vn
-            </strong>
-          </span>
-        </div> */}
+            {isSending && <Loader2 className="animate-spin" />}
+            {isSending ? "Đang xử lý..." : "Gửi email"}
+          </Button>
+        </div>
       </div>
-    </div>
+
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent
+          className="p-10 rounded-3xl max-w-[450px]! gap-6"
+          showCloseButton={false}
+        >
+          <DialogHeader className="text-center justify-center items-center">
+            <DialogTitle className="text-[22px]">Thông báo</DialogTitle>
+            <DialogDescription className="text-center text-base text-black">
+              Chúng tôi đã gửi link đặt lại mật khẩu đến email của bạn. Vui lòng
+              kiểm tra email.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button className="bg-[#B3261E] hover:bg-[#B3261E]/80 min-h-12 rounded-full w-full cursor-pointer">
+                Đóng ({countdown}s)
+              </Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

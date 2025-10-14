@@ -205,11 +205,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                   }
 
                   return (
-                    <DropdownMenuItem
-                      key={index}
-                      className="lg:hidden"
-                      asChild
-                    >
+                    <DropdownMenuItem key={index} className="lg:hidden" asChild>
                       <Link
                         href={item.href!}
                         target={item.isExternal ? "_blank" : undefined}
@@ -221,9 +217,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                 })}
 
                 <DropdownMenuItem className="lg:hidden" asChild>
-                  <Link href={`${frontendUrl}/so-tay-thong-minh/`}>
-                    Trợ lý ảo AI
-                  </Link>
+                  <Link href="#">Trợ lý ảo AI</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="lg:hidden" />
 
@@ -243,17 +237,10 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
           </>
         ) : (
           <>
-            <Button
-              asChild
-              className="w-fit font-medium"
-              variant="ghost"
-            >
+            <Button asChild className="w-fit font-medium" variant="ghost">
               <Link href="/dang-nhap">Đăng nhập</Link>
             </Button>
-            <Button
-              asChild
-              className="w-fit font-medium"
-            >
+            <Button asChild className="w-fit font-medium">
               <Link href="/dang-ky">Đăng ký</Link>
             </Button>
           </>
