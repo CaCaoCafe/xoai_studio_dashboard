@@ -49,7 +49,7 @@ export default function SiteFooter() {
     <footer
       className={cn(
         "bg-background w-full py-10 px-6 border-t",
-        "bg-[url(/images/banner-footer.png)] bg-right bg-no-repeat bg-contain"
+        "bg-[url(/images/banner-footer.png)] bg-right bg-no-repeat bg-cover"
       )}
     >
       <p className="text-primary font-bold text-[22px]">
