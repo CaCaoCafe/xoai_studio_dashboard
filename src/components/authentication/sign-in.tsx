@@ -75,11 +75,14 @@ export default function SignInForm() {
 
   return (
     <div className="flex flex-col gap-10 items-center justify-center min-h-screen w-full px-10">
-      <div className="flex flex-col items-center text-center gap-2">
+      <div className="flex flex-col items-center text-center gap-2 font-medium">
         <p className="text-[45px]">Đăng nhập</p>
         <div className="text-base flex flex-wrap gap-1 justify-center">
           <span>Bạn chưa có tài khoản?</span>
-          <Link href={`/dang-ky?redirect=${encodeURIComponent(redirect)}`} className="text-[#276FFF]">
+          <Link
+            href={`/dang-ky?redirect=${encodeURIComponent(redirect)}`}
+            className="text-[#276FFF]"
+          >
             Đăng ký
           </Link>
         </div>
@@ -146,24 +149,24 @@ export default function SignInForm() {
                 <Checkbox
                   id="remember-me"
                   className="border-2 border-[#3D3C3E] rounded-xs"
-                  checked
+                  // checked
                 />
                 <Label htmlFor="remember-me" className="text-base font-normal">
                   Ghi nhớ
                 </Label>
               </div>
 
-              {/* <Link
-              href="/quen-mat-khau"
-              className="text-sm text-[#276FFF] underline"
-            >
-              Quên mật khẩu?
-            </Link> */}
+              <Link
+                href="/quen-mat-khau"
+                className="text-sm text-[#276FFF] underline"
+              >
+                Quên mật khẩu?
+              </Link>
             </div>
 
             <Button
               disabled={submitting}
-              className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer"
+              className="w-full h-12 cursor-pointer"
             >
               {submitting && <Loader2 className="animate-spin" />}
               {submitting ? "Đang đăng nhập..." : "Đăng nhập"}

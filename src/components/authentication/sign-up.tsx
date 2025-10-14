@@ -104,7 +104,7 @@ export default function SignUpForm() {
   return (
     <div className="flex flex-col gap-10 items-center justify-center min-h-screen w-full px-10">
       <div className="flex flex-col items-center text-center gap-2">
-        <p className="text-[45px]">Đăng ký</p>
+        <p className="text-[45px] font-medium">Đăng ký</p>
         <div className="text-base flex flex-wrap gap-1 justify-center">
           <span>Bạn đã có tài khoản?</span>
           <Link href={`/dang-nhap?redirect=${encodeURIComponent(redirect)}`} className="text-[#276FFF]">
@@ -255,7 +255,7 @@ export default function SignUpForm() {
 
           <Button
             type="submit"
-            className="rounded-full bg-[#CC5F33] w-full h-12 hover:bg-[#CC5F33]/90 cursor-pointer"
+            className="w-full h-12 cursor-pointer"
             disabled={isLoading}
           >
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

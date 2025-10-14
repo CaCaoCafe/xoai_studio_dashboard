@@ -18,11 +18,11 @@ const AI_attributes = [
 
 export default function AIInfo() {
   return (
-    <div className="bg-[#F9F5F4] px-16 py-6 w-full h-full">
+    <div className="bg-[#F9F5F4] px-16 py-6 w-full h-full font-medium">
       <Button
         asChild
         variant="secondary"
-        className="text-[#CC5F33] bg-[#f7e5de] hover:bg-[#CC5F33] hover:text-white rounded-full px-6! py-2.5!"
+        className="text-primary bg-[#F9D5D3] hover:bg-[#F9D5D3] hover:text-primary px-6! py-2.5!"
       >
         <Link href="/">
           <Home />
@@ -31,10 +31,10 @@ export default function AIInfo() {
       </Button>
 
       <div className="mt-6 flex flex-col gap-6">
-        <h1 className="text-4xl">Trợ lý ảo AI</h1>
+        <h1 className="text-3xl">Trợ lý ảo AI</h1>
         <div className="flex gap-2">
-          <SquareCheckBig size={24} className="shrink-0" />
-          <p className="text-[22px] leading-7">
+          <SquareCheckBig className="shrink-0 size-5 mt-1" />
+          <p className="text-lg leading-7">
             Trợ lý ảo AI đang giải đáp các vấn đề pháp lý cơ bản ở 26 lĩnh vực,
             với mục tiêu trở thành một Trợ lý pháp lý, hiện đã huấn luyện chuyên
             sâu trong lĩnh vực Thuế.
@@ -42,17 +42,15 @@ export default function AIInfo() {
         </div>
 
         <div className="flex gap-2">
-          <SquareCheckBig size={24} className="shrink-0" />
-          <p className="text-[22px] leading-7">
+          <SquareCheckBig className="shrink-0 size-5 mt-1" />
+          <p className="text-lg leading-7">
             Chất lượng giải đáp từ Trợ lý ảo AI đang tiếp tục được huấn luyện
             hàng ngày, sẽ ngày một hoàn thiện.
           </p>
         </div>
 
         <p className="text-base">
-          <span className="text-[#CC5F33]">
-            (*) Trợ lý ảo AI phiên bản 1.0.0
-          </span>{" "}
+          <span className="text-primary">(*) Trợ lý ảo AI phiên bản 1.0.0</span>{" "}
           hiện đang hỗ trợ giải đáp ở 26 lĩnh vực: Thuế, Lao động, An toàn lao
           động, Bảo hiểm xã hội, Bảo hiểm thất nghiệp, Đầu tư, Thương mại, Doanh
           nghiệp, Kế toán, Sở hữu trí tuệ, Đất đai - Nhà ở, Hôn nhân Gia đình,
@@ -64,11 +62,11 @@ export default function AIInfo() {
       </div>
 
       <div className="mt-6 flex flex-col gap-6">
-        <h1 className="text-4xl">Đặc điểm nổi bật của Trợ lý ảo AI</h1>
+        <h1 className="text-3xl">Đặc điểm nổi bật của Trợ lý ảo AI</h1>
         {AI_attributes.map((attribute, index) => (
           <div className="flex gap-2" key={index}>
-            <Check size={24} className="shrink-0" />
-            <p className="text-[22px] leading-7">{attribute}</p>
+            <Check className="shrink-0 size-5 mt-1" />
+            <p className="text-lg">{attribute}</p>
           </div>
         ))}
       </div>

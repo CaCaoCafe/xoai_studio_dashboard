@@ -37,12 +37,12 @@ const faqList = [
 export default function Faq() {
   return (
     <div className="w-full py-10">
-      <p className="text-4xl font-normal">Các câu hỏi thường gặp</p>
+      <p className="text-3xl font-medium">Các câu hỏi thường gặp</p>
 
       <Accordion type="multiple" className="w-full">
         {faqList.map((item, index) => (
           <AccordionItem key={index} value={`item-${index}`}>
-            <AccordionTrigger className="text-[22px] font-normal py-6 hover:no-underline">
+            <AccordionTrigger className="text-lg font-normal py-6 hover:no-underline">
               {item.question}
             </AccordionTrigger>
             <AccordionContent className="pb-6 text-base text-[#1D1B2099]">
