@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import QuocHuy from "#/logo.png";
+import VicCons from "#/viccons.png";
+import VicConsFull from "#/victorycons-logo.png";
 import Mark from "#/images/mark.png";
 import { Button } from "./ui/button";
 import Link from "next/link";
@@ -29,50 +30,44 @@ const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL;
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
   {
-    href: "/gioi-thieu",
-    label: "Giới thiệu",
+    href: "#",
+    label: "Khối Dự Án",
     type: "link",
     isExternal: false,
   },
   {
-    href: frontendUrl + "/so-tay-thong-minh",
-    label: "Sổ tay thông minh",
+    href: "#",
+    label: "Khối Văn Phòng",
     type: "link",
     isExternal: true,
   },
   {
-    label: "Hệ thống VBPL",
-    type: "dropdown",
-    items: [
-      {
-        href: frontendUrl + "/tong-hop-vbpl",
-        label: "Tổng hợp VBPL",
-        isExternal: true,
-      },
-      {
-        href: frontendUrl + "/van-ban-moi",
-        label: "Văn bản mới",
-        isExternal: true,
-      },
-      {
-        href: frontendUrl + "/du-thao-vbpl",
-        label: "Dự thảo VBPL",
-        isExternal: true,
-      },
-    ],
-  },
-  {
-    href: "https://paknvbqppl.moj.gov.vn",
-    label: "Phản ánh chính sách",
+    href: "#",
+    label: "Dữ Liệu Chung",
     type: "link",
     isExternal: true,
   },
-  {
-    href: "https://tgpl.moj.gov.vn",
-    label: "Trợ giúp pháp lý",
-    type: "link",
-    isExternal: true,
-  },
+  // {
+  //   label: "Hệ thống VBPL",
+  //   type: "dropdown",
+  //   items: [
+  //     {
+  //       href: frontendUrl + "/tong-hop-vbpl",
+  //       label: "Tổng hợp VBPL",
+  //       isExternal: true,
+  //     },
+  //     {
+  //       href: frontendUrl + "/van-ban-moi",
+  //       label: "Văn bản mới",
+  //       isExternal: true,
+  //     },
+  //     {
+  //       href: frontendUrl + "/du-thao-vbpl",
+  //       label: "Dự thảo VBPL",
+  //       isExternal: true,
+  //     },
+  //   ],
+  // },
 ];
 
 interface SiteHeaderProps {
@@ -90,61 +85,62 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 bg-[#531809] z-50 transition-all duration-300 border-b border-solid border-[#FFD24D]">
+    <header className="sticky top-0 w-full h-16 bg-background flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300">
       {/* Logo */}
-      <Link href="/" className="flex items-center gap-2">
+      <Link href="/" className="flex items-center">
         <Image
-          src={QuocHuy}
+          src={VicCons}
           alt="Quốc huy Việt Nam"
-          className="size-[34px] shrink-0"
+          className="h-[34px] w-auto shrink-0 md:hidden"
           priority
         />
-        <div className="flex flex-col shrink-0">
-          <p className="text-[#FFD24D] font-medium text-sm">Trợ lý ảo AI</p>
-          <p className="text-[10px] font-medium text-white line-clamp-1 break-all hidden sm:flex">
-            Hỗ trợ Cán bộ, công chức tỉnh Thanh Hoá
-          </p>
-        </div>
+        <Image
+          src={VicConsFull}
+          alt="Quốc huy Việt Nam"
+          className="hidden md:block h-[34px] w-auto shrink-0"
+          priority
+        />
       </Link>
 
       {/* Navigation Links */}
       <div className="hidden lg:flex items-center gap-4">
         {navigationItems.map((item) => {
-          if (item.type === "dropdown") {
-            return (
-              <DropdownMenu key={item.label}>
-                <DropdownMenuTrigger className="text-white font-normal text-sm flex items-center hover:text-[#FFD24D]">
-                  {item.label}
-                  <ArrowDropDownIcon sx={{ fontSize: 20 }} />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="px-0 rounded-[8px] w-[130px] py-2">
-                  {item.items?.map((dropdownItem) => (
-                    <DropdownMenuItem
-                      key={dropdownItem.href}
-                      asChild
-                      className="hover:bg-[#FFEBE5]! rounded-none cursor-pointer"
-                    >
-                      <Link
-                        href={dropdownItem.href}
-                        target={dropdownItem.isExternal ? "_blank" : undefined}
-                      >
-                        {dropdownItem.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            );
-          }
+          // if (item.type === "dropdown") {
+          //   return (
+          //     <DropdownMenu key={item.label}>
+          //       <DropdownMenuTrigger className="font-normal text-sm flex items-center ">
+          //         {item.label}
+          //         <ArrowDropDownIcon sx={{ fontSize: 20 }} />
+          //       </DropdownMenuTrigger>
+          //       <DropdownMenuContent className="px-0 rounded-[8px] w-[130px] py-2">
+          //         {item.items?.map((dropdownItem) => (
+          //           <DropdownMenuItem
+          //             key={dropdownItem.href}
+          //             asChild
+          //             className="hover:bg-[#FFEBE5]! rounded-none cursor-pointer"
+          //           >
+          //             <Link
+          //               href={dropdownItem.href}
+          //               target={dropdownItem.isExternal ? "_blank" : undefined}
+          //             >
+          //               {dropdownItem.label}
+          //             </Link>
+          //           </DropdownMenuItem>
+          //         ))}
+          //       </DropdownMenuContent>
+          //     </DropdownMenu>
+          //   );
+          // }
 
           return (
             <Button
-              key={item.href}
+              key={item.label}
               asChild
               className={cn(
-                "text-sm bg-transparent hover:bg-transparent px-0 w-fit font-normal hover:text-[#FFD24D]",
-                pathName === item.href && "text-[#FFD24D]"
+                "text-sm w-fit px-2 text-inherit",
+                pathName === item.href && "text-primary"
               )}
+              variant="link"
             >
               <Link
                 href={item.href!}
@@ -158,9 +154,9 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
 
         <Button
           asChild
-          className="rounded-full bg-gradient-to-r from-[#FF9812] to-[#FFAD76] font-medium px-2.5 text-sm text-black"
+          className="font-medium px-2.5 text-sm bg-gradient-to-l from-[#FF8563] via-[#E1251B] to-[#FF8563]"
         >
-          <Link href={`${frontendUrl}/so-tay-thong-minh/`} target="_blank">
+          <Link href="#" target="_blank">
             <AutoAwesomeIcon sx={{ fontSize: 15 }} />
             Trợ lý ảo AI
           </Link>
@@ -172,24 +168,24 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
         {!!user ? (
           <>
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 cursor-pointer px-2 w-[165px] justify-end" >
+              <DropdownMenuTrigger className="flex items-center gap-2 cursor-pointer px-2 w-[165px] justify-end">
                 <Avatar>
                   <AvatarImage src="/images/user-account.svg" />
                   <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
                 </Avatar>
-                <span className="text-white text-sm line-clamp-1 break-all">
+                <span className="text-sm line-clamp-1 break-all">
                   {user.name}
                 </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-[165px]">
-                {navigationItems.map((item) => {
+                {navigationItems.map((item, index) => {
                   if (item.type === "dropdown") {
                     return (
-                      <DropdownMenuSub key={item.label}>
+                      <DropdownMenuSub key={index}>
                         <DropdownMenuSubTrigger className="lg:hidden">
                           {item.label}
                         </DropdownMenuSubTrigger>
-                        <DropdownMenuPortal>
+                        {/* <DropdownMenuPortal>
                           <DropdownMenuSubContent>
                             {item.items?.map((dropdownItem) => (
                               <DropdownMenuItem
@@ -203,14 +199,14 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                               </DropdownMenuItem>
                             ))}
                           </DropdownMenuSubContent>
-                        </DropdownMenuPortal>
+                        </DropdownMenuPortal> */}
                       </DropdownMenuSub>
                     );
                   }
 
                   return (
                     <DropdownMenuItem
-                      key={item.href}
+                      key={index}
                       className="lg:hidden"
                       asChild
                     >
@@ -242,25 +238,20 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
           <>
             <Button
               asChild
-              className="bg-transparent hover:bg-transparent text-white w-fit px-3 font-medium"
+              className="w-fit font-medium"
+              variant="ghost"
             >
               <Link href="/dang-nhap">Đăng nhập</Link>
             </Button>
             <Button
               asChild
-              className="bg-white text-[#CC5F33] w-fit px-4 font-medium rounded-full hover:bg-white/90 hover:text-[#CC5F33]"
+              className="w-fit font-medium"
             >
               <Link href="/dang-ky">Đăng ký</Link>
             </Button>
           </>
         )}
       </div>
-
-      <Image
-        src={Mark}
-        alt="Mark"
-        className="absolute -bottom-2 left-0 w-full h-2 object-cover bg-[#531809]"
-      />
     </header>
   );
 }
