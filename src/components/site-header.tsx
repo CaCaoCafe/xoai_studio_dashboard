@@ -92,7 +92,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       )}
     >
       {/* Logo */}
-      <Link href="/" className="flex items-center">
+      <Link href="/" className="flex items-center pr-4">
         <Image
           src={VicCons}
           alt="Quốc huy Việt Nam"
