@@ -31,19 +31,19 @@ const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
   {
     href: "#",
-    label: "Khối Dự Án",
+    label: "Quản lý Dự Án",
     type: "link",
     isExternal: false,
   },
   {
     href: "#",
-    label: "Khối Văn Phòng",
+    label: "Quản lý Văn Phòng",
     type: "link",
     isExternal: true,
   },
   {
     href: "#",
-    label: "Dữ Liệu Chung",
+    label: "Quản lý Dữ Liệu Chung",
     type: "link",
     isExternal: true,
   },
@@ -108,7 +108,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       </Link>
 
       {/* Navigation Links */}
-      <div className="hidden lg:flex items-center gap-4">
+      <div className="hidden lg:flex items-center gap-3">
         {navigationItems.map((item) => {
           // if (item.type === "dropdown") {
           //   return (
@@ -142,7 +142,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
               key={item.label}
               asChild
               className={cn(
-                "text-sm w-fit px-2 text-inherit",
+                "text-sm w-fit px-2 text-inherit capitalize",
                 pathName === item.href && "text-primary"
               )}
               variant="link"
