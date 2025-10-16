@@ -85,19 +85,24 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 w-full h-16 bg-background flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300">
+    <header
+      className={cn(
+        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300",
+        pathName === "/" ? "bg-background" : "bg-sidebar"
+      )}
+    >
       {/* Logo */}
       <Link href="/" className="flex items-center">
         <Image
           src={VicCons}
           alt="Quốc huy Việt Nam"
-          className="h-[34px] w-auto shrink-0 md:hidden"
+          className="max-h-[34px] w-auto shrink-0 md:hidden"
           priority
         />
         <Image
           src={VicConsFull}
           alt="Quốc huy Việt Nam"
-          className="hidden md:block h-[34px] w-auto shrink-0"
+          className="hidden md:block max-h-[34px] w-auto shrink-0"
           priority
         />
       </Link>

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Montserrat, Roboto } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
-const roboto = Roboto({
-  subsets: ["vietnamese", "latin"],
-});
+// const roboto = Roboto({
+//   subsets: ["vietnamese", "latin"],
+// });
 
 const montserrat = Montserrat({
   subsets: ["vietnamese", "latin"],

@@ -56,37 +56,42 @@ export default function SiteFooter() {
         Công Ty Cổ Phần VictoryCons
       </p>
 
-      <div className="mt-4 flex flex-col gap-2 text-sm font-semibold">
-        <div className="flex items-start gap-1">
-          <span className="text-muted-foreground">Trụ sở chính: </span>
-          <p>Số 21, Đường số 39, Khu phố 1, Phường An Khánh, TP. Hồ Chí Minh</p>
-        </div>
+      <div className="mt-4 flex flex-col gap-2 text-sm font-semibold text-shadow-sm lg:text-shadow-none">
+        <p>
+          <span className="text-muted-foreground">Trụ sở chính: </span>Số 21,
+          Đường số 39, Khu phố 1, Phường An Khánh, TP. Hồ Chí Minh
+        </p>
 
-        <div className="flex flex-col md:flex-row gap-0.5 md:gap-4 md:h-5">
-          <div className="flex items-start gap-1">
+        <div className="flex flex-col lg:flex-row gap-0.5 lg:gap-4 lg:h-5">
+          <p>
             <span className="text-muted-foreground">Email: </span>
-            <p>info@victorycons.com.vn</p>
-          </div>
-          <Separator className="bg-[#00000061]" orientation="vertical" />
-          <div className="flex items-start gap-1">
-            <span className="text-muted-foreground">Hotline: </span>
-            <p>0283.840.5555</p>
-          </div>
-          <Separator className="bg-[#00000061]" orientation="vertical" />
-          <div className="flex items-start gap-1">
-            <span className="text-muted-foreground">Bảo hành, bảo trì: </span>
-            <p>0283.840.6666</p>
-          </div>
+            info@victorycons.com.vn
+          </p>
 
           <Separator className="bg-[#00000061]" orientation="vertical" />
-          <div className="flex items-start gap-1">
+
+          <p>
+            <span className="text-muted-foreground">Hotline: </span>
+            0283.840.5555
+          </p>
+
+          <Separator className="bg-[#00000061]" orientation="vertical" />
+
+          <p>
+            <span className="text-muted-foreground">Bảo hành, bảo trì: </span>
+            0283.840.6666
+          </p>
+
+          <Separator className="bg-[#00000061]" orientation="vertical" />
+
+          <p>
             <span className="text-muted-foreground">Kinh doanh: </span>
-            <p>098.488.5581</p>
-          </div>
+            098.488.5581
+          </p>
         </div>
       </div>
 
-      <div className="mt-4 flex gap-6 items-center">
+      <div className="mt-4 flex flex-wrap gap-6 items-center">
         {socialLinks.map((link, index) => (
           <Button key={index} size="icon" asChild variant="link">
             <Link

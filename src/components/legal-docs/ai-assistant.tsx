@@ -15,7 +15,7 @@ export default function AiAssistant({ className }: AiAssistantProps) {
   return (
     <div
       className={cn(
-        "bg-[#FDF8F7] rounded-2xl p-4 flex flex-col justify-between gap-4 w-full h-[740px]",
+        "rounded-lg p-4 flex flex-col justify-between gap-4 w-full h-[740px]",
         className
       )}
     >
@@ -30,11 +30,11 @@ export default function AiAssistant({ className }: AiAssistantProps) {
         <Input
           type="text"
           placeholder="Đặt câu hỏi..."
-          className="w-full py-2.5 pl-4 pr-14 rounded-full border h-[52px] text-base"
+          className="w-full py-2.5 pl-4 pr-14 border h-[52px] text-base"
         />
 
         <Button
-          className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full size-8! bg-[#CC5F33] hover:bg-[#CC5F33]/90 text-white"
+          className="absolute top-1/2 right-4 -translate-y-1/2 size-8! text-white"
           size="icon"
         >
           <SendHorizonal className="size-4!" />
