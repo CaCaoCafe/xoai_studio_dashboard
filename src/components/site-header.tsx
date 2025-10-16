@@ -12,25 +12,20 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
   DropdownMenuSub,
-  DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { LockIcon, LogOut } from "lucide-react";
 
-const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL;
-
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
   {
-    href: "#",
+    href: "/quan-ly-du-an",
     label: "Quản lý Dự Án",
     type: "link",
     isExternal: false,

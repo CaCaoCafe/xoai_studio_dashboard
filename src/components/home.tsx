@@ -1,19 +1,13 @@
 "use client";
 
-import { Input } from "./ui/input";
 import {
-  Briefcase,
   BriefcaseBusiness,
   DatabaseIcon,
-  Landmark,
   NewspaperIcon,
-  Scale,
   Search,
 } from "lucide-react";
 import { Separator } from "./ui/separator";
 import { Button } from "./ui/button";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 import Link from "next/link";
 import SiteFooter from "./site-footer";
 import {
@@ -55,16 +49,6 @@ export default function Home() {
             <Separator />
             <div className="grid grid-cols-1 gap-4 w-full">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button className="bg-gradient-to-r from-[#FF9812] to-[#FFAD76] h-14 px-6! py-4! font-medium text-black">
-                  <AutoAwesomeIcon sx={{ fontSize: 15 }} />
-                  Trợ lý ảo AI
-                </Button>
-                <Button className="h-14 px-6! py-4! font-medium" asChild>
-                  <Link href="/quan-ly-nguoi-dung">
-                    <AdminPanelSettingsOutlinedIcon />
-                    Quản trị hệ thống
-                  </Link>
-                </Button>
                 <Button
                   className="h-14 px-6! py-4! font-medium"
                   variant={"outline"}
@@ -72,9 +56,26 @@ export default function Home() {
                   <DatabaseIcon />
                   Lĩnh vực hoạt động
                 </Button>
+                <Button
+                  asChild
+                  className="h-14 px-6! py-4! font-medium"
+                  variant={"outline"}
+                >
+                  <Link href="/quan-ly-nguoi-dung">
+                    <BriefcaseBusiness />
+                    Dự án
+                  </Link>
+                </Button>
+                <Button
+                  className="h-14 px-6! py-4! font-medium"
+                  variant={"outline"}
+                >
+                  <NewspaperIcon />
+                  Tin tức
+                </Button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Button
                   className="h-14 px-6! py-4! font-medium"
                   variant={"outline"}
@@ -89,7 +90,7 @@ export default function Home() {
                   <NewspaperIcon />
                   Tin tức
                 </Button>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
