@@ -19,6 +19,7 @@ export default function DashboardProvider({
         } as React.CSSProperties
       }
       defaultOpen={pathName !== "/quan-ly-du-an"}
+      // defaultRightOpen={false}
     >
       {children}
     </SidebarProvider>

@@ -40,6 +40,13 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  // Right sidebar state
+  rightState: "expanded" | "collapsed"
+  rightOpen: boolean
+  setRightOpen: (open: boolean) => void
+  openRightMobile: boolean
+  setOpenRightMobile: (open: boolean) => void
+  toggleRightSidebar: () => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -57,6 +64,9 @@ function SidebarProvider({
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
+  defaultRightOpen = true,
+  rightOpen: rightOpenProp,
+  onRightOpenChange: setRightOpenProp,
   className,
   style,
   children,
@@ -65,9 +75,13 @@ function SidebarProvider({
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  defaultRightOpen?: boolean
+  rightOpen?: boolean
+  onRightOpenChange?: (open: boolean) => void
 }) {
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
+  const [openRightMobile, setOpenRightMobile] = React.useState(false)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -88,10 +102,33 @@ function SidebarProvider({
     [setOpenProp, open]
   )
 
+  // Right sidebar state
+  const [_rightOpen, _setRightOpen] = React.useState(defaultRightOpen)
+  const rightOpen = rightOpenProp ?? _rightOpen
+  const setRightOpen = React.useCallback(
+    (value: boolean | ((value: boolean) => boolean)) => {
+      const openState = typeof value === "function" ? value(rightOpen) : value
+      if (setRightOpenProp) {
+        setRightOpenProp(openState)
+      } else {
+        _setRightOpen(openState)
+      }
+
+      // This sets the cookie to keep the right sidebar state.
+      document.cookie = `right_sidebar_state=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
+    },
+    [setRightOpenProp, rightOpen]
+  )
+
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
   }, [isMobile, setOpen, setOpenMobile])
+
+  // Helper to toggle the right sidebar.
+  const toggleRightSidebar = React.useCallback(() => {
+    return isMobile ? setOpenRightMobile((open) => !open) : setRightOpen((open) => !open)
+  }, [isMobile, setRightOpen, setOpenRightMobile])
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -112,6 +149,7 @@ function SidebarProvider({
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed"
+  const rightState = rightOpen ? "expanded" : "collapsed"
 
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
@@ -122,8 +160,14 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      rightState,
+      rightOpen,
+      setRightOpen,
+      openRightMobile,
+      setOpenRightMobile,
+      toggleRightSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, rightState, rightOpen, setRightOpen, openRightMobile, setOpenRightMobile, toggleRightSidebar]
   )
 
   return (
@@ -254,7 +298,7 @@ function Sidebar({
 }
 
 function SidebarRight({
-  side = "left",
+  side = "right",
   variant = "sidebar",
   collapsible = "offcanvas",
   className,
@@ -265,7 +309,7 @@ function SidebarRight({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, rightState, openRightMobile, setOpenRightMobile } = useSidebar()
 
   if (collapsible === "none") {
     return (
@@ -284,7 +328,7 @@ function SidebarRight({
 
   if (isMobile) {
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet open={openRightMobile} onOpenChange={setOpenRightMobile} {...props}>
         <SheetContent
           data-sidebar="sidebar"
           data-slot="sidebar"
@@ -298,8 +342,8 @@ function SidebarRight({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>Right Sidebar</SheetTitle>
+            <SheetDescription>Displays the mobile right sidebar.</SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -310,8 +354,8 @@ function SidebarRight({
   return (
     <div
       className="group peer text-sidebar-foreground hidden md:block"
-      data-state={state}
-      data-collapsible={state === "collapsed" ? collapsible : ""}
+      data-state={rightState}
+      data-collapsible={rightState === "collapsed" ? collapsible : ""}
       data-variant={variant}
       data-side={side}
       data-slot="sidebar"
@@ -331,7 +375,7 @@ function SidebarRight({
       <div
         data-slot="sidebar-container"
         className={cn(
-          "inset-y-0 z-10 hidden h-[calc(100vh-64px)] w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
+          "fixed mt-16 inset-y-0 z-10 hidden h-[calc(100vh-64px)] w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -377,6 +421,32 @@ function SidebarTrigger({
     >
       <PanelLeftIcon />
       <span className="sr-only">Toggle Sidebar</span>
+    </Button>
+  )
+}
+
+function RightSidebarTrigger({
+  className,
+  onClick,
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  const { toggleRightSidebar } = useSidebar()
+
+  return (
+    <Button
+      data-sidebar="trigger"
+      data-slot="right-sidebar-trigger"
+      variant="ghost"
+      size="icon"
+      className={cn("size-7", className)}
+      onClick={(event) => {
+        onClick?.(event)
+        toggleRightSidebar()
+      }}
+      {...props}
+    >
+      <PanelLeftIcon className="rotate-180" />
+      <span className="sr-only">Toggle Right Sidebar</span>
     </Button>
   )
 }
@@ -825,5 +895,6 @@ export {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  RightSidebarTrigger,
   useSidebar,
 }

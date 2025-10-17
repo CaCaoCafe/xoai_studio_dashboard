@@ -42,6 +42,8 @@ import { createAgency } from "@/lib/data/co-quan";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
 import { useAgencies } from "@/hooks/use-agencies";
+import { useSidebar } from "@/components/ui/sidebar";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export type User = {
   ten: string;
@@ -67,6 +69,9 @@ export default function ProjectsManagerPage({
 }: ProjectsManagerPageProps) {
   const PAGE_SIZE = 10;
   const router = useRouter();
+  const { toggleRightSidebar } = useSidebar();
+  const isMobile = useIsMobile();
+
   const [currentPage, setCurrentPage] = useState(page);
   const [detailOpen, setDetailOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<NguoiDung | null>(null);
@@ -137,19 +142,23 @@ export default function ProjectsManagerPage({
 
   return (
     <>
-      <SitebarHeader showTrigger={ true }>
+      <SitebarHeader showTrigger={false}>
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Quản lý dự án</h1>
           <div className="flex flex-wrap items-center gap-2 justify-end">
-            <Button onClick={() => setIsCreateAgencyOpen(true)}>
+            <Button
+              size={isMobile ? "icon" : "default"}
+              onClick={() => setIsCreateAgencyOpen(true)}
+            >
               <Plus />
-              Thêm dự án mới
+              {!isMobile && "Thêm dự án mới"}
             </Button>
 
             <Button
               size="icon"
               variant="outline"
               className="border-[#0000003B] shadow-sm"
+              onClick={() => toggleRightSidebar()}
             >
               <PanelRightOpen />
             </Button>
