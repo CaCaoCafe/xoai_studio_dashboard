@@ -12,7 +12,11 @@ const montserrat = Montserrat({
 })
 
 export const metadata: Metadata = {
-  title: "Trợ lý ảo AI - VictoryCons",
+  title: {
+    template: "%s - VictoryCons",
+    default: "Trợ lý ảo AI",
+  },
+  
 };
 
 export default function RootLayout({

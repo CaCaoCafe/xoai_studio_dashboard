@@ -23,7 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Loader2, PanelRightOpen, Plus } from "lucide-react";
+import { Loader2, PanelLeftOpen, PanelRightOpen, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
 import { getAllUsers, NguoiDung } from "@/lib/data/nguoi-dung";
@@ -69,7 +69,7 @@ export default function ProjectsManagerPage({
 }: ProjectsManagerPageProps) {
   const PAGE_SIZE = 10;
   const router = useRouter();
-  const { toggleRightSidebar } = useSidebar();
+  const { toggleRightSidebar, rightState} = useSidebar();
   const isMobile = useIsMobile();
 
   const [currentPage, setCurrentPage] = useState(page);
@@ -143,25 +143,32 @@ export default function ProjectsManagerPage({
   return (
     <>
       <SitebarHeader showTrigger={false}>
-        <div className="flex w-full items-center justify-between">
-          <h1 className="text-xl font-medium">Quản lý dự án</h1>
-          <div className="flex flex-wrap items-center gap-2 justify-end">
-            <Button
-              size={isMobile ? "icon" : "default"}
-              onClick={() => setIsCreateAgencyOpen(true)}
-            >
-              <Plus />
-              {!isMobile && "Thêm dự án mới"}
-            </Button>
+        <div className="grid grid-cols-1 gap-1 w-full">
+          <div className="flex w-full items-center justify-between">
+            <h1 className="text-xl font-medium">Quản lý dự án</h1>
+            <div className="flex flex-wrap items-center gap-2 justify-end">
+              <Button
+                size={isMobile ? "icon" : "default"}
+                onClick={() => setIsCreateAgencyOpen(true)}
+              >
+                <Plus />
+                {!isMobile && "Thêm dự án mới"}
+              </Button>
 
-            <Button
-              size="icon"
-              variant="outline"
-              className="border-[#0000003B] shadow-sm"
-              onClick={() => toggleRightSidebar()}
-            >
-              <PanelRightOpen />
-            </Button>
+              <Button
+                size="icon"
+                variant="outline"
+                className="border-[#0000003B] shadow-sm"
+                onClick={() => toggleRightSidebar()}
+              >
+                {rightState == "collapsed" ? <PanelRightOpen /> : <PanelLeftOpen />}
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline">Ngày cập nhật</Button>
+            <Button variant="outline">Người tạo</Button>
           </div>
         </div>
       </SitebarHeader>

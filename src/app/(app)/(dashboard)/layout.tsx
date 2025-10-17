@@ -13,7 +13,7 @@ export default function HomeLayout({
   return (
     <DashboardProvider>
       <AppSidebar variant="inset" />
-      <SidebarInset className="shadow-none! flex flex-row gap-4 bg-sidebar px-4 pb-2">
+      <SidebarInset className="shadow-none! flex flex-row gap-4 bg-sidebar px-4">
         <div className="@container/main flex flex-1 flex-col bg-background rounded-lg">
           {children}
         </div>
