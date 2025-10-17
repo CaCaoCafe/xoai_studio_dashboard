@@ -1,7 +1,7 @@
-import UsersManagerPage from "./users-manager";
+import ProjectsManagerPage from "./projects-manager";
 
 export const metadata = {
-  title: "Quản lý người dùng",
+  title: "Quản lý dự án",
 };
 
 interface pageProps {
@@ -12,7 +12,7 @@ interface pageProps {
 
 export default async function Page({ searchParams }: pageProps) {
   const { page } = await getSearchParams({ searchParams });
-  return <UsersManagerPage page={page} />;
+  return <ProjectsManagerPage page={page} />;
 }
 
 const getSearchParams = async ({ searchParams }: pageProps) => {

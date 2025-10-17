@@ -11,17 +11,18 @@ import {
   IconUserCog,
 } from "@tabler/icons-react";
 
-import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
+// import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
 import { NavAIAssistant } from "./nav-ai-assistant";
 import { NavUsersManager } from "./nav-users-manager";
 import { NavDocsManager } from "./nav-docs-manager";
 import { LandmarkIcon } from "lucide-react";
+import { Sidebar, SidebarContent } from "../ui/sidebar";
 
 const data = {
   usersManager: [
     {
       title: "Quản lý người dùng",
-      url: "/quan-ly-nguoi-dung",
+      url: "/quan-ly-du-an",
       icon: IconUserCog,
     },
     {
@@ -69,7 +70,7 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="offcanvas" {...props} side="left">
       <SidebarContent>
         <NavUsersManager items={data.usersManager} />
         <NavAIAssistant items={data.aiassistant} />

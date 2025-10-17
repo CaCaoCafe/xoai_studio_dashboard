@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/table";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
-import AddNewUserDialog from "./add-new-user-dialog";
 import UserDetailDialog from "./user-detail-dialog";
 import {
   Dialog,
@@ -24,7 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, PanelRightOpen, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
 import { getAllUsers, NguoiDung } from "@/lib/data/nguoi-dung";
@@ -59,11 +58,13 @@ export type User = {
   phuong_xa?: string;
 };
 
-interface UsersManagerPageProps {
+interface ProjectsManagerPageProps {
   page: number;
 }
 
-export default function UsersManagerPage({ page }: UsersManagerPageProps) {
+export default function ProjectsManagerPage({
+  page,
+}: ProjectsManagerPageProps) {
   const PAGE_SIZE = 10;
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
@@ -91,7 +92,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    router.push(`/quan-ly-nguoi-dung?trang=${newPage}`);
+    router.push(`/quan-ly-du-an?trang=${newPage}`);
   };
 
   // Validation schema for create agency
@@ -136,23 +137,22 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
 
   return (
     <>
-      <SitebarHeader>
+      <SitebarHeader showTrigger={ true }>
         <div className="flex w-full items-center justify-between">
-          <h1 className="text-xl font-medium">Quản lý người dùng</h1>
+          <h1 className="text-xl font-medium">Quản lý dự án</h1>
           <div className="flex flex-wrap items-center gap-2 justify-end">
-            <Button
-              onClick={() => setIsCreateAgencyOpen(true)}
-              variant="outline"
-              className="rounded-full border-primary text-primary"
-            >
+            <Button onClick={() => setIsCreateAgencyOpen(true)}>
               <Plus />
-              Tạo cơ quan
+              Thêm dự án mới
             </Button>
-            <AddNewUserDialog
-              onCreated={() => {
-                mutate();
-              }}
-            />
+
+            <Button
+              size="icon"
+              variant="outline"
+              className="border-[#0000003B] shadow-sm"
+            >
+              <PanelRightOpen />
+            </Button>
           </div>
         </div>
       </SitebarHeader>
@@ -253,7 +253,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
         }}
       />
 
-      {/* Create Agency Dialog */}
+      {/* Create Project Dialog */}
       <Dialog
         open={isCreateAgencyOpen}
         onOpenChange={(open) => {
@@ -264,10 +264,10 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
         <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
-              Tạo cơ quan
+              Thêm dự án mới
             </DialogTitle>
             <DialogDescription className="hidden">
-              Nhập thông tin để tạo mới cơ quan trong hệ thống.
+              Nhập thông tin để tạo mới dự án trong hệ thống.
             </DialogDescription>
           </DialogHeader>
 
@@ -283,7 +283,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                   <FormItem className="gap-1">
                     <FormControl>
                       <Input
-                        placeholder="Tên cơ quan"
+                        placeholder="Tên dự án"
                         className="h-14 rounded"
                         disabled={creatingAgency}
                         {...field}
@@ -295,13 +295,9 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
               />
 
               <DialogFooter className="pt-2">
-                <Button
-                  type="submit"
-                  disabled={creatingAgency}
-                  className="bg-primary text-white hover:bg-primary/90 rounded-full"
-                >
+                <Button type="submit" disabled={creatingAgency}>
                   {creatingAgency && <Loader2 className="animate-spin" />}
-                  {creatingAgency ? "Đang tạo..." : "Tạo cơ quan"}
+                  {creatingAgency ? "Đang Xử lý..." : "Thêm mới"}
                 </Button>
               </DialogFooter>
             </form>

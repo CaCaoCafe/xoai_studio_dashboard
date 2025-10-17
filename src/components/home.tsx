@@ -61,7 +61,7 @@ export default function Home() {
                   className="h-14 px-6! py-4! font-medium"
                   variant={"outline"}
                 >
-                  <Link href="/quan-ly-nguoi-dung">
+                  <Link href="/quan-ly-du-an">
                     <BriefcaseBusiness />
                     Dự án
                   </Link>

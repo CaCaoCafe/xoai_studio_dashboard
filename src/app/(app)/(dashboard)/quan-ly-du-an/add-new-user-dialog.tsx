@@ -93,7 +93,7 @@ export default function AddNewUserDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-full">Thêm người dùng</Button>
+        <Button className="">Thêm người dùng</Button>
       </DialogTrigger>
       <DialogContent
         // className="md:min-w-[50%]"
