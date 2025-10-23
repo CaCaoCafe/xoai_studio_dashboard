@@ -23,7 +23,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Loader2, PanelLeftOpen, PanelRightOpen, Plus, Sidebar } from "lucide-react";
+import {
+  Loader2,
+  PanelLeftOpen,
+  PanelRightOpen,
+  Plus,
+  Sidebar,
+} from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
 import { getAllUsers, NguoiDung } from "@/lib/data/nguoi-dung";
@@ -44,6 +50,7 @@ import { getErrorMessage } from "@/lib/error-message";
 import { useAgencies } from "@/hooks/use-agencies";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { Icons } from "@/components/icons";
 
 export type User = {
   ten: string;
@@ -69,7 +76,7 @@ export default function ProjectsManagerPage({
 }: ProjectsManagerPageProps) {
   const PAGE_SIZE = 10;
   const router = useRouter();
-  const { toggleRightSidebar, rightState} = useSidebar();
+  const { toggleRightSidebar, rightState } = useSidebar();
   const isMobile = useIsMobile();
 
   const [currentPage, setCurrentPage] = useState(page);
@@ -145,10 +152,7 @@ export default function ProjectsManagerPage({
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-1 w-full">
           <div className="flex w-full items-center justify-between">
-            <div className="flex">
-              <SidebarTrigger className="mr-2"/>
-              <h1 className="text-xl font-medium">Quản lý dự án</h1>
-            </div>
+            <h1 className="text-xl font-medium">Quản lý dự án</h1>
             <div className="flex flex-wrap items-center gap-2 justify-end">
               <Button
                 size={isMobile ? "icon" : "default"}
@@ -161,10 +165,10 @@ export default function ProjectsManagerPage({
               <Button
                 size="icon"
                 variant="outline"
-                className="border-[#0000003B] shadow-sm"
+                className="border-[#0000003B] shadow-sm [&_svg]:size-5!"
                 onClick={() => toggleRightSidebar()}
               >
-                {rightState == "collapsed" ? <PanelRightOpen /> : <PanelLeftOpen />}
+                <Icons.ai />
               </Button>
             </div>
           </div>
@@ -243,7 +247,7 @@ export default function ProjectsManagerPage({
 
       {/* pagination */}
       {totalPages > 1 && (
-        <div className="mt-4 flex justify-center p-6">
+        <div className="mt-4 flex p-6">
           <PaginationControl
             currentPage={currentPage}
             totalPages={totalPages}
