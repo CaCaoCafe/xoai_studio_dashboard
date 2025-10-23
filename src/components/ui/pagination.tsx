@@ -55,10 +55,10 @@ function PaginationLink({
       data-active={isActive}
       className={cn(
         buttonVariants({
-          variant: isActive ? "outline" : "ghost",
+          variant: isActive ? "secondary" : "ghost",
           size,
         }),
-        isActive && "border-[#CC5F33] text-[#CC5F33]",
+        isActive && "bg-sidebar-accent",
         className
       )}
       {...props}

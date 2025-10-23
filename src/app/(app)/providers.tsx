@@ -13,8 +13,8 @@ export default function Providers({
   return (
     <main
       className={cn(
-        "flex flex-col flex-1 min-h-screen",
-        pathName === "/" ? "bg-background" : "bg-sidebar"
+        "flex flex-col flex-1 min-h-screen bg-sidebar",
+        // pathName === "/" ? "bg-background" : "bg-sidebar"
       )}
     >
       {children}

@@ -16,6 +16,7 @@ export const sessionOptions: SessionOptions = {
     sameSite: "lax",
     httpOnly: true,
     path: "/",
+    maxAge: undefined,
   },
 };
 

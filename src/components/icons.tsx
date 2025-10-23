@@ -157,4 +157,51 @@ export const Icons = {
       />
     </svg>
   ),
+
+  ai: (props: IconProps) => (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M7.47963 11.4796L9.02557 6.8418H9.97425L11.5202 11.4796L16.158 13.0256V13.9743L11.5202 15.5202L9.97425 20.158H9.02557L7.47963 15.5202L2.8418 13.9743V13.0256L7.47963 11.4796Z"
+        fill="url(#paint0_linear_2026_8851)"
+      />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M16.2296 5.22963L17.0256 2.8418H17.9743L18.7702 5.22963L21.158 6.02557V6.97425L18.7702 7.7702L17.9743 10.158H17.0256L16.2296 7.7702L13.8418 6.97425V6.02557L16.2296 5.22963Z"
+        fill="url(#paint1_linear_2026_8851)"
+      />
+      <defs>
+        <linearGradient
+          id="paint0_linear_2026_8851"
+          x1="11.9999"
+          y1="2.8418"
+          x2="11.9999"
+          y2="20.158"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#FF847D" />
+          <stop offset="1" stopColor="#E1251B" />
+        </linearGradient>
+        <linearGradient
+          id="paint1_linear_2026_8851"
+          x1="11.9999"
+          y1="2.8418"
+          x2="11.9999"
+          y2="20.158"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#FF847D" />
+          <stop offset="1" stopColor="#E1251B" />
+        </linearGradient>
+      </defs>
+    </svg>
+  ),
 };
