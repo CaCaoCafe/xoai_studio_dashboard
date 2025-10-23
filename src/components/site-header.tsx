@@ -42,27 +42,6 @@ const navigationItems = [
     type: "link",
     isExternal: true,
   },
-  // {
-  //   label: "Hệ thống VBPL",
-  //   type: "dropdown",
-  //   items: [
-  //     {
-  //       href: frontendUrl + "/tong-hop-vbpl",
-  //       label: "Tổng hợp VBPL",
-  //       isExternal: true,
-  //     },
-  //     {
-  //       href: frontendUrl + "/van-ban-moi",
-  //       label: "Văn bản mới",
-  //       isExternal: true,
-  //     },
-  //     {
-  //       href: frontendUrl + "/du-thao-vbpl",
-  //       label: "Dự thảo VBPL",
-  //       isExternal: true,
-  //     },
-  //   ],
-  // },
 ];
 
 interface SiteHeaderProps {
@@ -82,8 +61,8 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300",
-        pathName === "/" ? "bg-background" : "bg-sidebar"
+        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300 bg-sidebar"
+        // pathName === "/" ? "bg-background" : "bg-sidebar"
       )}
     >
       {/* Logo */}
@@ -105,33 +84,6 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       {/* Navigation Links */}
       <div className="hidden lg:flex items-center gap-3">
         {navigationItems.map((item) => {
-          // if (item.type === "dropdown") {
-          //   return (
-          //     <DropdownMenu key={item.label}>
-          //       <DropdownMenuTrigger className="font-normal text-sm flex items-center ">
-          //         {item.label}
-          //         <ArrowDropDownIcon sx={{ fontSize: 20 }} />
-          //       </DropdownMenuTrigger>
-          //       <DropdownMenuContent className="px-0 rounded-[8px] w-[130px] py-2">
-          //         {item.items?.map((dropdownItem) => (
-          //           <DropdownMenuItem
-          //             key={dropdownItem.href}
-          //             asChild
-          //             className="hover:bg-[#FFEBE5]! rounded-none cursor-pointer"
-          //           >
-          //             <Link
-          //               href={dropdownItem.href}
-          //               target={dropdownItem.isExternal ? "_blank" : undefined}
-          //             >
-          //               {dropdownItem.label}
-          //             </Link>
-          //           </DropdownMenuItem>
-          //         ))}
-          //       </DropdownMenuContent>
-          //     </DropdownMenu>
-          //   );
-          // }
-
           return (
             <Button
               key={item.label}
@@ -151,16 +103,6 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
             </Button>
           );
         })}
-
-        <Button
-          asChild
-          className="font-medium px-2.5 text-sm bg-gradient-to-l from-[#FF8563] via-[#E1251B] to-[#FF8563]"
-        >
-          <Link href="#" target="_blank">
-            <AutoAwesomeIcon sx={{ fontSize: 15 }} />
-            Trợ lý ảo AI
-          </Link>
-        </Button>
       </div>
 
       {/* User Component */}
@@ -185,21 +127,6 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                         <DropdownMenuSubTrigger className="lg:hidden">
                           {item.label}
                         </DropdownMenuSubTrigger>
-                        {/* <DropdownMenuPortal>
-                          <DropdownMenuSubContent>
-                            {item.items?.map((dropdownItem) => (
-                              <DropdownMenuItem
-                                key={dropdownItem.href}
-                                className="lg:hidden"
-                                asChild
-                              >
-                                <Link href={dropdownItem.href}>
-                                  {dropdownItem.label}
-                                </Link>
-                              </DropdownMenuItem>
-                            ))}
-                          </DropdownMenuSubContent>
-                        </DropdownMenuPortal> */}
                       </DropdownMenuSub>
                     );
                   }
@@ -216,9 +143,6 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                   );
                 })}
 
-                <DropdownMenuItem className="lg:hidden" asChild>
-                  <Link href="#">Trợ lý ảo AI</Link>
-                </DropdownMenuItem>
                 <DropdownMenuSeparator className="lg:hidden" />
 
                 <DropdownMenuItem asChild>

@@ -23,7 +23,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Loader2, PanelLeftOpen, PanelRightOpen, Plus } from "lucide-react";
+import { Loader2, PanelLeftOpen, PanelRightOpen, Plus, Sidebar } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
 import { getAllUsers, NguoiDung } from "@/lib/data/nguoi-dung";
@@ -42,7 +42,7 @@ import { createAgency } from "@/lib/data/co-quan";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
 import { useAgencies } from "@/hooks/use-agencies";
-import { useSidebar } from "@/components/ui/sidebar";
+import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export type User = {
@@ -145,7 +145,10 @@ export default function ProjectsManagerPage({
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-1 w-full">
           <div className="flex w-full items-center justify-between">
-            <h1 className="text-xl font-medium">Quản lý dự án</h1>
+            <div className="flex">
+              <SidebarTrigger className="mr-2"/>
+              <h1 className="text-xl font-medium">Quản lý dự án</h1>
+            </div>
             <div className="flex flex-wrap items-center gap-2 justify-end">
               <Button
                 size={isMobile ? "icon" : "default"}

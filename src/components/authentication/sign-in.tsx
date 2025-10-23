@@ -144,8 +144,8 @@ export default function SignInForm() {
               )}
             />
 
-            <div className="flex flex-wrap justify-between items-center">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-wrap justify-end items-center">
+              {/* <div className="flex items-center gap-3">
                 <Checkbox
                   id="remember-me"
                   className="border-2 border-[#3D3C3E] rounded-xs"
@@ -155,7 +155,7 @@ export default function SignInForm() {
                 <Label htmlFor="remember-me" className="text-base font-normal">
                   Ghi nhớ
                 </Label>
-              </div>
+              </div> */}
 
               <Link
                 href="/quen-mat-khau"
