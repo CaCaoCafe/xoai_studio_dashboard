@@ -198,7 +198,7 @@ export function AISidebar({
                       onKeyDown={handleKeyDown}
                     >
                       <TextareaAutosize
-                        autoFocus
+                        // autoFocus
                         data-slot="input-group-control"
                         className="max-h-[150px] items-center dark:bg-input/30 flex field-sizing-content w-full resize-none rounded-md bg-transparent px-3 py-2 text-base transition-[color,box-shadow] outline-none"
                         placeholder="Đặt câu hỏi..."

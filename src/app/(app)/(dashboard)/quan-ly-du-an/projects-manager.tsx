@@ -24,11 +24,16 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  ArrowDown,
+  ArrowDown01,
+  ChevronDown,
   Loader2,
   PanelLeftOpen,
   PanelRightOpen,
+  PencilLine,
   Plus,
   Sidebar,
+  Trash2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
@@ -51,6 +56,7 @@ import { useAgencies } from "@/hooks/use-agencies";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Icons } from "@/components/icons";
+import { ButtonGroup } from "@/components/ui/button-group";
 
 export type User = {
   ten: string;
@@ -174,8 +180,19 @@ export default function ProjectsManagerPage({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline">Ngày cập nhật</Button>
-            <Button variant="outline">Người tạo</Button>
+            <ButtonGroup>
+              <Button variant="outline">Ngày cập nhật:</Button>
+              <Button variant="outline" className="text-primary">
+                Hôm nay <ChevronDown />
+              </Button>
+            </ButtonGroup>
+
+            <ButtonGroup>
+              <Button variant="outline">Người tạo:</Button>
+              <Button variant="outline" className="text-primary">
+                Hoàng Anh <ChevronDown />
+              </Button>
+            </ButtonGroup>
           </div>
         </div>
       </SitebarHeader>
@@ -184,15 +201,14 @@ export default function ProjectsManagerPage({
         <TableHeader className="bg-[#f5f5f5]">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
-            <TableHead>Tên</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Quyền hạn</TableHead>
-            <TableHead>Cơ Quan</TableHead>
-            <TableHead>Chức vụ</TableHead>
+            <TableHead>Tên dự án</TableHead>
+            <TableHead>Cập nhật lần cuối</TableHead>
+            <TableHead>Người tạo</TableHead>
+            <TableHead>Hành động</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {isLoading && (
+          {/* {isLoading && (
             <TableRow>
               <TableCell
                 colSpan={6}
@@ -241,7 +257,34 @@ export default function ProjectsManagerPage({
                 <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
               </TableRow>
             );
-          })}
+          })} */}
+
+          {Array.from({ length: 7 }, (_, idx) => (
+            <TableRow
+              key={idx}
+              className="hover:bg-sidebar-accent/75"
+              onClick={() => {}}
+            >
+              <TableCell className="text-center">{idx + 1}</TableCell>
+              <TableCell>P001. Lan_Anh-TD HCM</TableCell>
+              <TableCell>15:40 15/10/2025</TableCell>
+              <TableCell>hoanganh@gmail.com</TableCell>
+              <TableCell>
+                <ButtonGroup>
+                  <Button variant="ghost" size="icon-sm">
+                    <PencilLine />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    className="text-destructive"
+                  >
+                    <Trash2 />
+                  </Button>
+                </ButtonGroup>
+              </TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
 
