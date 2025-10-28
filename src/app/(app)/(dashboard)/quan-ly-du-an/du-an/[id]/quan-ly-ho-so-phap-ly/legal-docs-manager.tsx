@@ -1,14 +1,24 @@
 "use client";
 
 import { Icons } from "@/components/icons";
+import PaginationControl from "@/components/pagination-control";
 import { LeftSidebarToggle } from "@/components/sidebar/sidebar-toggle";
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, PencilLine, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 interface ProjectsManagerPageProps {
   id: string;
@@ -20,16 +30,28 @@ export default function LegalDocsManager({
   page,
 }: ProjectsManagerPageProps) {
   const router = useRouter();
+
   const { toggleRightSidebar, rightState } = useSidebar();
   const isMobile = useIsMobile();
+
+  const [currentPage, setCurrentPage] = useState(page);
+  const totalPages = 10; // mock data
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(
+      `/quan-ly-du-an/du-an/${id}/quan-ly-ho-so-phap-ly?trang=${newPage}`
+    );
+  };
   return (
     <>
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center gap-2">
-                <SidebarTrigger />
-            <h1 className="text-xl font-medium line-clamp-1">Quản lý Hồ Sơ Pháp Lý</h1>
+              <SidebarTrigger />
+              <h1 className="text-xl font-medium line-clamp-1">
+                Quản lý Hồ Sơ Pháp Lý
+              </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2 justify-end">
               <Button
@@ -53,14 +75,18 @@ export default function LegalDocsManager({
 
           <div className="flex flex-wrap gap-2">
             <ButtonGroup>
-              <Button variant="outline" size="sm">Ngày cập nhật:</Button>
+              <Button variant="outline" size="sm">
+                Ngày cập nhật:
+              </Button>
               <Button variant="outline" size="sm" className="text-primary">
                 Hôm nay <ChevronDown />
               </Button>
             </ButtonGroup>
 
             <ButtonGroup>
-              <Button variant="outline" size="sm">Người tạo:</Button>
+              <Button variant="outline" size="sm">
+                Người tạo:
+              </Button>
               <Button variant="outline" size="sm" className="text-primary">
                 Hoàng Anh <ChevronDown />
               </Button>
@@ -75,6 +101,194 @@ export default function LegalDocsManager({
           </div>
         </div>
       </SitebarHeader>
+
+      <Table>
+        <TableHeader className="bg-[#f5f5f5]">
+          <TableRow>
+            <TableHead className="w-[60px] text-center">STT</TableHead>
+            <TableHead>Tên văn bản</TableHead>
+            <TableHead>Cập nhật lần cuối</TableHead>
+            <TableHead>Người tạo</TableHead>
+            <TableHead>Hành động</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow
+            className="hover:bg-sidebar-accent/75"
+            // onClick={() => {
+            //   router.push(`/quan-ly-du-an/du-an/p001/quan-ly-ho-so-phap-ly`);
+            // }}
+          >
+            <TableCell className="text-center">1</TableCell>
+            <TableCell>
+              <div className="flex items-center gap-1">
+                <Icons.file_powerpoint /> HĐ LAN ANH
+              </div>
+            </TableCell>
+            <TableCell>15:40 15/10/2025</TableCell>
+            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>
+              <ButtonGroup>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsEditProjectOpen(true);
+                  }}
+                >
+                  <PencilLine />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsConfirmDeleteOpen(true);
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              </ButtonGroup>
+            </TableCell>
+          </TableRow>
+
+          <TableRow
+            className="hover:bg-sidebar-accent/75"
+            // onClick={() => {
+            //   router.push(`/quan-ly-du-an/du-an/p001/quan-ly-ho-so-phap-ly`);
+            // }}
+          >
+            <TableCell className="text-center">2</TableCell>
+            <TableCell>
+              <div className="flex items-center gap-1">
+                <Icons.file_img /> Ban chup_HĐ
+              </div>
+            </TableCell>
+            <TableCell>15:40 15/10/2025</TableCell>
+            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>
+              <ButtonGroup>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsEditProjectOpen(true);
+                  }}
+                >
+                  <PencilLine />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsConfirmDeleteOpen(true);
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              </ButtonGroup>
+            </TableCell>
+          </TableRow>
+
+          <TableRow
+            className="hover:bg-sidebar-accent/75"
+            // onClick={() => {
+            //   router.push(`/quan-ly-du-an/du-an/p001/quan-ly-ho-so-phap-ly`);
+            // }}
+          >
+            <TableCell className="text-center">3</TableCell>
+            <TableCell>
+              <div className="flex items-center gap-1">
+                <Icons.file_doc /> HO_SO_SAO_LUU
+              </div>
+            </TableCell>
+            <TableCell>15:40 15/10/2025</TableCell>
+            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>
+              <ButtonGroup>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsEditProjectOpen(true);
+                  }}
+                >
+                  <PencilLine />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsConfirmDeleteOpen(true);
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              </ButtonGroup>
+            </TableCell>
+          </TableRow>
+
+          <TableRow
+            className="hover:bg-sidebar-accent/75"
+            // onClick={() => {
+            //   router.push(`/quan-ly-du-an/du-an/p001/quan-ly-ho-so-phap-ly`);
+            // }}
+          >
+            <TableCell className="text-center">4</TableCell>
+            <TableCell>
+              <div className="flex items-center gap-1">
+                <Icons.file_pdf /> HĐ MAU
+              </div>
+            </TableCell>
+            <TableCell>15:40 15/10/2025</TableCell>
+            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>
+              <ButtonGroup>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsEditProjectOpen(true);
+                  }}
+                >
+                  <PencilLine />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="text-destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    // setIsConfirmDeleteOpen(true);
+                  }}
+                >
+                  <Trash2 />
+                </Button>
+              </ButtonGroup>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+
+      {/* pagination */}
+      {totalPages > 1 && (
+        <div className="mt-4 flex p-6">
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
     </>
   );
 }
