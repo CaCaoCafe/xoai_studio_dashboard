@@ -4,14 +4,25 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarRight,
   useSidebar,
 } from "../ui/sidebar";
 import AiAssistant from "../legal-docs/ai-assistant";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import { SendHorizonal } from "lucide-react";
+import {
+  FolderInput,
+  PencilIcon,
+  Plus,
+  SendHorizonal,
+  Trash2,
+} from "lucide-react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -33,6 +44,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
 import AIAvatar from "../ai-avatart";
 import { cn } from "@/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 // Max message length constant
 const MAX_MESSAGE_LENGTH = 1500;
@@ -165,84 +177,263 @@ export function AISidebar({
       side="right"
       className="p-0 pr-4"
     >
-      <SidebarHeader className="md:mt-2 p-0 bg-background border-b py-4 px-3 rounded-t-xl font-medium text-primary">
-        Trợ lý ảo AI
-      </SidebarHeader>
-
-      <SidebarContent className="bg-background">
-        <div
-          className={cn(
-            "flex flex-col flex-1 gap-2 items-center justify-center",
-            rightState === "collapsed" && "hidden"
-          )}
-        >
-          <AIAvatar />
-          <span>Tôi giúp được gì cho bạn?</span>
-        </div>
-      </SidebarContent>
-
-      <SidebarFooter className="bg-background px-4 pb-4">
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="relative w-full"
-          >
-            <FormField
-              control={form.control}
-              name="message"
-              render={({ field }) => (
-                <FormItem className="m-0">
-                  <FormControl>
-                    <InputGroup
-                      className="border-[#0000003B]! min-h-[52px]"
-                      onKeyDown={handleKeyDown}
-                    >
-                      <TextareaAutosize
-                        // autoFocus
-                        data-slot="input-group-control"
-                        className="max-h-[150px] items-center dark:bg-input/30 flex field-sizing-content w-full resize-none rounded-md bg-transparent px-3 py-2 text-base transition-[color,box-shadow] outline-none"
-                        placeholder="Đặt câu hỏi..."
-                        disabled={sending}
-                        onHeightChange={(height, { rowHeight }) => {
-                          if (!field.value || field.value.trim() === "") {
-                            setTextareaRows(1);
-                          } else {
-                            const rows = Math.round(height / rowHeight);
-                            setTextareaRows(rows);
-                          }
-                        }}
-                        {...field}
-                        ref={(e) => {
-                          field.ref(e);
-                          textareaRef.current = e;
-                        }}
-                      />
-                      <InputGroupAddon
-                        align={textareaRows > 1 ? "block-end" : "inline-end"}
-                        className="justify-end pr-3.5"
-                      >
-                        <InputGroupButton
-                          variant="default"
-                          size="icon-sm"
-                          type="submit"
-            
-                          disabled={sending}
-                        >
-                          <SendHorizonal className="size-4!" />
-                        </InputGroupButton>
-                      </InputGroupAddon>
-                    </InputGroup>
-                  </FormControl>
-                  <FormMessage className="absolute -bottom-6 left-2" />
-                </FormItem>
+      <Tabs defaultValue="assistant" className="flex-1 gap-0">
+        <SidebarHeader className="md:mt-2 p-0 bg-background pt-2 px-3 rounded-t-xl font-medium text-primary">
+          <TabsList className="w-full bg-transparent p-0 gap-2 rounded-none">
+            <TabsTrigger
+              value="assistant"
+              className={cn(
+                "shadow-none! rounded-none font-semibold",
+                "data-[state=active]:text-primary",
+                "data-[state=active]:border-b-primary data-[state=active]:border-b-2"
               )}
-            />
-          </form>
-        </Form>
-      </SidebarFooter>
-      {/* <div className="w-full h-full md:pb-2 md:pr-4">
-        <AiAssistant className="max-w-xs h-full! bg-background" />
-      </div> */}
+            >
+              Trợ lý ảo AI
+            </TabsTrigger>
+            <TabsTrigger
+              value="activities"
+              className={cn(
+                "shadow-none! rounded-none font-semibold",
+                "data-[state=active]:text-primary",
+                "data-[state=active]:border-b-primary data-[state=active]:border-b-2"
+              )}
+            >
+              Hoạt động
+            </TabsTrigger>
+          </TabsList>
+        </SidebarHeader>
+        <TabsContent value="assistant" className="flex flex-col">
+          <SidebarContent className="bg-background">
+            <div
+              className={cn(
+                "flex flex-col flex-1 gap-2 items-center justify-center",
+                rightState === "collapsed" && "hidden"
+              )}
+            >
+              <AIAvatar />
+              <span>Tôi giúp được gì cho bạn?</span>
+            </div>
+          </SidebarContent>
+
+          <SidebarFooter className="bg-background px-4 pb-4">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="relative w-full"
+              >
+                <FormField
+                  control={form.control}
+                  name="message"
+                  render={({ field }) => (
+                    <FormItem className="m-0">
+                      <FormControl>
+                        <InputGroup
+                          className="border-[#0000003B]! min-h-[52px]"
+                          onKeyDown={handleKeyDown}
+                        >
+                          <TextareaAutosize
+                            // autoFocus
+                            data-slot="input-group-control"
+                            className="max-h-[150px] items-center dark:bg-input/30 flex field-sizing-content w-full resize-none rounded-md bg-transparent px-3 py-2 text-base transition-[color,box-shadow] outline-none"
+                            placeholder="Đặt câu hỏi..."
+                            disabled={sending}
+                            onHeightChange={(height, { rowHeight }) => {
+                              if (!field.value || field.value.trim() === "") {
+                                setTextareaRows(1);
+                              } else {
+                                const rows = Math.round(height / rowHeight);
+                                setTextareaRows(rows);
+                              }
+                            }}
+                            {...field}
+                            ref={(e) => {
+                              field.ref(e);
+                              textareaRef.current = e;
+                            }}
+                          />
+                          <InputGroupAddon
+                            align={
+                              textareaRows > 1 ? "block-end" : "inline-end"
+                            }
+                            className="justify-end pr-3.5"
+                          >
+                            <InputGroupButton
+                              variant="default"
+                              size="icon-sm"
+                              type="submit"
+                              disabled={sending}
+                            >
+                              <SendHorizonal className="size-4!" />
+                            </InputGroupButton>
+                          </InputGroupAddon>
+                        </InputGroup>
+                      </FormControl>
+                      <FormMessage className="absolute -bottom-6 left-2" />
+                    </FormItem>
+                  )}
+                />
+              </form>
+            </Form>
+          </SidebarFooter>
+        </TabsContent>
+
+        <TabsContent value="activities" className="flex flex-col">
+          <SidebarContent className="bg-background gap-0">
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-base font-bold">
+                Tuần này
+              </SidebarGroupLabel>
+              <SidebarGroupContent className="flex flex-col">
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <PencilIcon className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>Bạn vừa chỉnh sửa HĐ MAU trong Thư mục B</span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 24/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-base font-bold">
+                Tháng này
+              </SidebarGroupLabel>
+              <SidebarGroupContent className="flex flex-col">
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <PencilIcon className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>
+                          nguyenvanan@gmail.com vừa chỉnh sửa HĐ MAU trong Thư
+                          mục B
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <FolderInput className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>
+                          Bạn vừa di chuyển HĐ MAU từ Phap Ly Du An sang Thư mục
+                          B
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <Plus className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>Bạn vừa tạo HĐ MAU trong Phap Ly Du An</span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <Trash2 className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>
+                          nguyenvanan@gmail.com vừa xóa HĐ MAU trong Phap Ly Du
+                          An
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            <SidebarGroup>
+              <SidebarGroupLabel className="text-base font-bold">
+                Tháng trước
+              </SidebarGroupLabel>
+              <SidebarGroupContent className="flex flex-col">
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <PencilIcon className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>
+                          nguyenvanan@gmail.com vừa chỉnh sửa HĐ MAU trong Thư
+                          mục B
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <FolderInput className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>
+                          Bạn vừa di chuyển HĐ MAU từ Phap Ly Du An sang Thư mục
+                          B
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <Plus className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>Bạn vừa tạo HĐ MAU trong Phap Ly Du An</span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+
+                  <SidebarMenuItem>
+                    <SidebarMenuButton className="h-auto items-start">
+                      <Trash2 className="text-primary size-5 mt-1" />
+                      <div className="grid grid-cols-1 gap-0.5">
+                        <span>
+                          nguyenvanan@gmail.com vừa xóa HĐ MAU trong Phap Ly Du
+                          An
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          14:30 17/10/2025
+                        </span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </TabsContent>
+      </Tabs>
     </SidebarRight>
   );
 }
