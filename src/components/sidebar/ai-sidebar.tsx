@@ -163,7 +163,7 @@ export function AISidebar({
       collapsible="offcanvas"
       {...props}
       side="right"
-      className="p-0"
+      className="p-0 pr-4"
     >
       <SidebarHeader className="md:mt-2 p-0 bg-background border-b py-4 px-3 rounded-t-xl font-medium text-primary">
         Trợ lý ảo AI
@@ -219,12 +219,13 @@ export function AISidebar({
                       />
                       <InputGroupAddon
                         align={textareaRows > 1 ? "block-end" : "inline-end"}
-                        className="justify-end"
+                        className="justify-end pr-3.5"
                       >
                         <InputGroupButton
                           variant="default"
                           size="icon-sm"
                           type="submit"
+            
                           disabled={sending}
                         >
                           <SendHorizonal className="size-4!" />

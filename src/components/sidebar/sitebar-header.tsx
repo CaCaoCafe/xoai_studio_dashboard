@@ -10,8 +10,8 @@ export function SitebarHeader({
   children: React.ReactNode;
 }>) {
   return (
-    <header className="flex min-h-[76px] shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
-      <div className="flex w-full items-center gap-1 p-4 lg:gap-2">
+    <header className="flex shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
+      <div className="flex w-full items-center gap-1 p-3.5 lg:gap-2">
         {showTrigger && (
           <>
             <SidebarTrigger className="-ml-1" />

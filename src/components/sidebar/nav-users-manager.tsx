@@ -35,7 +35,7 @@ export function NavUsersManager({
   const pathname = usePathname();
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Người dùng</SidebarGroupLabel>
+      {/* <SidebarGroupLabel>Người dùng</SidebarGroupLabel> */}
       <SidebarGroupContent className="flex flex-col gap-2">
         <SidebarMenu>
           {items.map((item) =>

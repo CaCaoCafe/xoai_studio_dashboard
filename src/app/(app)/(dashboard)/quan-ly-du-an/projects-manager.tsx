@@ -204,7 +204,7 @@ export default function ProjectsManagerPage({
               key={idx}
               className="hover:bg-sidebar-accent/75"
               onClick={() => {
-                router.push(`/quan-ly-du-an/du-an/p001`);
+                router.push(`/quan-ly-du-an/du-an/p001/quan-ly-ho-so-phap-ly`);
               }}
             >
               <TableCell className="text-center">{idx + 1}</TableCell>
