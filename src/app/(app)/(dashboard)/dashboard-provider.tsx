@@ -24,6 +24,7 @@ export default function DashboardProvider({
           "--header-height": "calc(var(--spacing) * 12)",
         } as React.CSSProperties
       }
+      defaultRightOpen={!pathName.includes("/tao-van-ban")}
     >
       {pathName === "/quan-ly-van-phong" && <AppSidebar variant="inset" />}
       {pathName.startsWith("/quan-ly-du-an/du-an") && (

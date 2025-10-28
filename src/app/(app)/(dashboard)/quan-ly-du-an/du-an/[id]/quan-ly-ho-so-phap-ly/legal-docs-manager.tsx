@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/table";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ChevronDown, PencilLine, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -54,12 +55,13 @@ export default function LegalDocsManager({
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2 justify-end">
-              <Button
-                size={isMobile ? "icon" : "default"}
-                // onClick={() => setIsCreateProjectOpen(true)}
-              >
-                <Plus />
-                {!isMobile && "Thêm văn bản mới"}
+              <Button size={isMobile ? "icon" : "default"} asChild>
+                <a
+                  href={`/quan-ly-du-an/du-an/${id}/quan-ly-ho-so-phap-ly/tao-van-ban`}
+                >
+                  <Plus />
+                  {!isMobile && "Thêm văn bản mới"}
+                </a>
               </Button>
 
               <Button
@@ -109,6 +111,7 @@ export default function LegalDocsManager({
             <TableHead>Tên văn bản</TableHead>
             <TableHead>Cập nhật lần cuối</TableHead>
             <TableHead>Người tạo</TableHead>
+            <TableHead>Nhóm văn bản</TableHead>
             <TableHead>Hành động</TableHead>
           </TableRow>
         </TableHeader>
@@ -126,7 +129,10 @@ export default function LegalDocsManager({
               </div>
             </TableCell>
             <TableCell>15:40 15/10/2025</TableCell>
-            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>Hoàng Anh</TableCell>
+            <TableCell className="whitespace-normal">
+              CHU DAU TU &gt; PHAP LY BAN QLDA
+            </TableCell>
             <TableCell>
               <ButtonGroup>
                 <Button
@@ -167,7 +173,10 @@ export default function LegalDocsManager({
               </div>
             </TableCell>
             <TableCell>15:40 15/10/2025</TableCell>
-            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>Hoàng Anh</TableCell>
+            <TableCell className="whitespace-normal">
+              CHU DAU TU &gt; ... &gt; QUAN LY DA &gt; THU MUC B
+            </TableCell>
             <TableCell>
               <ButtonGroup>
                 <Button
@@ -208,7 +217,10 @@ export default function LegalDocsManager({
               </div>
             </TableCell>
             <TableCell>15:40 15/10/2025</TableCell>
-            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>Hoàng Anh</TableCell>
+            <TableCell className="whitespace-normal">
+              CHU DAU TU &gt; ... &gt; QUAN LY DA &gt; THU MUC B
+            </TableCell>
             <TableCell>
               <ButtonGroup>
                 <Button
@@ -249,7 +261,10 @@ export default function LegalDocsManager({
               </div>
             </TableCell>
             <TableCell>15:40 15/10/2025</TableCell>
-            <TableCell>hoanganh@gmail.com</TableCell>
+            <TableCell>Hoàng Anh</TableCell>
+            <TableCell className="whitespace-normal">
+              CHU DAU TU &gt; ... &gt; QUAN LY DA &gt; THU MUC B
+            </TableCell>
             <TableCell>
               <ButtonGroup>
                 <Button
