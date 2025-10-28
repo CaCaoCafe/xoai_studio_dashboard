@@ -177,8 +177,11 @@ export function AISidebar({
       side="right"
       className="p-0 pr-4"
     >
-      <Tabs defaultValue="assistant" className="flex-1 gap-0">
-        <SidebarHeader className="md:mt-2 p-0 bg-background pt-2 px-3 rounded-t-xl font-medium text-primary">
+      <Tabs
+        defaultValue="assistant"
+        className="flex flex-col flex-1 gap-0 h-full"
+      >
+        <SidebarHeader className="md:mt-2 p-0 bg-background pt-2 px-3 rounded-t-xl font-medium text-primary flex-shrink-0">
           <TabsList className="w-full bg-transparent p-0 gap-2 rounded-none">
             <TabsTrigger
               value="assistant"
@@ -202,7 +205,7 @@ export function AISidebar({
             </TabsTrigger>
           </TabsList>
         </SidebarHeader>
-        <TabsContent value="assistant" className="flex flex-col">
+        <TabsContent value="assistant" className="flex flex-col flex-1">
           <SidebarContent className="bg-background">
             <div
               className={cn(
@@ -215,7 +218,7 @@ export function AISidebar({
             </div>
           </SidebarContent>
 
-          <SidebarFooter className="bg-background px-4 pb-4">
+          <SidebarFooter className="bg-background px-3 pb-3 flex-shrink-0">
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
@@ -255,7 +258,10 @@ export function AISidebar({
                             align={
                               textareaRows > 1 ? "block-end" : "inline-end"
                             }
-                            className="justify-end pr-3.5"
+                            className={cn(
+                              "justify-end",
+                              textareaRows == 1 && "pr-4"
+                            )}
                           >
                             <InputGroupButton
                               variant="default"
@@ -277,7 +283,10 @@ export function AISidebar({
           </SidebarFooter>
         </TabsContent>
 
-        <TabsContent value="activities" className="flex flex-col">
+        <TabsContent
+          value="activities"
+          className="flex flex-col flex-1 min-h-0"
+        >
           <SidebarContent className="bg-background gap-0">
             <SidebarGroup>
               <SidebarGroupLabel className="text-base font-bold">
