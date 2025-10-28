@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/table";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
-import UserDetailDialog from "./user-detail-dialog";
 import {
   Dialog,
   DialogClose,
@@ -21,20 +20,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  ArrowDown,
-  ArrowDown01,
-  ChevronDown,
-  Loader2,
-  PanelLeftOpen,
-  PanelRightOpen,
-  PencilLine,
-  Plus,
-  Sidebar,
-  Trash2,
-} from "lucide-react";
+import { ChevronDown, Loader2, PencilLine, Plus, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import useSWR from "swr";
 import { getAllUsers, NguoiDung } from "@/lib/data/nguoi-dung";
@@ -49,29 +36,12 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
-import { createAgency } from "@/lib/data/co-quan";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
-import { useAgencies } from "@/hooks/use-agencies";
-import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { useSidebar } from "@/components/ui/sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Icons } from "@/components/icons";
 import { ButtonGroup } from "@/components/ui/button-group";
-
-export type User = {
-  ten: string;
-  quyen_han: string;
-  phong_ban: string;
-  co_quan: string;
-  chuc_vu?: string;
-  ngay_sinh: string;
-  so_dien_thoai: string;
-  thoi_gian_cong_tac: string;
-  gioi_tinh?: string;
-  dia_chi?: string;
-  tinh_thanh?: string;
-  phuong_xa?: string;
-};
 
 interface ProjectsManagerPageProps {
   page: number;
@@ -86,13 +56,10 @@ export default function ProjectsManagerPage({
   const isMobile = useIsMobile();
 
   const [currentPage, setCurrentPage] = useState(page);
-  const [detailOpen, setDetailOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<NguoiDung | null>(null);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [isCreateAgencyOpen, setIsCreateAgencyOpen] = useState(false);
 
-  // Agencies cache (shared via SWR)
-  const { agencies, refresh: refreshAgencies } = useAgencies();
+  const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
+  const [isEditProjectOpen, setIsEditProjectOpen] = useState(false);
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
 
   const { data, error, isLoading, mutate } = useSWR(
     ["nguoi-dung", currentPage, PAGE_SIZE],
@@ -114,34 +81,39 @@ export default function ProjectsManagerPage({
   };
 
   // Validation schema for create agency
-  const createAgencySchema = z.object({
-    ten_co_quan: z
+  const createProjectSchema = z.object({
+    ten_du_an: z
       .string()
-      .min(1, "Vui lòng nhập tên cơ quan")
-      .max(100, "Tên cơ quan tối đa 100 ký tự")
+      .min(1, "Vui lòng nhập tên dự án")
+      .max(100, "Tên dự án tối đa 100 ký tự")
       .transform((s) => s.trim()),
   });
 
-  type CreateAgencyValues = z.infer<typeof createAgencySchema>;
+  type CreateProjectValues = z.infer<typeof createProjectSchema>;
 
-  const agencyForm = useForm<CreateAgencyValues>({
-    resolver: zodResolver(createAgencySchema),
-    defaultValues: { ten_co_quan: "" },
+  const projectForm = useForm<CreateProjectValues>({
+    resolver: zodResolver(createProjectSchema),
+    defaultValues: { ten_du_an: "" },
   });
-  const [creatingAgency, setCreatingAgency] = useState(false);
+  const [creatingProject, setCreatingProject] = useState(false);
 
-  const handleCreateAgency = async (values: CreateAgencyValues) => {
-    setCreatingAgency(true);
+  const editProjectForm = useForm<CreateProjectValues>({
+    resolver: zodResolver(createProjectSchema),
+    defaultValues: { ten_du_an: "" },
+  });
+  const [editingProject, setEditingProject] = useState(false);
+
+  const handleCreateProject = async (values: CreateProjectValues) => {
+    setCreatingProject(true);
     try {
       const payload = {
-        ten_co_quan: values.ten_co_quan.trim(),
+        ten_du_an: values.ten_du_an.trim(),
       };
-      await createAgency(payload);
-      toast.success("Tạo cơ quan thành công");
 
-      await refreshAgencies();
-      setIsCreateAgencyOpen(false);
-      agencyForm.reset();
+      toast.success("Tạo dự án thành công");
+
+      setIsCreateProjectOpen(false);
+      projectForm.reset();
     } catch (err: any) {
       console.log(err);
       const message = getErrorMessage(
@@ -149,7 +121,26 @@ export default function ProjectsManagerPage({
       );
       toast.error(message);
     } finally {
-      setCreatingAgency(false);
+      setCreatingProject(false);
+    }
+  };
+
+  const handleEditProject = async (values: CreateProjectValues) => {
+    setEditingProject(true);
+    try {
+      const payload = {
+        ten_du_an: values.ten_du_an.trim(),
+      };
+
+      toast.success("Chỉnh sửa dự án thành công");
+    } catch (err: any) {
+      console.log(err);
+      const message = getErrorMessage(
+        err.response.data.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    } finally {
+      setEditingProject(false);
     }
   };
 
@@ -162,7 +153,7 @@ export default function ProjectsManagerPage({
             <div className="flex flex-wrap items-center gap-2 justify-end">
               <Button
                 size={isMobile ? "icon" : "default"}
-                onClick={() => setIsCreateAgencyOpen(true)}
+                onClick={() => setIsCreateProjectOpen(true)}
               >
                 <Plus />
                 {!isMobile && "Thêm dự án mới"}
@@ -208,62 +199,13 @@ export default function ProjectsManagerPage({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {/* {isLoading && (
-            <TableRow>
-              <TableCell
-                colSpan={6}
-                className="text-center py-6 text-muted-foreground"
-              >
-                Đang tải...
-              </TableCell>
-            </TableRow>
-          )}
-          {error && (
-            <TableRow>
-              <TableCell colSpan={6} className="text-center py-6 text-red-500">
-                {getErrorMessage(
-                  (error as any)?.response?.data?.detail ||
-                    "Có lỗi xảy ra, vui lòng thử lại."
-                )}
-              </TableCell>
-            </TableRow>
-          )}
-          {!isLoading && !error && data?.nguoi_dung?.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={6} className="text-center py-6">
-                Không có dữ liệu
-              </TableCell>
-            </TableRow>
-          )}
-          {data?.nguoi_dung?.map((nguoi, idx) => {
-            const rowIndex = startIndex + idx + 1;
-            return (
-              <TableRow
-                key={nguoi.id}
-                className="hover:bg-muted/50"
-                onClick={() => {
-                  setSelectedIndex(idx);
-                  setSelectedUser({
-                    ...nguoi,
-                  });
-                  setDetailOpen(true);
-                }}
-              >
-                <TableCell className="text-center">{rowIndex}</TableCell>
-                <TableCell>{nguoi.ten || "-"}</TableCell>
-                <TableCell>{nguoi.email || "-"}</TableCell>
-                <TableCell>-</TableCell>
-                <TableCell>{nguoi.co_quan?.ten_co_quan || "-"}</TableCell>
-                <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
-              </TableRow>
-            );
-          })} */}
-
           {Array.from({ length: 7 }, (_, idx) => (
             <TableRow
               key={idx}
               className="hover:bg-sidebar-accent/75"
-              onClick={() => {}}
+              onClick={() => {
+                router.push(`/quan-ly-du-an/du-an/p001`);
+              }}
             >
               <TableCell className="text-center">{idx + 1}</TableCell>
               <TableCell>P001. Lan_Anh-TD HCM</TableCell>
@@ -271,13 +213,24 @@ export default function ProjectsManagerPage({
               <TableCell>hoanganh@gmail.com</TableCell>
               <TableCell>
                 <ButtonGroup>
-                  <Button variant="ghost" size="icon-sm">
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsEditProjectOpen(true);
+                    }}
+                  >
                     <PencilLine />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon-sm"
                     className="text-destructive"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setIsConfirmDeleteOpen(true);
+                    }}
                   >
                     <Trash2 />
                   </Button>
@@ -299,32 +252,12 @@ export default function ProjectsManagerPage({
         </div>
       )}
 
-      {/* Detail dialog */}
-      <UserDetailDialog
-        open={detailOpen}
-        onOpenChange={(open) => {
-          if (!open) setSelectedIndex(null);
-          setDetailOpen(open);
-        }}
-        user={selectedUser}
-        onSave={(updated) => {
-          setSelectedUser(updated);
-          setDetailOpen(false);
-          mutate();
-        }}
-        onDelete={() => {
-          setSelectedUser(null);
-          setDetailOpen(false);
-          mutate();
-        }}
-      />
-
       {/* Create Project Dialog */}
       <Dialog
-        open={isCreateAgencyOpen}
+        open={isCreateProjectOpen}
         onOpenChange={(open) => {
-          setIsCreateAgencyOpen(open);
-          if (!open) agencyForm.reset();
+          setIsCreateProjectOpen(open);
+          if (!open) projectForm.reset();
         }}
       >
         <DialogContent className="sm:max-w-[480px]">
@@ -337,21 +270,21 @@ export default function ProjectsManagerPage({
             </DialogDescription>
           </DialogHeader>
 
-          <Form {...agencyForm}>
+          <Form {...projectForm}>
             <form
-              onSubmit={agencyForm.handleSubmit(handleCreateAgency)}
+              onSubmit={projectForm.handleSubmit(handleCreateProject)}
               className="space-y-6"
             >
               <FormField
-                control={agencyForm.control}
-                name="ten_co_quan"
+                control={projectForm.control}
+                name="ten_du_an"
                 render={({ field }) => (
                   <FormItem className="gap-1">
                     <FormControl>
                       <Input
                         placeholder="Tên dự án"
                         className="h-14 rounded"
-                        disabled={creatingAgency}
+                        disabled={creatingProject}
                         {...field}
                       />
                     </FormControl>
@@ -361,13 +294,96 @@ export default function ProjectsManagerPage({
               />
 
               <DialogFooter className="pt-2">
-                <Button type="submit" disabled={creatingAgency}>
-                  {creatingAgency && <Loader2 className="animate-spin" />}
-                  {creatingAgency ? "Đang Xử lý..." : "Thêm mới"}
+                <Button type="submit" disabled={creatingProject}>
+                  {creatingProject && <Loader2 className="animate-spin" />}
+                  {creatingProject ? "Đang xử lý..." : "Thêm mới"}
                 </Button>
               </DialogFooter>
             </form>
           </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Project Dialog */}
+      <Dialog
+        open={isEditProjectOpen}
+        onOpenChange={(open) => {
+          setIsEditProjectOpen(open);
+          if (!open) editProjectForm.reset();
+        }}
+      >
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Chỉnh sửa dự án
+            </DialogTitle>
+            <DialogDescription className="hidden">
+              Nhập thông tin để tạo mới dự án trong hệ thống.
+            </DialogDescription>
+          </DialogHeader>
+
+          <Form {...editProjectForm}>
+            <form
+              onSubmit={editProjectForm.handleSubmit(handleEditProject)}
+              className="space-y-6"
+            >
+              <FormField
+                control={editProjectForm.control}
+                name="ten_du_an"
+                render={({ field }) => (
+                  <FormItem className="gap-1">
+                    <FormControl>
+                      <Input
+                        placeholder="Tên dự án"
+                        className="h-14 rounded"
+                        disabled={editingProject}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <DialogFooter className="pt-2">
+                <Button type="submit" disabled={editingProject}>
+                  {editingProject && <Loader2 className="animate-spin" />}
+                  {editingProject ? "Đang xử lý..." : "Lưu chỉnh sửa"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Project Dialog */}
+      <Dialog
+        open={isConfirmDeleteOpen}
+        onOpenChange={(open) => setIsConfirmDeleteOpen(open)}
+      >
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Thông báo
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa dự án này không?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="pt-2">
+            <DialogClose asChild>
+              <Button variant="outline">Hủy</Button>
+            </DialogClose>
+            <Button
+              onClick={() => {
+                toast.success("Xóa dự án thành công!");
+                setIsConfirmDeleteOpen(false);
+              }}
+            >
+              Xóa dự án
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
