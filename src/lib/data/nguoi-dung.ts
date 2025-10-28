@@ -1,5 +1,6 @@
 import axiosInstance from "../axios";
 import { CoQuan } from "./co-quan";
+import { TacNhan } from "./tac-nhan";
 
 export type NguoiDung = {
   id: string;
@@ -9,6 +10,7 @@ export type NguoiDung = {
   gioi_tinh: string | null;
   co_quan_id: string | null;
   co_quan: CoQuan | null;
+  tac_nhan: TacNhan[];
   hoat_dong: boolean;
   ten_khong_dau: string | null;
   thoi_gian_tao: string; // ISO date string
@@ -83,3 +85,23 @@ export async function resendOTP(email: string) {
   const res = await axiosInstance.post(`/nguoi-dung/resend-otp`, { email });
   return res.data;
 }
+
+export async function assignTacnhanToNguoidung(
+  nguoiDungId: string,
+  tacnhanIds: string
+) {
+  const res = await axiosInstance.post(
+    `/nguoi-dung-tac-nhan/${nguoiDungId}/assign/${tacnhanIds}`
+  );
+  return res.data;
+};
+
+export async function unassignTacnhanFromNguoidung(
+  nguoiDungId: string,
+  tacnhanIds: string
+) {
+  const res = await axiosInstance.post(
+    `/nguoi-dung-tac-nhan/${nguoiDungId}/unassign/${tacnhanIds}`
+  );
+  return res.data;
+};

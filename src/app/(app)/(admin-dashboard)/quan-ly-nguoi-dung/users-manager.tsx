@@ -1,0 +1,155 @@
+"use client";
+
+import { SitebarHeader } from "@/components/sidebar/sitebar-header";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import PaginationControl from "@/components/pagination-control";
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import useSWR from "swr";
+import { getAllUsers } from "@/lib/data/nguoi-dung";
+import { useRouter } from "next/navigation";
+import { getErrorMessage } from "@/lib/error-message";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+
+interface UsersManagerPageProps {
+  page: number;
+}
+
+export default function UsersManagerPage({ page }: UsersManagerPageProps) {
+  const PAGE_SIZE = 10;
+  const router = useRouter();
+  const [currentPage, setCurrentPage] = useState(page);
+
+  const { data, error, isLoading } = useSWR(
+    ["nguoi-dung", currentPage, PAGE_SIZE],
+    ([, page, size]) => getAllUsers(page, size),
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+    }
+  );
+
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(`/quan-ly-nguoi-dung?trang=${newPage}`);
+  };
+
+  return (
+    <>
+      <SitebarHeader>
+        <div className="flex w-full items-center justify-between">
+          <h1 className="text-xl font-medium">Quản lý người dùng</h1>
+          <div className="flex flex-wrap items-center gap-2 justify-end">
+            <Button asChild>
+              <Link href="/quan-ly-nguoi-dung/tao-moi">
+                <Plus />
+                Thêm người dùng mới
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </SitebarHeader>
+
+      <Table>
+        <TableHeader className="bg-sidebar">
+          <TableRow>
+            <TableHead className="w-[60px] text-center">STT</TableHead>
+            <TableHead>Tên</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Tác nhân</TableHead>
+            <TableHead>Cơ Quan</TableHead>
+            <TableHead>Chức vụ</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading && (
+            <TableRow>
+              <TableCell
+                colSpan={6}
+                className="text-center py-6 text-muted-foreground"
+              >
+                Đang tải...
+              </TableCell>
+            </TableRow>
+          )}
+          {error && (
+            <TableRow>
+              <TableCell colSpan={6} className="text-center py-6 text-red-500">
+                {getErrorMessage(
+                  (error as any)?.response?.data?.detail ||
+                    "Có lỗi xảy ra, vui lòng thử lại."
+                )}
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading && !error && data?.nguoi_dung?.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={6} className="text-center py-6">
+                Không có dữ liệu
+              </TableCell>
+            </TableRow>
+          )}
+          {!isLoading &&
+            !error &&
+            data?.nguoi_dung?.map((nguoi, idx) => {
+              const rowIndex = startIndex + idx + 1;
+              return (
+                <TableRow
+                  key={nguoi.id}
+                  className="hover:bg-muted/50"
+                  onClick={() => {
+                    router.push(`/quan-ly-nguoi-dung/${nguoi.id}`);
+                  }}
+                >
+                  <TableCell className="text-center">{rowIndex}</TableCell>
+                  <TableCell>{nguoi.ten || "-"}</TableCell>
+                  <TableCell>{nguoi.email || "-"}</TableCell>
+                  <TableCell className="whitespace-pre-wrap max-w-3xs">
+                    <div className="flex flex-wrap gap-1">
+                      {nguoi.tac_nhan.length > 0
+                        ? nguoi.tac_nhan.map((tac) => (
+                            <Badge
+                              key={tac.id}
+                              className="text-[#871710] bg-sidebar-accent"
+                            >
+                              {tac.ten}
+                            </Badge>
+                          ))
+                        : "-"}
+                    </div>
+                  </TableCell>
+                  <TableCell>{nguoi.co_quan?.ten_co_quan || "-"}</TableCell>
+                  <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
+                </TableRow>
+              );
+            })}
+        </TableBody>
+      </Table>
+
+      {/* pagination */}
+      {totalPages > 1 && (
+        <div className="mt-4 flex justify-center p-6">
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
+    </>
+  );
+}

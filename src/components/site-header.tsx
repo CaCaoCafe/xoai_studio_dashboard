@@ -42,6 +42,12 @@ const navigationItems = [
     type: "link",
     isExternal: true,
   },
+  {
+    href: "/quan-ly-nguoi-dung",
+    label: "Quản trị hệ thống",
+    type: "link",
+    isExternal: false,
+  },
 ];
 
 interface SiteHeaderProps {

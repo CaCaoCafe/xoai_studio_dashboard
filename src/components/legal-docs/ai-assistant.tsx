@@ -4,7 +4,7 @@ import { SendHorizonal } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import Image from "next/image";
-import AIAvt from "#/images/Sparkle AI.svg";
+import AIAvt from "#/images/sparkle-ai.svg";
 import { cn } from "@/lib/utils";
 
 interface AiAssistantProps {
