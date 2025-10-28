@@ -295,15 +295,16 @@ export function AISidebar({
               <SidebarGroupContent className="flex flex-col">
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <PencilIcon className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>Bạn vừa chỉnh sửa HĐ MAU trong Thư mục B</span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 24/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={PencilIcon}
+                      user="Bạn"
+                      action="edit"
+                      target="HĐ MAU"
+                      parent="Thư mục B"
+                      from=""
+                      to=""
+                      time="14:30 24/10/2025"
+                    />
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -316,60 +317,55 @@ export function AISidebar({
               <SidebarGroupContent className="flex flex-col">
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <PencilIcon className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>
-                          nguyenvanan@gmail.com vừa chỉnh sửa HĐ MAU trong Thư
-                          mục B
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={PencilIcon}
+                      user="nguyenvanan@gmail.com"
+                      action="edit"
+                      target="HĐ MAU"
+                      parent="Thư mục B"
+                      from=""
+                      to=""
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
 
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <FolderInput className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>
-                          Bạn vừa di chuyển HĐ MAU từ Phap Ly Du An sang Thư mục
-                          B
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={FolderInput}
+                      user="Bạn"
+                      action="move"
+                      target="HĐ MAU"
+                      parent=""
+                      from="Phap Ly Du An"
+                      to="Thư mục B"
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
 
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <Plus className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>Bạn vừa tạo HĐ MAU trong Phap Ly Du An</span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={Plus}
+                      user="Bạn"
+                      action="create"
+                      target="HĐ MAU"
+                      parent="Phap Ly Du An"
+                      from=""
+                      to=""
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
 
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <Trash2 className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>
-                          nguyenvanan@gmail.com vừa xóa HĐ MAU trong Phap Ly Du
-                          An
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={Trash2}
+                      user="nguyenvanan@gmail.com"
+                      action="delete"
+                      target="HĐ MAU"
+                      parent="Phap Ly Du An"
+                      from=""
+                      to=""
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -382,60 +378,55 @@ export function AISidebar({
               <SidebarGroupContent className="flex flex-col">
                 <SidebarMenu>
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <PencilIcon className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>
-                          nguyenvanan@gmail.com vừa chỉnh sửa HĐ MAU trong Thư
-                          mục B
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={PencilIcon}
+                      user="nguyenvanan@gmail.com"
+                      action="edit"
+                      target="HĐ MAU"
+                      parent="Thư mục B"
+                      from=""
+                      to=""
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
 
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <FolderInput className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>
-                          Bạn vừa di chuyển HĐ MAU từ Phap Ly Du An sang Thư mục
-                          B
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={FolderInput}
+                      user="Bạn"
+                      action="move"
+                      target="HĐ MAU"
+                      parent=""
+                      from="Phap Ly Du An"
+                      to="Thư mục B"
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
 
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <Plus className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>Bạn vừa tạo HĐ MAU trong Phap Ly Du An</span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={Plus}
+                      user="Bạn"
+                      action="create"
+                      target="HĐ MAU"
+                      parent="Phap Ly Du An"
+                      from=""
+                      to=""
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
 
                   <SidebarMenuItem>
-                    <SidebarMenuButton className="h-auto items-start">
-                      <Trash2 className="text-primary size-5 mt-1" />
-                      <div className="grid grid-cols-1 gap-0.5">
-                        <span>
-                          nguyenvanan@gmail.com vừa xóa HĐ MAU trong Phap Ly Du
-                          An
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          14:30 17/10/2025
-                        </span>
-                      </div>
-                    </SidebarMenuButton>
+                    <ActivityButton
+                      Icon={Trash2}
+                      user="nguyenvanan@gmail.com"
+                      action="delete"
+                      target="HĐ MAU"
+                      parent="Phap Ly Du An"
+                      from=""
+                      to=""
+                      time="14:30 17/10/2025"
+                    />
                   </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
@@ -444,5 +435,69 @@ export function AISidebar({
         </TabsContent>
       </Tabs>
     </SidebarRight>
+  );
+}
+
+interface ActivityButtonProps {
+  Icon: React.ElementType;
+  user: string;
+  action: "create" | "edit" | "delete" | "move";
+  target: string;
+  parent: string;
+  from: string;
+  to: string;
+  time: string;
+}
+
+function ActivityButton({
+  Icon,
+  user,
+  action,
+  target,
+  parent,
+  from,
+  to,
+  time,
+}: ActivityButtonProps) {
+  const IconComponent = Icon;
+
+  const getActionString = () => {
+    const actionMap = {
+      create: "tạo",
+      edit: "chỉnh sửa",
+      delete: "xóa",
+      move: "di chuyển",
+    };
+
+    const actionText = actionMap[action];
+
+    if (action === "move") {
+      return (
+        <>
+          <strong>{user}</strong> vừa {actionText}{" "}
+          <span className="text-primary font-medium">{target}</span> từ{" "}
+          <span className="text-primary font-medium">{from}</span> sang{" "}
+          <span className="text-primary font-medium">{to}</span>
+        </>
+      );
+    }
+
+    return (
+      <>
+        <strong>{user}</strong> vừa {actionText}{" "}
+        <span className="text-primary font-medium">{target}</span> trong{" "}
+        <span className="text-primary font-medium">{parent}</span>
+      </>
+    );
+  };
+
+  return (
+    <SidebarMenuButton className="h-auto items-start">
+      <IconComponent className="text-primary size-5 mt-1" />
+      <div className="grid grid-cols-1 gap-0.5">
+        <span>{getActionString()}</span>
+        <span className="text-xs text-muted-foreground">{time}</span>
+      </div>
+    </SidebarMenuButton>
   );
 }
