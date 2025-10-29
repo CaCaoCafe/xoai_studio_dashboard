@@ -229,7 +229,7 @@ export default function NewDocument() {
     <>
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-3 w-full">
-          <div className="flex w-full items-center justify-between">
+          <div className="flex flex-col md:flex-row gap-1 w-full justify-between">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
               <Button variant="ghost" size="icon" asChild>

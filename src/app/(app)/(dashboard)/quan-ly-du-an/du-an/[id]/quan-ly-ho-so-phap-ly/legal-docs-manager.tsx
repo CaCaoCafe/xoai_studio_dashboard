@@ -57,7 +57,7 @@ export default function LegalDocsManager({
     <>
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-3 w-full">
-          <div className="flex w-full items-center justify-between">
+          <div className="flex flex-col md:flex-row gap-1 w-full justify-between">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
               <h1 className="text-xl font-medium line-clamp-1">
@@ -65,12 +65,12 @@ export default function LegalDocsManager({
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2 justify-end">
-              <Button size={isMobile ? "icon" : "default"} asChild>
+              <Button asChild>
                 <a
                   href={`/quan-ly-du-an/du-an/${id}/quan-ly-ho-so-phap-ly/tao-van-ban`}
                 >
                   <Plus />
-                  {!isMobile && "Thêm văn bản mới"}
+                 Thêm văn bản mới
                 </a>
               </Button>
 
