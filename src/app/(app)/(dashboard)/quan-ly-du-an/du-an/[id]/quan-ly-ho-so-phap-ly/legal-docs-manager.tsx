@@ -20,6 +20,16 @@ import { ChevronDown, PencilLine, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 interface ProjectsManagerPageProps {
   id: string;
@@ -31,7 +41,7 @@ export default function LegalDocsManager({
   page,
 }: ProjectsManagerPageProps) {
   const router = useRouter();
-
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const { toggleRightSidebar, rightState } = useSidebar();
   const isMobile = useIsMobile();
 
@@ -95,8 +105,8 @@ export default function LegalDocsManager({
             </ButtonGroup>
 
             <ButtonGroup>
-              <Button variant="outline">Nhóm văn bản:</Button>
-              <Button variant="outline" className="text-primary">
+              <Button variant="outline" size="sm">Nhóm văn bản:</Button>
+              <Button variant="outline" size="sm" className="text-primary">
                 Chủ đầu tư <ChevronDown />
               </Button>
             </ButtonGroup>
@@ -151,7 +161,7 @@ export default function LegalDocsManager({
                   className="text-destructive"
                   onClick={(e) => {
                     e.stopPropagation();
-                    // setIsConfirmDeleteOpen(true);
+                    setIsConfirmDeleteOpen(true);
                   }}
                 >
                   <Trash2 />
@@ -195,7 +205,7 @@ export default function LegalDocsManager({
                   className="text-destructive"
                   onClick={(e) => {
                     e.stopPropagation();
-                    // setIsConfirmDeleteOpen(true);
+                    setIsConfirmDeleteOpen(true);
                   }}
                 >
                   <Trash2 />
@@ -239,7 +249,7 @@ export default function LegalDocsManager({
                   className="text-destructive"
                   onClick={(e) => {
                     e.stopPropagation();
-                    // setIsConfirmDeleteOpen(true);
+                    setIsConfirmDeleteOpen(true);
                   }}
                 >
                   <Trash2 />
@@ -283,7 +293,7 @@ export default function LegalDocsManager({
                   className="text-destructive"
                   onClick={(e) => {
                     e.stopPropagation();
-                    // setIsConfirmDeleteOpen(true);
+                    setIsConfirmDeleteOpen(true);
                   }}
                 >
                   <Trash2 />
@@ -304,6 +314,37 @@ export default function LegalDocsManager({
           />
         </div>
       )}
+
+      {/* Delete Project Dialog */}
+      <Dialog
+        open={isConfirmDeleteOpen}
+        onOpenChange={(open) => setIsConfirmDeleteOpen(open)}
+      >
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Thông báo
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa văn bản này không?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="pt-2">
+            <DialogClose asChild>
+              <Button variant="outline">Hủy</Button>
+            </DialogClose>
+            <Button
+              onClick={() => {
+                toast.success("Xóa dự án thành công!");
+                setIsConfirmDeleteOpen(false);
+              }}
+            >
+              Xóa văn bản
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
