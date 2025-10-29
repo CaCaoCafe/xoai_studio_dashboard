@@ -43,6 +43,15 @@ import {
 } from "lucide-react";
 import { useState, useMemo, useCallback, memo } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 // Mock data - replace with actual data from API
@@ -142,7 +151,9 @@ const TreeSelector = memo(
               >
                 <TreeExpander hasChildren={hasChildren} />
                 <TreeIcon hasChildren={true} />
-                <TreeLabel className={isTopLevel ? "text-primary font-medium" : ""}>
+                <TreeLabel
+                  className={isTopLevel ? "text-primary font-medium" : ""}
+                >
                   {node.name}
                 </TreeLabel>
               </TreeNodeTrigger>
@@ -206,9 +217,11 @@ interface DocEditorProps {
 
 export default function DocEditor({ id }: DocEditorProps) {
   const { toggleRightSidebar } = useSidebar();
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [selectedGroup, setSelectedGroup] = useState<string>("ho-so-bch");
-  const [selectedGroupName, setSelectedGroupName] = useState<string>("HO SO BCH");
+  const [selectedGroupName, setSelectedGroupName] =
+    useState<string>("HO SO BCH");
   const [documentName, setDocumentName] = useState<string>("HĐ. LAN ANH");
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
@@ -258,10 +271,16 @@ export default function DocEditor({ id }: DocEditorProps) {
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2 justify-end">
-              <Button variant="outline" className="border-[#0000003B]" asChild>
-                <a href="..">Hủy bỏ</a>
+              <Button
+                variant="outline"
+                className="border-[#0000003B]"
+                onClick={() => setIsConfirmDeleteOpen(true)}
+              >
+                Xóa
               </Button>
-              <Button onClick={() => toast.success("Lưu chỉnh sửa thành công!")}>
+              <Button
+                onClick={() => toast.success("Lưu chỉnh sửa thành công!")}
+              >
                 Lưu chỉnh sửa
               </Button>
 
@@ -458,6 +477,37 @@ export default function DocEditor({ id }: DocEditorProps) {
           </FieldGroup>
         </div>
       </div>
+
+      {/* Delete Project Dialog */}
+      <Dialog
+        open={isConfirmDeleteOpen}
+        onOpenChange={(open) => setIsConfirmDeleteOpen(open)}
+      >
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Thông báo
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa văn bản này không?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="pt-2">
+            <DialogClose asChild>
+              <Button variant="outline">Hủy</Button>
+            </DialogClose>
+            <Button
+              onClick={() => {
+                toast.success("Xóa văn bản thành công!");
+                setIsConfirmDeleteOpen(false);
+              }}
+            >
+              Xóa văn bản
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

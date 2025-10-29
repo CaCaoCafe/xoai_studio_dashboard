@@ -1,4 +1,3 @@
-import ProjectsManagerPage from "../../../quan-ly-du-an/projects-manager";
 import OfficesManager from "./offices-manager";
 
 export const metadata = {

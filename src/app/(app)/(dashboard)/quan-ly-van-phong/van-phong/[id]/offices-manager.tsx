@@ -93,7 +93,7 @@ export default function OfficesManager({ id, page }: OfficesManagerProps) {
             <div className="flex flex-wrap items-center gap-2 justify-end">
               <Button asChild>
                 <a
-                  href={`/quan-ly-van-phong/van-phong/${id}/van-ban/tao-van-ban`}
+                  href={`/quan-ly-van-phong/van-phong/${id}/tao-van-ban`}
                 >
                   <Plus />
                   Thêm văn bản mới
@@ -181,7 +181,7 @@ export default function OfficesManager({ id, page }: OfficesManagerProps) {
                       }}
                     >
                       <a
-                        href={`/quan-ly-van-phong/van-phong/${id}/van-ban/sua-van-ban/${doc.id}`}
+                        href={`/quan-ly-van-phong/van-phong/${id}/sua-van-ban/${doc.id}`}
                       >
                         <PencilLine />
                       </a>
