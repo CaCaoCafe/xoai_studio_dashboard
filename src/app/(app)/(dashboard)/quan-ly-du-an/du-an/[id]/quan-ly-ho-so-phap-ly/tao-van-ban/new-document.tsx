@@ -121,6 +121,7 @@ const TreeSelector = memo(
         return nodes.map((node, index) => {
           const hasChildren = node.children && node.children.length > 0;
           const isLast = index === nodes.length - 1;
+          const isTopLevel = level === 0;
 
           return (
             <TreeNode
@@ -134,7 +135,9 @@ const TreeSelector = memo(
               >
                 <TreeExpander hasChildren={hasChildren} />
                 <TreeIcon hasChildren={true} />
-                <TreeLabel>{node.name}</TreeLabel>
+                <TreeLabel className={isTopLevel ? "text-primary font-medium" : ""}>
+                  {node.name}
+                </TreeLabel>
               </TreeNodeTrigger>
               {hasChildren && (
                 <TreeNodeContent hasChildren={hasChildren}>
