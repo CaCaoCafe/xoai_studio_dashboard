@@ -33,7 +33,7 @@ interface ProjectsManagerPageProps {
   page: number;
 }
 
-interface LegalDocument {
+export interface LegalDocument {
   id: string;
   name: string;
   fileType: "powerpoint" | "img" | "doc" | "pdf" | "excel";
@@ -43,7 +43,7 @@ interface LegalDocument {
 }
 
 // Mock data
-const MOCK_LEGAL_DOCS: LegalDocument[] = [
+export const MOCK_LEGAL_DOCS: LegalDocument[] = [
   {
     id: "doc-001",
     name: "HĐ LAN ANH",

@@ -31,10 +31,10 @@ const navigationItems = [
     isExternal: false,
   },
   {
-    href: "#",
+    href: "/quan-ly-van-phong",
     label: "Quản lý Văn Phòng",
     type: "link",
-    isExternal: true,
+    isExternal: false,
   },
   {
     href: "#",

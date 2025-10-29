@@ -2,6 +2,7 @@
 
 import { AISidebar } from "@/components/sidebar/ai-sidebar";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
+import { OfficesSidebar } from "@/components/sidebar/offices-sidebar";
 import { ProjectSidebar } from "@/components/sidebar/projects-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
@@ -35,7 +36,7 @@ export default function DashboardProvider({
       }
       defaultRightOpen={defaultRightOpen}
     >
-      {pathName === "/quan-ly-van-phong" && <AppSidebar variant="inset" />}
+      {pathName.startsWith("/quan-ly-van-phong") && <OfficesSidebar variant="inset" />}
       {pathName.startsWith("/quan-ly-du-an/du-an") && (
         <ProjectSidebar variant="inset" />
       )}
