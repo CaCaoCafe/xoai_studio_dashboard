@@ -143,6 +143,7 @@ export default function ProjectsManagerPage({
       setEditingProject(false);
     }
   };
+  //TODO: làm xem chi tiết văn bản
 
   return (
     <>
