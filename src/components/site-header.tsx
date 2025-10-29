@@ -37,10 +37,10 @@ const navigationItems = [
     isExternal: false,
   },
   {
-    href: "#",
+    href: "/quan-ly-du-lieu-chung",
     label: "Quản lý Dữ Liệu Chung",
     type: "link",
-    isExternal: true,
+    isExternal: false,
   },
   {
     href: "/quan-ly-nguoi-dung",
