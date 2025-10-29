@@ -105,7 +105,9 @@ export default function LegalDocsManager({
             </ButtonGroup>
 
             <ButtonGroup>
-              <Button variant="outline" size="sm">Nhóm văn bản:</Button>
+              <Button variant="outline" size="sm">
+                Nhóm văn bản:
+              </Button>
               <Button variant="outline" size="sm" className="text-primary">
                 Chủ đầu tư <ChevronDown />
               </Button>
@@ -241,7 +243,11 @@ export default function LegalDocsManager({
                     // setIsEditProjectOpen(true);
                   }}
                 >
-                  <PencilLine />
+                  <a
+                    href={`/quan-ly-du-an/du-an/${id}/quan-ly-ho-so-phap-ly/sua-van-ban/van-ban-id`}
+                  >
+                    <PencilLine />
+                  </a>
                 </Button>
                 <Button
                   variant="ghost"

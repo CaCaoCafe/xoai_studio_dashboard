@@ -6,6 +6,11 @@ import { ProjectSidebar } from "@/components/sidebar/projects-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 
+const pathnameWithoutRightSidebar = [
+  "/tao-van-ban",
+  "/sua-van-ban",
+]
+
 export default function DashboardProvider({
   children,
 }: Readonly<{
@@ -16,6 +21,10 @@ export default function DashboardProvider({
     pathName === "/quan-ly-van-phong" ||
     pathName.startsWith("/quan-ly-du-an/du-an");
 
+  const defaultRightOpen = !pathnameWithoutRightSidebar.some((path) =>
+    pathName.includes(path)
+  );
+
   return (
     <SidebarProvider
       style={
@@ -24,7 +33,7 @@ export default function DashboardProvider({
           "--header-height": "calc(var(--spacing) * 12)",
         } as React.CSSProperties
       }
-      defaultRightOpen={!pathName.includes("/tao-van-ban")}
+      defaultRightOpen={defaultRightOpen}
     >
       {pathName === "/quan-ly-van-phong" && <AppSidebar variant="inset" />}
       {pathName.startsWith("/quan-ly-du-an/du-an") && (
