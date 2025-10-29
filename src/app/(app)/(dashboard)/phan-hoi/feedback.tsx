@@ -138,7 +138,7 @@ export default function FeedbackPage({ page }: FeedbackPageProps) {
 
       {/* pagination */}
       {totalPages > 1 && (
-        <div className="mt-4 flex justify-center p-6">
+        <div className="flex py-6 px-5.5">
           <PaginationControl
             currentPage={currentPage}
             totalPages={totalPages}
