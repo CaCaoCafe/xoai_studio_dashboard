@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { getUserById } from "@/lib/data/nguoi-dung";
 import { getErrorMessage } from "@/lib/error-message";
-import { Eye, EyeOff, Loader, MoveLeft } from "lucide-react";
+import { Loader, MoveLeft } from "lucide-react";
 import useSWR from "swr";
 import { toast } from "sonner";
 import {
@@ -23,6 +23,7 @@ import {
   FormItem,
   FormControl,
   FormMessage,
+  FormLabel,
 } from "@/components/ui/form";
 import { useState, useEffect } from "react";
 import {
@@ -30,28 +31,21 @@ import {
   CapNhatNguoiDungPayload,
   NguoiDung,
 } from "@/lib/data/nguoi-dung";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+
+type FormValues = {
+  ten: string;
+  gioi_tinh: string;
+  co_quan_id: string;
+  chuc_vu: string;
+};
 
 interface UserEditorProps {
   id: string;
 }
 
-type FormValues = {
-  ten: string;
-  gioi_tinh?: string;
-  co_quan_id?: string; // agency selection
-  chuc_vu?: string; // optional
-};
-
 export default function UserEditor({ id }: UserEditorProps) {
-  const genderOptions = ["Nam", "Nữ"];
   const { data, error, isLoading, mutate } = useSWR(
     ["nguoi-dung", id],
     ([, id]) => getUserById(id),
@@ -64,26 +58,47 @@ export default function UserEditor({ id }: UserEditorProps) {
   const form = useForm<FormValues>({
     defaultValues: {
       ten: "",
-      gioi_tinh: undefined,
-      co_quan_id: undefined,
+      gioi_tinh: "",
+      co_quan_id: "",
       chuc_vu: "",
     },
   });
 
   const [submitting, setSubmitting] = useState(false);
 
-  // Reset form với dữ liệu user khi data đã tải xong
   useEffect(() => {
     if (data) {
       form.reset({
-        ten: data.ten,
-        gioi_tinh: data.gioi_tinh || undefined,
-        co_quan_id: data.co_quan?.id || undefined,
+        ten: data.ten || "",
+        gioi_tinh: data.gioi_tinh || "",
+        co_quan_id: data.co_quan?.id || "",
         chuc_vu: data.chuc_vu || "",
       });
     }
   }, [data, form]);
-console.log("form value:", form.getValues());
+
+  const onSubmit = async (values: FormValues) => {
+    const payload: CapNhatNguoiDungPayload = {
+      ten: values.ten,
+      ...(!!values.gioi_tinh ? { gioi_tinh: values.gioi_tinh } : {}),
+      ...(!!values.co_quan_id ? { co_quan_id: values.co_quan_id } : {}),
+      ...(!!values.chuc_vu ? { chuc_vu: values.chuc_vu } : {}),
+    };
+    setSubmitting(true);
+    try {
+      await updateUser(id, payload);
+      toast.success("Cập nhật thông tin thành công");
+      mutate();
+    } catch (e: any) {
+      const message = getErrorMessage(
+        e.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
+      );
+      toast.error(message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   if (error) {
     return (
       <div className="h-full flex gap-2 items-center justify-center">
@@ -105,30 +120,6 @@ console.log("form value:", form.getValues());
       </div>
     );
   }
-
-  const onSubmit = async (values: FormValues) => {
-    const payload: CapNhatNguoiDungPayload = {
-      ten: values.ten,
-      // optional only if user selected
-      ...(!!values.gioi_tinh ? { gioi_tinh: values.gioi_tinh } : {}),
-      ...(!!values.co_quan_id ? { co_quan_id: values.co_quan_id } : {}),
-      ...(!!values.chuc_vu ? { chuc_vu: values.chuc_vu } : {}),
-    };
-    setSubmitting(true);
-    try {
-      const created = await updateUser(id, payload);
-      toast.success("Cập nhật người dùng thành công");
-      mutate();
-      form.reset();
-    } catch (e: any) {
-      const message = getErrorMessage(
-        e.response.data.detail || "Có lỗi xảy ra, vui lòng thử lại."
-      );
-      toast.error(message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <>
@@ -171,6 +162,7 @@ console.log("form value:", form.getValues());
             <form
               onSubmit={form.handleSubmit(onSubmit)}
               className="grid grid-cols-1 gap-6"
+              key={data?.id}
             >
               <FormField
                 control={form.control}
@@ -178,6 +170,7 @@ console.log("form value:", form.getValues());
                 rules={{ required: "Vui lòng nhập họ và tên" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
+                    <FormLabel>Họ và tên</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Họ và tên"
@@ -194,24 +187,22 @@ console.log("form value:", form.getValues());
                 name="gioi_tinh"
                 render={({ field }) => (
                   <FormItem>
-                    <FormControl>
-                      <Select
-                        key={data?.gioi_tinh}
-                        onValueChange={field.onChange}
-                        value={field.value}
-                      >
+                    <FormLabel>Giới tính</FormLabel>
+                    <Select
+                      key={data?.gioi_tinh}
+                      onValueChange={field.onChange}
+                      defaultValue={data?.gioi_tinh || undefined}
+                    >
+                      <FormControl>
                         <SelectTrigger className="w-full md:h-12! rounded border-[#0000003B]">
                           <SelectValue placeholder="Giới tính" />
                         </SelectTrigger>
-                        <SelectContent>
-                          {genderOptions.map((opt) => (
-                            <SelectItem key={opt} value={opt}>
-                              {opt}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Nam">Nam</SelectItem>
+                        <SelectItem value="Nữ">Nữ</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -222,6 +213,7 @@ console.log("form value:", form.getValues());
                 name="chuc_vu"
                 render={({ field }) => (
                   <FormItem>
+                    <FormLabel>Chức vụ</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Chức vụ"
@@ -239,11 +231,12 @@ console.log("form value:", form.getValues());
                 name="co_quan_id"
                 render={({ field }) => (
                   <FormItem>
+                    <FormLabel>Phòng ban</FormLabel>
                     <FormControl>
                       <CoQuanSelector
                         value={field.value}
                         onValueChange={field.onChange}
-                        placeholder={data.co_quan?.ten_co_quan || "-"}
+                        placeholder={data?.co_quan?.ten_co_quan || "-"}
                         searchPlaceholder="Tìm kiếm phòng ban..."
                         emptyText="Không tìm thấy phòng ban."
                         triggerClassName="md:h-12 rounded border-[#0000003B] font-normal!"
