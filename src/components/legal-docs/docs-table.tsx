@@ -25,7 +25,7 @@ interface DocsTableProps {
 
 export default function DocsTable({ docs }: DocsTableProps) {
   return (
-    <Table>
+    <Table className="h-full">
       <TableCaption className="hidden">Danh sách văn bản mới.</TableCaption>
       <TableHeader>
         <TableRow className="bg-[#F7F7F7]">

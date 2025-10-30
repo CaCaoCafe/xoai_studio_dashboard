@@ -189,7 +189,7 @@ export default function ProjectsManagerPage({
         </div>
       </SitebarHeader>
 
-      <Table>
+      <Table className="h-full">
         <TableHeader className="bg-[#f5f5f5]">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>

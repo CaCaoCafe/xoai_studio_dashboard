@@ -334,7 +334,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
         </DialogContent>
       </Dialog>
 
-      <Table>
+      <Table className="h-full">
         <TableHeader className="bg-[#f5f5f5]">
           <TableRow>
             <TableHead className="w-[80px] text-center">STT</TableHead>
