@@ -44,7 +44,7 @@ export function NavUsersManager({
                 <SidebarMenuButton
                   tooltip={item.title}
                   asChild
-                  className={cn(pathname === item.url && "bg-sidebar-accent")}
+                  className={cn(pathname.startsWith(item.url) && "bg-sidebar-accent")}
                 >
                   <a href={item.url}>
                     {item.icon && <item.icon />}
@@ -71,7 +71,7 @@ export function NavUsersManager({
                     <SidebarMenuSub>
                       {item.subItems?.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild className={cn(pathname === subItem.url && "bg-sidebar-accent")}>
+                          <SidebarMenuSubButton asChild className={cn(pathname.startsWith(subItem.url) && "bg-sidebar-accent")}>
                             <a href={subItem.url}>
                               <span>{subItem.title}</span>
                             </a>
