@@ -76,15 +76,15 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    router.push(`/quan-ly-co-quan?trang=${newPage}`);
+    router.push(`/quan-ly-phong-ban?trang=${newPage}`);
   };
 
   // Validation schema for create agency
   const createAgencySchema = z.object({
     ten_co_quan: z
       .string()
-      .min(1, "Vui lòng nhập tên cơ quan")
-      .max(100, "Tên cơ quan tối đa 100 ký tự")
+      .min(1, "Vui lòng nhập tên phòng ban")
+      .max(100, "Tên phòng ban tối đa 100 ký tự")
       .transform((s) => s.trim()),
   });
 
@@ -115,7 +115,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
         ten_co_quan: values.ten_co_quan.trim(),
       };
       await createAgency(payload);
-      toast.success("Tạo cơ quan thành công");
+      toast.success("Tạo phòng ban thành công");
 
       await mutate();
       setIsCreateAgencyOpen(false);
@@ -139,7 +139,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
         ten_co_quan: values.ten_co_quan.trim(),
       };
       await updateAgency(selectedAgency.id, payload);
-      toast.success("Cập nhật cơ quan thành công");
+      toast.success("Cập nhật phòng ban thành công");
 
       await mutate();
       setDetailOpen(false);
@@ -160,25 +160,22 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
     <>
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
-          <h1 className="text-xl font-medium">Quản lý cơ quan</h1>
+          <h1 className="text-xl font-medium">Quản lý phòng ban</h1>
           <div className="flex flex-wrap items-center gap-2 justify-end">
-            <Button
-              onClick={() => setIsCreateAgencyOpen(true)}
-              className="rounded-full"
-            >
+            <Button onClick={() => setIsCreateAgencyOpen(true)}>
               <Plus />
-              Tạo cơ quan
+              Tạo phòng ban
             </Button>
           </div>
         </div>
       </SitebarHeader>
 
-      <Table>
+      <Table className="h-full">
         <TableHeader className="bg-[#f5f5f5]">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
-            <TableHead>Tên cơ quan</TableHead>
-            <TableHead>Mã cơ quan</TableHead>
+            <TableHead>Tên phòng ban</TableHead>
+            <TableHead>Mã phòng ban</TableHead>
             <TableHead>Ngày tạo</TableHead>
             <TableHead>Ngày cập nhật</TableHead>
           </TableRow>
@@ -262,10 +259,10 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
         <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
-              Tạo cơ quan
+              Tạo phòng ban
             </DialogTitle>
             <DialogDescription className="hidden">
-              Nhập thông tin để tạo mới cơ quan trong hệ thống.
+              Nhập thông tin để tạo mới phòng ban trong hệ thống.
             </DialogDescription>
           </DialogHeader>
 
@@ -281,7 +278,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                   <FormItem className="gap-1">
                     <FormControl>
                       <Input
-                        placeholder="Tên cơ quan"
+                        placeholder="Tên phòng ban"
                         className="h-14 rounded"
                         disabled={creatingAgency}
                         {...field}
@@ -299,7 +296,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                   className="bg-primary text-white hover:bg-primary/90 rounded-full"
                 >
                   {creatingAgency && <Loader2 className="animate-spin" />}
-                  {creatingAgency ? "Đang tạo..." : "Tạo cơ quan"}
+                  {creatingAgency ? "Đang tạo..." : "Tạo phòng ban"}
                 </Button>
               </DialogFooter>
             </form>
@@ -325,10 +322,10 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
         >
           <DialogHeader>
             <DialogTitle className="text-primary text-2xl">
-              Chi tiết cơ quan
+              Chi tiết phòng ban
             </DialogTitle>
             <DialogDescription className="hidden">
-              Cập nhật thông tin cơ quan trong hệ thống.
+              Cập nhật thông tin phòng ban trong hệ thống.
             </DialogDescription>
           </DialogHeader>
 
@@ -344,7 +341,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                   <FormItem className="gap-1">
                     <FormControl>
                       <Input
-                        placeholder="Tên cơ quan"
+                        placeholder="Tên phòng ban"
                         className="h-14 rounded"
                         disabled={updatingAgency}
                         {...field}

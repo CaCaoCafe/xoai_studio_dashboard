@@ -88,7 +88,6 @@ export default function CreateUserPage() {
     }
   };
 
-  
   return (
     <>
       <SitebarHeader showTrigger={false}>
@@ -254,7 +253,9 @@ export default function CreateUserPage() {
                       <CoQuanSelector
                         value={field.value}
                         onValueChange={field.onChange}
-                        placeholder="Cơ quan"
+                        placeholder="Phòng ban"
+                        searchPlaceholder="Tìm kiếm phòng ban..."
+                        emptyText="Không tìm thấy phòng ban."
                         triggerClassName="md:h-12 rounded border-[#0000003B] font-normal!"
                       />
                     </FormControl>

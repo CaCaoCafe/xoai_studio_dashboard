@@ -71,7 +71,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             <TableHead>Tên</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Tác nhân</TableHead>
-            <TableHead>Cơ Quan</TableHead>
+            <TableHead>Phòng ban</TableHead>
             <TableHead>Chức vụ</TableHead>
           </TableRow>
         </TableHeader>
