@@ -16,6 +16,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { useRouter } from "next/navigation";
 import { getTacNhans } from "@/lib/data/tac-nhan";
+import { Badge } from "@/components/ui/badge";
 
 interface RoleManagerPageProps {
   page: number;
@@ -64,13 +65,14 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
             <TableHead className="w-[80px] text-center">STT</TableHead>
             <TableHead>Tên tác nhân</TableHead>
             <TableHead>Mô tả tác nhân</TableHead>
+            <TableHead>Quyền hạn</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {isLoading && (
             <TableRow>
               <TableCell
-                colSpan={3}
+                colSpan={4}
                 className="text-center py-6 text-muted-foreground"
               >
                 Đang tải...
@@ -79,14 +81,14 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
           )}
           {error && (
             <TableRow>
-              <TableCell colSpan={3} className="text-center py-6 text-red-500">
+              <TableCell colSpan={4} className="text-center py-6 text-red-500">
                 Có lỗi xảy ra, vui lòng thử lại sau.
               </TableCell>
             </TableRow>
           )}
           {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
             <TableRow>
-              <TableCell colSpan={3} className="text-center py-6">
+              <TableCell colSpan={4} className="text-center py-6">
                 Không có dữ liệu
               </TableCell>
             </TableRow>
@@ -108,6 +110,20 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
                 <TableCell className="max-w-[800px] whitespace-pre-wrap">
                   {role.mo_ta || "-"}
                 </TableCell>
+                <TableCell className="max-w-[700px] whitespace-pre-wrap">
+                  <div className="flex flex-wrap gap-1">
+                    {role.quyen_han.slice(0, 5).map((q) => (
+                      <Badge key={q.id} variant="secondary">
+                        {q.ten}
+                      </Badge>
+                    ))}
+                    {role.quyen_han.length > 5 && (
+                      <Badge variant="secondary" className="text-xs">
+                        +{role.quyen_han.length - 5}
+                      </Badge>
+                    )}
+                  </div>
+                </TableCell>
               </TableRow>
             );
           })}
@@ -115,15 +131,15 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
       </Table>
 
       {/* pagination */}
-      {totalPages > 1 && (
-        <div className="flex py-6 px-5.5">
+      <div className="flex py-6 px-5.5">
+        {totalPages > 1 && (
           <PaginationControl
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={handlePageChange}
           />
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }

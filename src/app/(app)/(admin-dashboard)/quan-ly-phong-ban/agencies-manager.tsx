@@ -238,15 +238,15 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
       </Table>
 
       {/* pagination */}
-      {totalPages > 1 && (
-        <div className="flex py-6 px-5.5">
+      <div className="flex py-6 px-5.5">
+        {totalPages > 1 && (
           <PaginationControl
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={handlePageChange}
           />
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Create Agency Dialog */}
       <Dialog

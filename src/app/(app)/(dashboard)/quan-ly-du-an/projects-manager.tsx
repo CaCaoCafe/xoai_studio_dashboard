@@ -243,16 +243,15 @@ export default function ProjectsManagerPage({
       </Table>
 
       {/* pagination */}
-      {totalPages > 1 && (
-        <div className="mt-4 flex p-6">
+      <div className="flex py-6 px-5.5">
+        {totalPages > 1 && (
           <PaginationControl
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={handlePageChange}
           />
-        </div>
-      )}
-
+        )}
+      </div>
       {/* Create Project Dialog */}
       <Dialog
         open={isCreateProjectOpen}
