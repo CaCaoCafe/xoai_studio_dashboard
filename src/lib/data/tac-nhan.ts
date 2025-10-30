@@ -83,6 +83,11 @@ export async function getAllTacNhan(): Promise<TacNhanListResponse> {
   };
 }
 
+export async function getTacNhanById(tacnhanId: string): Promise<TacNhan> {
+  const res = await axiosInstance.get(`/tac-nhan/${tacnhanId}`);
+  return res.data;
+}
+
 export async function createTacNhan(
   payload: TaoTacNhanPayload
 ): Promise<TacNhan> {
