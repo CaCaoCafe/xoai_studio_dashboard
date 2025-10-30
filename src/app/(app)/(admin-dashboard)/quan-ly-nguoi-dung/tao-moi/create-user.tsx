@@ -127,9 +127,9 @@ export default function CreateUserPage() {
       {/* form */}
       <div className="flex-1 overflow-auto p-6">
         <div className="max-w-3xl mx-auto">
-          <p className="mb-4 text-lg text-primary font-medium">
+          {/* <p className="mb-4 text-lg text-primary font-medium">
             Thông tin người dùng
-          </p>
+          </p> */}
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(onSubmit)}
