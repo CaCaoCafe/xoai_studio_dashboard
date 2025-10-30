@@ -245,8 +245,7 @@ export default function CreateRolePage() {
                         </InputGroup>
                       </div>
 
-                      {/* Scrollable list */}
-                      <div className="w-full overflow-auto">
+                      <div className="w-full">
                         {isLoadingPerms && (
                           <div className="flex h-full items-center justify-center text-muted-foreground">
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
@@ -292,43 +291,45 @@ export default function CreateRolePage() {
                               );
                             }
 
-                            return filteredItems.map((permission: QuyenHan, index: number) => {
-                              const isChecked = (field.value ?? []).includes(
-                                permission.id
-                              );
-                              return (
-                                <div key={permission.id}>
-                                  <div className="flex items-center justify-between py-4">
-                                    <div className="text-sm">
-                                      <p className="font-medium">
-                                        {permission.ten}
-                                      </p>
-                                      <span className="text-muted-foreground">
-                                        {permission.mo_ta || "-"}
-                                      </span>
-                                    </div>
+                            return filteredItems.map(
+                              (permission: QuyenHan, index: number) => {
+                                const isChecked = (field.value ?? []).includes(
+                                  permission.id
+                                );
+                                return (
+                                  <div key={permission.id}>
+                                    <div className="flex items-center justify-between py-4">
+                                      <div className="text-sm">
+                                        <p className="font-medium">
+                                          {permission.ten}
+                                        </p>
+                                        <span className="text-muted-foreground">
+                                          {permission.mo_ta || "-"}
+                                        </span>
+                                      </div>
 
-                                    <Checkbox
-                                      className="size-6 rounded border-[#0000003B]"
-                                      checked={isChecked}
-                                      onCheckedChange={(checked) => {
-                                        const set = new Set(
-                                          field.value ?? ([] as string[])
-                                        );
-                                        if (checked === true)
-                                          set.add(permission.id);
-                                        else set.delete(permission.id);
-                                        field.onChange(Array.from(set));
-                                      }}
-                                      disabled={form.formState.isSubmitting}
-                                    />
+                                      <Checkbox
+                                        className="size-6 rounded border-[#0000003B]"
+                                        checked={isChecked}
+                                        onCheckedChange={(checked) => {
+                                          const set = new Set(
+                                            field.value ?? ([] as string[])
+                                          );
+                                          if (checked === true)
+                                            set.add(permission.id);
+                                          else set.delete(permission.id);
+                                          field.onChange(Array.from(set));
+                                        }}
+                                        disabled={form.formState.isSubmitting}
+                                      />
+                                    </div>
+                                    {index < filteredItems.length - 1 && (
+                                      <Separator />
+                                    )}
                                   </div>
-                                  {index < filteredItems.length - 1 && (
-                                    <Separator />
-                                  )}
-                                </div>
-                              );
-                            });
+                                );
+                              }
+                            );
                           })()}
                       </div>
                     </div>
