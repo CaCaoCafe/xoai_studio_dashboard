@@ -56,7 +56,7 @@ export async function getAllPermissions(): Promise<TatCaQuyenHanResponse> {
     const res = await getPermissions(page, size);
     allPermissions = allPermissions.concat(res.items);
     total = res.total;
-    hasMoreData = page < res.page;
+    hasMoreData = allPermissions.length < total;
     page++;
   }
 

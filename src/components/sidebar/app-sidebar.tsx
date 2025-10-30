@@ -10,7 +10,7 @@ const data = {
   usersManager: [
     {
       title: "Quản lý người dùng",
-      url: "/quan-ly-du-an",
+      url: "/quan-ly-nguoi-dung",
       icon: IconUserCog,
     },
     {

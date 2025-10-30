@@ -58,7 +58,7 @@ export async function getAllAgencies(
 
     let url = `/co-quan/?size=${size}&page=${page}`;
     if (search) {
-      url += `&search=${encodeURIComponent(search)}`;
+      url += `&q=${encodeURIComponent(search)}`;
     }
 
     const res = await axiosInstance.get(url);

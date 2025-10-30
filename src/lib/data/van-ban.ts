@@ -36,6 +36,21 @@ export type VanBanListResponse = {
   size: number;
 };
 
+export type TaoVanBanPayload = {
+  tieu_de: string;
+  loai_van_ban: string;
+  co_quan_ban_hanh?: string;
+  nhom_van_ban_id?: string;
+  tai_lieu_dinh_kem?: string;
+  ma_van_ban?: string;
+  ngay_ban_hanh?: string;
+  trang_thai?: string;
+  nguoi_ky?: string;
+  tom_tat?: string;
+  duong_dan?: string;
+  hieu_luc?: boolean;
+}
+
 export async function uploadVanban(
   files: File | File[],
   onProgress?: (progress: number) => void
@@ -68,6 +83,13 @@ export async function uploadVanban(
       } catch {}
     },
   });
+  return res.data;
+}
+
+export async function createVanban(
+  payload: TaoVanBanPayload
+): Promise<VanBan> {
+  const res = await axiosInstance.post(`/van-ban/`, payload);
   return res.data;
 }
 
