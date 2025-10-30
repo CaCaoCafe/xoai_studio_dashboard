@@ -3,6 +3,7 @@
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Spinner } from "@/components/ui/spinner";
 import { getTacNhanById } from "@/lib/data/tac-nhan";
 import { getErrorMessage } from "@/lib/error-message";
 import { Loader, MoveLeft } from "lucide-react";
@@ -67,10 +68,25 @@ export default function RoleEditor({ id }: RoleEditorProps) {
               >
                 Xóa tác nhân
               </Button>
+              <Button
+              // onClick={() => {
+              //   form.handleSubmit(onSubmit)();
+              // }}
+              // disabled={submitting}
+              >
+                {/* {submitting && <Spinner />}
+                {submitting ? "Đang xử lý..." : "Lưu thay đổi"} */}
+                Lưu thay đổi
+              </Button>
             </div>
           </div>
         </div>
       </SitebarHeader>
+
+      {/* form */}
+      <div className="flex-1 overflow-auto p-6">
+        <div className="max-w-3xl mx-auto">{/* form here */}</div>
+      </div>
     </>
   );
 }
