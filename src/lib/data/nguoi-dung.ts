@@ -68,6 +68,11 @@ export async function createUser(
   return res.data;
 }
 
+export async function getUserById(id: string): Promise<NguoiDung> {
+  const res = await axiosInstance.get(`/nguoi-dung/${id}`);
+  return res.data;
+}
+
 export async function updateUser(
   id: string,
   payload: CapNhatNguoiDungPayload

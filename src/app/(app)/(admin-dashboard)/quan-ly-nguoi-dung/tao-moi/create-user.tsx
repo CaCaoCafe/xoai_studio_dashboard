@@ -20,6 +20,7 @@ import {
   FormItem,
   FormControl,
   FormMessage,
+  FormLabel,
 } from "@/components/ui/form";
 import { useState } from "react";
 import {
@@ -37,6 +38,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { getErrorMessage } from "@/lib/error-message";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import FormControlLabel from "@mui/material/FormControlLabel";
 
 type FormValues = {
   email: string;
@@ -125,7 +127,7 @@ export default function CreateUserPage() {
       {/* form */}
       <div className="flex-1 overflow-auto p-6">
         <div className="max-w-3xl mx-auto">
-          <p className="mb-6 text-lg text-primary font-medium">
+          <p className="mb-4 text-lg text-primary font-medium">
             Thông tin người dùng
           </p>
           <Form {...form}>
@@ -139,6 +141,7 @@ export default function CreateUserPage() {
                 rules={{ required: "Vui lòng nhập Email" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
+                    <FormLabel>Email</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Email"
@@ -156,6 +159,7 @@ export default function CreateUserPage() {
                 rules={{ required: "Vui lòng nhập mật khẩu" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
+                    <FormLabel>Mật khẩu</FormLabel>
                     <FormControl>
                       <InputGroup className="rounded md:h-12 border-[#0000003B]">
                         <InputGroupInput
@@ -192,6 +196,7 @@ export default function CreateUserPage() {
                 rules={{ required: "Vui lòng nhập họ và tên" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
+                    <FormLabel>Họ và tên</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Họ và tên"
@@ -208,6 +213,7 @@ export default function CreateUserPage() {
                 name="gioi_tinh"
                 render={({ field }) => (
                   <FormItem>
+                    <FormLabel>Giới tính</FormLabel>
                     <FormControl>
                       <Select
                         onValueChange={field.onChange}
@@ -232,6 +238,7 @@ export default function CreateUserPage() {
                 name="chuc_vu"
                 render={({ field }) => (
                   <FormItem>
+                    <FormLabel>Chức vụ</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Chức vụ"
@@ -249,6 +256,7 @@ export default function CreateUserPage() {
                 name="co_quan_id"
                 render={({ field }) => (
                   <FormItem>
+                    <FormLabel>Phòng ban</FormLabel>
                     <FormControl>
                       <CoQuanSelector
                         value={field.value}
