@@ -342,7 +342,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                     <FormControl>
                       <Input
                         placeholder="Tên phòng ban"
-                        className="h-14 rounded"
+                        className="h-14 rounded border-[#0000003B]"
                         disabled={updatingAgency}
                         {...field}
                       />
@@ -366,7 +366,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                 <Button
                   type="submit"
                   disabled={updatingAgency}
-                  className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                  className="bg-primary text-white hover:bg-primary/90"
                 >
                   {updatingAgency && <Loader2 className="animate-spin" />}
                   {updatingAgency ? "Đang xử lý..." : "Lưu thay đổi"}
