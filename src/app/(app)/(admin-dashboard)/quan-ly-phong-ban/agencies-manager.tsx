@@ -293,7 +293,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                 <Button
                   type="submit"
                   disabled={creatingAgency}
-                  className="bg-primary text-white hover:bg-primary/90 rounded-full"
+                  className="bg-primary text-white hover:bg-primary/90 "
                 >
                   {creatingAgency && <Loader2 className="animate-spin" />}
                   {creatingAgency ? "Đang tạo..." : "Tạo phòng ban"}
@@ -357,7 +357,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="rounded-full"
+                    className=""
                     disabled={updatingAgency}
                   >
                     Hủy
