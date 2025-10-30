@@ -64,7 +64,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
         </div>
       </SitebarHeader>
 
-      <Table>
+      <Table className="h-full">
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
