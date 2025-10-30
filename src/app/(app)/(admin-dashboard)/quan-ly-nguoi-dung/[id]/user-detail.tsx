@@ -8,6 +8,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useTacnhan } from "@/hooks/use-tacnhan";
 import {
   assignTacnhanToNguoidung,
+  deleteUser,
   getUserById,
   unassignTacnhanFromNguoidung,
 } from "@/lib/data/nguoi-dung";
@@ -26,12 +27,26 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useAuth } from "@/app/(app)/auth-provider";
+import { Spinner } from "@/components/ui/spinner";
+import { useRouter } from "next/navigation";
 
 interface UserDetailPageProps {
   id: string;
 }
 
 export default function UserDetailPage({ id }: UserDetailPageProps) {
+  const { user: authUser } = useAuth();
+  const router = useRouter();
   const { data, error, isLoading, mutate } = useSWR(
     ["nguoi-dung", id],
     ([, id]) => getUserById(id),
@@ -40,6 +55,9 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
       shouldRetryOnError: false,
     }
   );
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
   const { tacnhans, isLoading: loadingTacnhan } = useTacnhan();
 
   const [removingTacnhan, setRemovingTacnhan] = useState<string | null>(null);
@@ -120,6 +138,31 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
     });
   };
 
+  const handleDelete = async () => {
+    if (!data) return;
+
+    if (authUser?.id === data.id)
+      return toast.error("Không thể xóa chính bạn.");
+
+    setDeleting(true);
+    toast.promise(deleteUser(data.id), {
+      loading: "Đang xử lý...",
+      success: () => {
+        setDeleting(false);
+        setIsConfirmDeleteOpen(false);
+        router.back();
+        return "Xóa người dùng thành công";
+      },
+      error: (e) => {
+        setDeleting(false);
+        const message = getErrorMessage(
+          e?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
+        );
+        return message;
+      },
+    });
+  };
+
   return (
     <>
       <SitebarHeader showTrigger={false} className="border-none">
@@ -137,7 +180,11 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2 justify-end">
-              <Button variant="outline" className="border-primary text-primary">
+              <Button
+                variant="outline"
+                className="border-primary text-primary"
+                onClick={() => setIsConfirmDeleteOpen(true)}
+              >
                 Xóa người dùng
               </Button>
             </div>
@@ -269,6 +316,39 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
             ))}
         </div>
       </div>
+
+      {/* Delete User Dialog */}
+      <Dialog
+        open={isConfirmDeleteOpen}
+        onOpenChange={(open) => setIsConfirmDeleteOpen(open)}
+      >
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Thông báo
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa người dùng này không?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="pt-2">
+            <DialogClose asChild>
+              <Button variant="outline">Hủy</Button>
+            </DialogClose>
+            <Button onClick={handleDelete} disabled={deleting}>
+              {deleting ? (
+                <>
+                  <Spinner />
+                  Đang xử lý...
+                </>
+              ) : (
+                <>Xóa người dùng</>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

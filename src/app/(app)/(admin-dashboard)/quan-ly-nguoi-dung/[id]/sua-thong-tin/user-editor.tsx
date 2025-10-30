@@ -33,6 +33,7 @@ import {
 } from "@/lib/data/nguoi-dung";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { useRouter } from "next/navigation";
 
 type FormValues = {
   ten: string;
@@ -46,6 +47,7 @@ interface UserEditorProps {
 }
 
 export default function UserEditor({ id }: UserEditorProps) {
+  const router = useRouter();
   const { data, error, isLoading, mutate } = useSWR(
     ["nguoi-dung", id],
     ([, id]) => getUserById(id),
@@ -88,7 +90,9 @@ export default function UserEditor({ id }: UserEditorProps) {
     try {
       await updateUser(id, payload);
       toast.success("Cập nhật thông tin thành công");
-      mutate();
+      // mutate();
+      router.push(`/quan-ly-nguoi-dung/${id}`);
+      // window.location.href = `/quan-ly-nguoi-dung/${id}`;
     } catch (e: any) {
       const message = getErrorMessage(
         e.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
