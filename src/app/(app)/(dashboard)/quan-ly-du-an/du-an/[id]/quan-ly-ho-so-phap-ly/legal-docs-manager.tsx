@@ -46,6 +46,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import DocsOriginal from "@/components/legal-docs/docs-detail/docs-original";
 
 interface ProjectsManagerPageProps {
   id: string;
@@ -454,11 +455,11 @@ export default function LegalDocsManager({
         }}
       >
         <DialogContent
-          className="max-w-full! h-full rounded-none bg-transparent p-0"
+          className="max-w-full! h-full rounded-none bg-transparent p-0 flex flex-col gap-0"
           showCloseButton={false}
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
-          <DialogHeader className="bg-muted h-fit">
+          <DialogHeader className="bg-muted h-fit shrink-0">
             <DialogTitle className="text-2xl p-2">
               {previewDoc && (
                 <div className="flex items-center gap-2 justify-between">
@@ -721,6 +722,23 @@ export default function LegalDocsManager({
               Preview văn bản
             </DialogDescription>
           </DialogHeader>
+
+          {/* doc-viewer */}
+          <div className="flex-1 w-full overflow-auto flex justify-center items-center">
+            {previewDoc && (
+              // <iframe
+              //   src={`/api/proxy?url=${previewDoc.fileUrl}`}
+              //   className="w-full max-w-3xl h-full"
+              //   title="Doc Viewer"
+              //   referrerPolicy="no-referrer"
+              // />
+              <div className="w-full max-w-3xl h-full">
+                <DocsOriginal
+                  fileUrl={`/api/proxy?url=${previewDoc.fileUrl}`}
+                />
+              </div>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </>
