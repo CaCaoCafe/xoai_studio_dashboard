@@ -702,12 +702,12 @@ export default function LegalDocsManager({
                         <Pencil />
                       </a>
                     </Button>
-                    <Button variant="ghost" size="icon-sm">
+                    {/* <Button variant="ghost" size="icon-sm">
                       <Download />
                     </Button>
                     <Button variant="ghost" size="icon-sm">
                       <Printer />
-                    </Button>
+                    </Button> */}
                   </ButtonGroup>
 
                   <DialogClose asChild>

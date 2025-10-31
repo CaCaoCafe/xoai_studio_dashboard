@@ -125,10 +125,9 @@ export default function DocsDetail({ id }: DocsDetailProps) {
 
         <TabsContent value="original" className="w-full justify-items-center">
           <div className="mt-8 w-full h-[600px]">
-            <DocsOriginal />
+            <DocsOriginal fileUrl={docs_sumary.url} />
           </div>
         </TabsContent>
-
 
         <TabsContent value="impact" className="w-full justify-items-center">
           <div className="mt-8 w-full">
