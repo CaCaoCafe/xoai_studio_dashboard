@@ -45,7 +45,7 @@ export default function Faq() {
             <AccordionTrigger className="text-lg font-normal py-6 hover:no-underline">
               {item.question}
             </AccordionTrigger>
-            <AccordionContent className="pb-6 text-base text-[#1D1B2099]">
+            <AccordionContent className="pb-6 text-base text-[#1D1B2099] dark:text-muted-foreground">
               {item.answer}
             </AccordionContent>
           </AccordionItem>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "./theme-provider";
 
 // const roboto = Roboto({
 //   subsets: ["vietnamese", "latin"],
@@ -9,14 +10,13 @@ import { Toaster } from "@/components/ui/sonner";
 
 const montserrat = Montserrat({
   subsets: ["vietnamese", "latin"],
-})
+});
 
 export const metadata: Metadata = {
   title: {
     template: "%s - VictoryCons",
     default: "Trợ lý ảo AI",
   },
-  
 };
 
 export default function RootLayout({
@@ -25,10 +25,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${montserrat.className} antialiased`}>
-        {children}
-        <Toaster position="top-right" richColors/>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          disableTransitionOnChange
+          enableColorScheme
+          enableSystem
+        >
+          {children}
+        </ThemeProvider>
+        <Toaster position="top-right" richColors />
       </body>
     </html>
   );

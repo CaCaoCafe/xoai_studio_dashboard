@@ -96,7 +96,7 @@ export default function ForgotPassword() {
         >
           <DialogHeader className="text-center justify-center items-center">
             <DialogTitle className="text-[22px]">Thông báo</DialogTitle>
-            <DialogDescription className="text-center text-base text-black">
+            <DialogDescription className="text-center text-base">
               Chúng tôi đã gửi link đặt lại mật khẩu đến email của bạn. Vui lòng
               kiểm tra email.
             </DialogDescription>

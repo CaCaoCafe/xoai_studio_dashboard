@@ -97,7 +97,11 @@ export default function SignUpForm() {
       // },
     });
     return router.push(
-      "/xac-thuc?email=" + encodeURIComponent(values.email) + "&flow=dang-ky" + "&redirect=" + encodeURIComponent(redirect)
+      "/xac-thuc?email=" +
+        encodeURIComponent(values.email) +
+        "&flow=dang-ky" +
+        "&redirect=" +
+        encodeURIComponent(redirect)
     );
   };
 
@@ -107,7 +111,10 @@ export default function SignUpForm() {
         <p className="text-[45px] font-medium">Đăng ký</p>
         <div className="text-base flex flex-wrap gap-1 justify-center">
           <span>Bạn đã có tài khoản?</span>
-          <Link href={`/dang-nhap?redirect=${encodeURIComponent(redirect)}`} className="text-[#276FFF]">
+          <Link
+            href={`/dang-nhap?redirect=${encodeURIComponent(redirect)}`}
+            className="text-[#276FFF]"
+          >
             Đăng nhập
           </Link>
         </div>
@@ -263,12 +270,10 @@ export default function SignUpForm() {
           </Button>
 
           <div className="w-full text-center justify-center text-sm">
-            <span className="text-[#1D1B2099]">
+            <span className="text-[#1D1B2099] dark:text-muted-foreground">
               Phát triển và vận hành bởi
               <br />
-              <strong className="text-black">
-                Công ty CP Công nghệ và Truyền thông MediaX
-              </strong>
+              <strong>Công ty CP Công nghệ và Truyền thông MediaX</strong>
             </span>
           </div>
         </form>

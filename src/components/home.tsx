@@ -169,7 +169,7 @@ export default function Home() {
                     <FormItem className="m-0">
                       <FormControl>
                         <InputGroup
-                          className="border-[#0000003B]! min-h-[52px]"
+                          className="border-[#0000003B]! min-h-[52px] gap-1"
                           onKeyDown={handleKeyDown}
                         >
                           <TextareaAutosize
@@ -199,7 +199,7 @@ export default function Home() {
                             className="justify-end"
                           >
                             <InputGroupButton
-                              className="rounded-full"
+                              // className="rounded-full"
                               variant="default"
                               size="icon-sm"
                               type="submit"

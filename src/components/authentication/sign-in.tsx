@@ -174,10 +174,10 @@ export default function SignInForm() {
             </Button>
 
             <div className="w-full text-center justify-center text-sm">
-              <span className="text-[#1D1B2099]">
+              <span className="text-[#1D1B2099] dark:text-muted-foreground">
                 Phát triển và vận hành bởi
                 <br />
-                <strong className="text-black">
+                <strong>
                   Công ty CP Công nghệ và Truyền thông MediaX
                 </strong>
               </span>

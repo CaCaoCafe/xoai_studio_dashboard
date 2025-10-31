@@ -14,7 +14,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ChevronDown, PencilLine, Plus, Trash2 } from "lucide-react";
+import {
+  AlertCircle,
+  ChevronDown,
+  Download,
+  Pencil,
+  PencilLine,
+  Plus,
+  Printer,
+  Trash2,
+  XIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -27,6 +37,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 interface ProjectsManagerPageProps {
   id: string;
@@ -37,6 +55,7 @@ export interface LegalDocument {
   id: string;
   name: string;
   fileType: "powerpoint" | "img" | "doc" | "pdf" | "excel";
+  fileUrl: string;
   updatedAt: string;
   createdBy: string;
   category: string;
@@ -48,6 +67,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-001",
     name: "HĐ LAN ANH",
     fileType: "powerpoint",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > PHAP LY BAN QLDA",
@@ -56,6 +77,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-002",
     name: "Ban chup_HĐ",
     fileType: "img",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > ... > QUAN LY DA > THU MUC B",
@@ -64,6 +87,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-003",
     name: "HO_SO_SAO_LUU",
     fileType: "doc",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > ... > QUAN LY DA > THU MUC B",
@@ -72,6 +97,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-004",
     name: "HĐ MAU",
     fileType: "pdf",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > ... > QUAN LY DA > THU MUC B",
@@ -80,6 +107,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-005",
     name: "Báo cáo tài chính Q3",
     fileType: "excel",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "10:20 14/10/2025",
     createdBy: "Minh Tuấn",
     category: "CHU DAU TU > TAI CHINH",
@@ -88,6 +117,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-006",
     name: "Giấy phép xây dựng",
     fileType: "pdf",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "09:15 13/10/2025",
     createdBy: "Thu Hà",
     category: "CHU DAU TU > PHAP LY BAN QLDA > GIAY PHEP",
@@ -96,6 +127,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-007",
     name: "Biên bản họp dự án",
     fileType: "doc",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "16:30 12/10/2025",
     createdBy: "Văn Nam",
     category: "CHU DAU TU > QUAN LY DA > BIEN BAN",
@@ -104,6 +137,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-008",
     name: "Bản vẽ thiết kế",
     fileType: "pdf",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "14:45 11/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > THIET KE",
@@ -112,6 +147,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-009",
     name: "Hợp đồng thi công",
     fileType: "doc",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "11:00 10/10/2025",
     createdBy: "Minh Tuấn",
     category: "CHU DAU TU > HOP DONG",
@@ -120,6 +157,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-010",
     name: "Dự toán chi phí",
     fileType: "excel",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "08:30 09/10/2025",
     createdBy: "Thu Hà",
     category: "CHU DAU TU > TAI CHINH > DU TOAN",
@@ -128,6 +167,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-011",
     name: "Giấy chứng nhận quyền sử dụng đất",
     fileType: "pdf",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "13:20 08/10/2025",
     createdBy: "Văn Nam",
     category: "CHU DAU TU > PHAP LY BAN QLDA > QUYEN SU DUNG DAT",
@@ -136,6 +177,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-012",
     name: "Báo cáo tiến độ tháng 9",
     fileType: "powerpoint",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "17:00 07/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > QUAN LY DA > BAO CAO",
@@ -144,6 +187,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-013",
     name: "Quyết định phê duyệt",
     fileType: "pdf",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "10:45 06/10/2025",
     createdBy: "Minh Tuấn",
     category: "CHU DAU TU > PHAP LY BAN QLDA",
@@ -152,6 +197,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-014",
     name: "Hình ảnh khảo sát",
     fileType: "img",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "15:15 05/10/2025",
     createdBy: "Thu Hà",
     category: "CHU DAU TU > KHAO SAT",
@@ -160,6 +207,8 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     id: "doc-015",
     name: "Thuyết minh dự án",
     fileType: "doc",
+    fileUrl:
+      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
     updatedAt: "09:00 04/10/2025",
     createdBy: "Văn Nam",
     category: "CHU DAU TU > QUAN LY DA",
@@ -175,6 +224,8 @@ export default function LegalDocsManager({
   const router = useRouter();
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState<LegalDocument | null>(null);
   const { toggleRightSidebar } = useSidebar();
 
   const [currentPage, setCurrentPage] = useState(page);
@@ -272,7 +323,7 @@ export default function LegalDocsManager({
       </SitebarHeader>
 
       <Table className="h-full">
-        <TableHeader className="bg-[#f5f5f5]">
+        <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
             <TableHead>Tên văn bản</TableHead>
@@ -295,7 +346,14 @@ export default function LegalDocsManager({
           )}
           {currentDocs.length > 0 &&
             currentDocs.map((doc, index) => (
-              <TableRow key={doc.id} className="hover:bg-sidebar-accent/75">
+              <TableRow
+                key={doc.id}
+                className="hover:bg-sidebar-accent/75 cursor-pointer"
+                onClick={() => {
+                  setPreviewDoc(doc);
+                  setIsPreviewOpen(true);
+                }}
+              >
                 <TableCell className="text-center">
                   {startIndex + index + 1}
                 </TableCell>
@@ -383,6 +441,82 @@ export default function LegalDocsManager({
               Xóa văn bản
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Document preview Dialog */}
+      <Dialog
+        open={isPreviewOpen}
+        onOpenChange={(open) => {
+          setIsPreviewOpen(open);
+          if (!open) setPreviewDoc(null);
+        }}
+      >
+        <DialogContent
+          className="max-w-full! h-full rounded-none bg-transparent p-0"
+          showCloseButton={false}
+          onOpenAutoFocus={(e) => e.preventDefault()}
+        >
+          <DialogHeader className="bg-background h-fit">
+            <DialogTitle className="text-2xl p-2">
+              {previewDoc && (
+                <div className="flex items-center gap-2 justify-between">
+                  <div className="flex items-center gap-2">
+                    {getFileIcon(previewDoc.fileType)}
+                    <p className="text-base line-clamp-1">{previewDoc.name}</p>
+                  </div>
+
+                  <ButtonGroup>
+                    {/* <Button variant="ghost" size="icon-sm">
+                      <AlertCircle />
+                    </Button> */}
+                    <Sheet>
+                      <SheetTrigger className="bg-background" asChild>
+                        <Button variant="ghost" size="icon-sm">
+                          <AlertCircle />
+                        </Button>
+                      </SheetTrigger>
+                      <SheetContent
+                        className=""
+                        onOpenAutoFocus={(e) => e.preventDefault()}
+                      >
+                        <SheetHeader>
+                          <SheetTitle>Are you absolutely sure?</SheetTitle>
+                          <SheetDescription>
+                            This action cannot be undone. This will permanently
+                            delete your account and remove your data from our
+                            servers.
+                          </SheetDescription>
+                        </SheetHeader>
+                      </SheetContent>
+                    </Sheet>
+                    <Button variant="ghost" size="icon-sm" asChild>
+                      <a
+                        href={`/quan-ly-du-an/du-an/${id}/quan-ly-ho-so-phap-ly/sua-van-ban/${previewDoc.id} `}
+                      >
+                        <Pencil />
+                      </a>
+                    </Button>
+                    <Button variant="ghost" size="icon-sm">
+                      <Download />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm">
+                      <Printer />
+                    </Button>
+                  </ButtonGroup>
+
+                  <DialogClose asChild>
+                    <Button variant="ghost" size="icon-sm">
+                      <XIcon />
+                    </Button>
+                  </DialogClose>
+                </div>
+              )}
+            </DialogTitle>
+            <DialogDescription className="hidden">
+              Preview văn bản
+            </DialogDescription>
+          </DialogHeader>
         </DialogContent>
       </Dialog>
     </>

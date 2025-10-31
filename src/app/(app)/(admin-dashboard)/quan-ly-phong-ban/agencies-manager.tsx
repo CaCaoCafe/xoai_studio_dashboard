@@ -171,7 +171,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
       </SitebarHeader>
 
       <Table className="h-full">
-        <TableHeader className="bg-[#f5f5f5]">
+        <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
             <TableHead>Tên phòng ban</TableHead>

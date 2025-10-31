@@ -18,7 +18,7 @@ const AI_attributes = [
 
 export default function AIInfo() {
   return (
-    <div className="bg-[#F9F5F4] px-16 py-6 w-full h-full font-medium">
+    <div className="bg-[#F9F5F4] dark:bg-muted px-16 py-6 w-full h-full font-medium">
       <Button
         asChild
         variant="secondary"

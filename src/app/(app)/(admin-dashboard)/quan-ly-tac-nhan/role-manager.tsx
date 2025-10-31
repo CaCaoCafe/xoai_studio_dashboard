@@ -60,7 +60,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
       </SitebarHeader>
 
       <Table className="h-full">
-        <TableHeader className="bg-[#f5f5f5]">
+        <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="w-[80px] text-center">STT</TableHead>
             <TableHead>Tên tác nhân</TableHead>
