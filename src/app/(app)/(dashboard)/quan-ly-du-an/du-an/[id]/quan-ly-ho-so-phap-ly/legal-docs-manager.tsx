@@ -70,7 +70,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "HĐ LAN ANH",
     fileType: "powerpoint",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > PHAP LY BAN QLDA",
@@ -80,7 +80,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Ban chup_HĐ",
     fileType: "img",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > ... > QUAN LY DA > THU MUC B",
@@ -90,7 +90,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "HO_SO_SAO_LUU",
     fileType: "doc",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > ... > QUAN LY DA > THU MUC B",
@@ -100,7 +100,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "HĐ MAU",
     fileType: "pdf",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "15:40 15/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > ... > QUAN LY DA > THU MUC B",
@@ -110,7 +110,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Báo cáo tài chính Q3",
     fileType: "excel",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "10:20 14/10/2025",
     createdBy: "Minh Tuấn",
     category: "CHU DAU TU > TAI CHINH",
@@ -120,7 +120,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Giấy phép xây dựng",
     fileType: "pdf",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "09:15 13/10/2025",
     createdBy: "Thu Hà",
     category: "CHU DAU TU > PHAP LY BAN QLDA > GIAY PHEP",
@@ -130,7 +130,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Biên bản họp dự án",
     fileType: "doc",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "16:30 12/10/2025",
     createdBy: "Văn Nam",
     category: "CHU DAU TU > QUAN LY DA > BIEN BAN",
@@ -140,7 +140,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Bản vẽ thiết kế",
     fileType: "pdf",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "14:45 11/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > THIET KE",
@@ -150,7 +150,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Hợp đồng thi công",
     fileType: "doc",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "11:00 10/10/2025",
     createdBy: "Minh Tuấn",
     category: "CHU DAU TU > HOP DONG",
@@ -160,7 +160,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Dự toán chi phí",
     fileType: "excel",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "08:30 09/10/2025",
     createdBy: "Thu Hà",
     category: "CHU DAU TU > TAI CHINH > DU TOAN",
@@ -170,7 +170,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Giấy chứng nhận quyền sử dụng đất",
     fileType: "pdf",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "13:20 08/10/2025",
     createdBy: "Văn Nam",
     category: "CHU DAU TU > PHAP LY BAN QLDA > QUYEN SU DUNG DAT",
@@ -180,7 +180,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Báo cáo tiến độ tháng 9",
     fileType: "powerpoint",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "17:00 07/10/2025",
     createdBy: "Hoàng Anh",
     category: "CHU DAU TU > QUAN LY DA > BAO CAO",
@@ -190,7 +190,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Quyết định phê duyệt",
     fileType: "pdf",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "10:45 06/10/2025",
     createdBy: "Minh Tuấn",
     category: "CHU DAU TU > PHAP LY BAN QLDA",
@@ -200,7 +200,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Hình ảnh khảo sát",
     fileType: "img",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "15:15 05/10/2025",
     createdBy: "Thu Hà",
     category: "CHU DAU TU > KHAO SAT",
@@ -210,7 +210,7 @@ export const MOCK_LEGAL_DOCS: LegalDocument[] = [
     name: "Thuyết minh dự án",
     fileType: "doc",
     fileUrl:
-      "https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/158653/VanBanGoc_09.2022.TT.BTP.pdf",
+      "/documents/hop-dong-mau.pdf",
     updatedAt: "09:00 04/10/2025",
     createdBy: "Văn Nam",
     category: "CHU DAU TU > QUAN LY DA",
@@ -737,7 +737,7 @@ export default function LegalDocsManager({
               // />
               <div className="w-full max-w-3xl h-full">
                 <DocsOriginal
-                  fileUrl={`/api/proxy?url=${previewDoc.fileUrl}`}
+                  fileUrl={previewDoc.fileUrl}
                 />
               </div>
             )}
