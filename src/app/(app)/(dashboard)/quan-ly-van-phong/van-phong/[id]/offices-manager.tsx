@@ -10,9 +10,9 @@ import { offices_data } from "../../route";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  LegalDocument,
   MOCK_LEGAL_DOCS,
-} from "../../../quan-ly-du-an/du-an/[id]/quan-ly-ho-so-phap-ly/legal-docs-manager";
+  type LegalDocument,
+} from "@/lib/mock_data/mock_legal_docs";
 import PaginationControl from "@/components/pagination-control";
 import {
   Dialog,
@@ -32,6 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import DocumentPreviewDialog from "@/components/legal-docs/document-preview-dialog";
 
 interface OfficesManagerProps {
   id: string;
@@ -44,6 +45,8 @@ export default function OfficesManager({ id, page }: OfficesManagerProps) {
   const router = useRouter();
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState<LegalDocument | null>(null);
   const { toggleRightSidebar } = useSidebar();
 
   const [currentPage, setCurrentPage] = useState(page);
@@ -157,7 +160,14 @@ export default function OfficesManager({ id, page }: OfficesManagerProps) {
           )}
           {currentDocs.length > 0 &&
             currentDocs.map((doc, index) => (
-              <TableRow key={doc.id} className="hover:bg-sidebar-accent/75">
+              <TableRow
+                key={doc.id}
+                className="hover:bg-sidebar-accent/75 cursor-pointer"
+                onClick={() => {
+                  setPreviewDoc(doc);
+                  setIsPreviewOpen(true);
+                }}
+              >
                 <TableCell className="text-center">
                   {startIndex + index + 1}
                 </TableCell>
@@ -247,6 +257,21 @@ export default function OfficesManager({ id, page }: OfficesManagerProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Document preview Dialog */}
+      <DocumentPreviewDialog
+        open={isPreviewOpen}
+        onOpenChange={(open) => {
+          setIsPreviewOpen(open);
+          if (!open) setPreviewDoc(null);
+        }}
+        document={previewDoc}
+        editUrl={
+          previewDoc
+            ? `/quan-ly-van-phong/van-phong/${id}/sua-van-ban/${previewDoc.id}`
+            : undefined
+        }
+      />
     </>
   );
 }
