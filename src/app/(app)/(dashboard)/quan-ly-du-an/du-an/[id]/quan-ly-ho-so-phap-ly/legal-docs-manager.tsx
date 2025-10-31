@@ -39,6 +39,7 @@ import {
 import { toast } from "sonner";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -457,7 +458,7 @@ export default function LegalDocsManager({
           showCloseButton={false}
           onOpenAutoFocus={(e) => e.preventDefault()}
         >
-          <DialogHeader className="bg-background h-fit">
+          <DialogHeader className="bg-muted h-fit">
             <DialogTitle className="text-2xl p-2">
               {previewDoc && (
                 <div className="flex items-center gap-2 justify-between">
@@ -467,27 +468,230 @@ export default function LegalDocsManager({
                   </div>
 
                   <ButtonGroup>
-                    {/* <Button variant="ghost" size="icon-sm">
-                      <AlertCircle />
-                    </Button> */}
                     <Sheet>
-                      <SheetTrigger className="bg-background" asChild>
+                      <SheetTrigger asChild>
                         <Button variant="ghost" size="icon-sm">
                           <AlertCircle />
                         </Button>
                       </SheetTrigger>
                       <SheetContent
-                        className=""
+                        className="overflow-auto [&>button:first-of-type]:hidden"
                         onOpenAutoFocus={(e) => e.preventDefault()}
                       >
-                        <SheetHeader>
-                          <SheetTitle>Are you absolutely sure?</SheetTitle>
-                          <SheetDescription>
-                            This action cannot be undone. This will permanently
-                            delete your account and remove your data from our
-                            servers.
+                        <SheetHeader className="border-b sticky top-0 bg-background px-4 py-2">
+                          <SheetTitle className="font-semibold flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              {getFileIcon(previewDoc.fileType)}
+                              <p className="text-base line-clamp-1">
+                                {previewDoc.name}
+                              </p>
+                            </div>
+                            <SheetClose asChild>
+                              <Button variant="ghost" size="icon-sm">
+                                <XIcon />
+                              </Button>
+                            </SheetClose>
+                          </SheetTitle>
+                          <SheetDescription className="hidden">
+                            Lịch sử hoạt động của văn bản
                           </SheetDescription>
                         </SheetHeader>
+                        <h2 className="px-4 py-2 font-semibold">Hoạt động</h2>
+                        <div className="grid flex-1 auto-rows-min gap-6 px-4 pb-4">
+                          <div className="grid gap-3">
+                            <h2 className="text-muted-foreground font-medium">
+                              Tuần này
+                            </h2>
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>Bạn</strong> vừa chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-3">
+                            <h2 className="text-muted-foreground font-medium">
+                              Tháng này
+                            </h2>
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Plus className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>Bạn</strong> vừa tạo văn bản này vừa
+                                  vừa chỉnh sửa văn bản này vừa vừa chỉnh sửa
+                                  văn bản này vừa vừa chỉnh sửa văn bản này vừa
+                                  vừa chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-3">
+                            <h2 className="text-muted-foreground font-medium">
+                              Tháng này
+                            </h2>
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Plus className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>Bạn</strong> vừa tạo văn bản này vừa
+                                  vừa chỉnh sửa văn bản này vừa vừa chỉnh sửa
+                                  văn bản này vừa vừa chỉnh sửa văn bản này vừa
+                                  vừa chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-3">
+                            <h2 className="text-muted-foreground font-medium">
+                              Tháng này
+                            </h2>
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Pencil className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>tranvanlan@gmail.com</strong> vừa
+                                  chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-startr gap-2">
+                              <Plus className="size-5 text-primary mt-1 shrink-0" />
+                              <div className="flex flex-col">
+                                <p className="text-sm font-medium">
+                                  <strong>Bạn</strong> vừa tạo văn bản này vừa
+                                  vừa chỉnh sửa văn bản này vừa vừa chỉnh sửa
+                                  văn bản này vừa vừa chỉnh sửa văn bản này vừa
+                                  vừa chỉnh sửa văn bản này
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  14:30 24/10/2025
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
                       </SheetContent>
                     </Sheet>
                     <Button variant="ghost" size="icon-sm" asChild>
