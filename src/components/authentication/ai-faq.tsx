@@ -9,28 +9,37 @@ import {
 
 const faqList = [
   {
-    question: "Lời khuyên từ Trợ lý ảo AI có đáng tin cậy không?",
+    question:
+      "Trợ lý ảo AI có thể hiểu và xử lý văn bản chính xác đến mức nào?",
     answer:
-      "Trợ lý ảo AI vẫn đang trong giai đoạn phát triển và không ngừng cải tiến để ngày một hoàn thiện hơn. Do đó, độ tin cậy của nó cũng sẽ tăng dần theo thời gian. Người dùng hãy cân nhắc việc kiểm tra những thông tin quan trọng do chatbot AI tạo ra.",
+      "Trợ lý ảo AI liên tục được huấn luyện để đọc hiểu và trích xuất thông tin từ văn bản một cách chính xác nhất. Tuy nhiên, với những tài liệu phức tạp hoặc chuyên ngành sâu, người dùng vẫn nên kiểm chứng lại thông tin quan trọng.",
   },
   {
-    question: "Lợi ích của việc sử dụng Trợ lý ảo AI là gì?",
-    answer:
-      "Trợ lý ảo AI giúp tiết kiệm thời gian, nâng cao hiệu quả công việc, hỗ trợ tự động hóa các nhiệm vụ lặp đi lặp lại và cải thiện trải nghiệm khách hàng.",
+    question: "AI hỗ trợ người dùng xử lý tài liệu như thế nào?",
+    answer: [
+      "Tiết kiệm thời gian tìm kiếm và phân loại tài liệu.",
+      "Trả lời câu hỏi trực tiếp từ nội dung văn bản.",
+      "Tóm tắt, trích dẫn, so sánh tài liệu nhanh chóng.",
+      "Hỗ trợ làm việc nhóm, chia sẻ và phân quyền tài liệu.",
+    ],
   },
   {
-    question: "Những hạn chế của Trợ lý ảo AI là gì?",
-    answer:
-      "Trợ lý ảo AI có thể gặp khó khăn trong việc hiểu các tình huống phức tạp hoặc ngữ cảnh đặc biệt, đôi khi cần sự can thiệp của con người để xử lý hiệu quả.",
+    question: "Những giới hạn khi AI xử lý văn bản là gì?",
+    answer: [
+      "Không thể trả lời chính xác nếu văn bản nguồn bị thiếu, mơ hồ hoặc không đầy đủ.",
+      "Chưa thể thay thế việc đọc, đánh giá và ra quyết định của con người.",
+      "Độ hiệu quả phụ thuộc chất lượng tài liệu được tải lên.",
+    ],
   },
   {
-    question: "Trợ lý ảo AI có hỗ trợ ngôn ngữ tiếng Anh không?",
-    answer: "Có, Trợ lý ảo AI hỗ trợ đa ngôn ngữ, bao gồm cả tiếng Anh.",
+    question: "Trợ lý ảo có thể xử lý văn bản bằng nhiều ngôn ngữ không?",
+    answer:
+      "Hiện tại trợ lý AI ưu tiên hoạt động tốt với tiếng Việt và tiếng Anh. Khả năng xử lý các ngôn ngữ khác sẽ được mở rộng theo lộ trình phát triển.",
   },
   {
-    question: "Trợ lý ảo AI có cải thiện sau khi triển khai không?",
+    question: "Trợ lý ảo AI có thể xử lý văn bản chính xác không?",
     answer:
-      "Có, Trợ lý ảo AI liên tục học hỏi từ các tương tác thực tế, giúp hệ thống ngày càng thông minh và hiệu quả hơn theo thời gian.",
+      "Có. Hệ thống sẽ được cập nhật thuật toán, bổ sung tính năng và cải thiện độ chính xác liên tục dựa trên dữ liệu thực tế và phản hồi từ người dùng.",
   },
 ];
 
@@ -46,7 +55,15 @@ export default function Faq() {
               {item.question}
             </AccordionTrigger>
             <AccordionContent className="pb-6 text-base text-[#1D1B2099] dark:text-muted-foreground">
-              {item.answer}
+              {Array.isArray(item.answer) ? (
+                <ul className="list-disc pl-5">
+                  {item.answer.map((ans, i) => (
+                    <li key={i}>{ans}</li>
+                  ))}
+                </ul>
+              ) : (
+                item.answer
+              )}
             </AccordionContent>
           </AccordionItem>
         ))}

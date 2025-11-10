@@ -48,9 +48,8 @@ export default function SiteFooter() {
   return (
     <footer
       className={cn(
-        "bg-background w-full py-10 px-6",
+        "bg-background dark:bg-sidebar w-full py-10 px-6",
         "bg-[url(/images/banner-footer.png)] bg-right bg-no-repeat bg-cover dark:bg-none"
-        //TODO: dark mode
       )}
     >
       <p className="text-primary font-bold text-[22px]">

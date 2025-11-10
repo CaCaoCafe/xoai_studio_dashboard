@@ -19,8 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { LockIcon, LogOut, MoonIcon, SunIcon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { LockIcon, LogOut } from "lucide-react";
 
 const navigationItems = [
   { href: "/", label: "Trang chủ", type: "link", isExternal: false },
@@ -58,11 +57,11 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
   const pathName = usePathname();
   const router = useRouter();
 
-  const { setTheme, resolvedTheme } = useTheme();
+  // const { setTheme, resolvedTheme } = useTheme();
 
-  const toggleTheme = React.useCallback(() => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  }, [resolvedTheme, setTheme]);
+  // const toggleTheme = React.useCallback(() => {
+  //   setTheme(resolvedTheme === "dark" ? "light" : "dark");
+  // }, [resolvedTheme, setTheme]);
 
   const handleLogout = async () => {
     await fetch("/api/logout", { method: "POST" });
@@ -157,17 +156,16 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
 
                 <DropdownMenuSeparator className="lg:hidden" />
 
-                <DropdownMenuItem
+                {/* <DropdownMenuItem
                   onClick={(e) => {
                     e.preventDefault();
                     toggleTheme();
                   }}
                 >
-                  {/* <Icons.mode_switcher /> */}
                   <SunIcon className="hidden [html.dark_&]:block" />
                   <MoonIcon className="hidden [html.light_&]:block" />
                   Chế độ {resolvedTheme === "dark" ? "sáng" : "tối"}
-                </DropdownMenuItem>
+                </DropdownMenuItem> */}
 
                 <DropdownMenuItem asChild>
                   <Link href="/doi-mat-khau">
