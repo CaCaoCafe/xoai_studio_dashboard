@@ -12,7 +12,7 @@ export default function Page() {
       <div className="w-full md:max-w-[500px]">
         <ForgotPassword />
       </div>
-      <div className="bg-[#F9F5F4] flex-1 max-h-screen overflow-auto hidden md:block">
+      <div className="bg-[#F5F5F5] dark:bg-muted flex-1 max-h-screen overflow-auto hidden md:block">
         <AIInfo />
       </div>
     </div>
