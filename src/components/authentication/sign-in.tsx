@@ -20,6 +20,7 @@ import {
   FormMessage,
 } from "../ui/form";
 import { getErrorMessage } from "@/lib/error-message";
+import { mutate } from "swr";
 
 export default function SignInForm() {
   const router = useRouter();
@@ -48,6 +49,8 @@ export default function SignInForm() {
     setShowPassword(!showPassword);
   };
 
+  const clearCache = () => mutate(() => true, undefined, { revalidate: false });
+
   async function onSubmit(values: SignInValues) {
     setSubmitting(true);
     setError(null);
@@ -69,6 +72,7 @@ export default function SignInForm() {
       return;
     }
     router.push(redirect);
+    clearCache();
     router.refresh();
   }
   // console.log(error);
