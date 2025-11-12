@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import Image from "next/image";
-import VicCons from "#/viccons.png";
-import VicConsFull from "#/victorycons-logo.png";
+import SenVang from "#/senvang-logo.png";
+import SenVangFull from "#/victorycons-logo.png";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -22,22 +22,16 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { LockIcon, LogOut } from "lucide-react";
 
 const navigationItems = [
-  { href: "/", label: "Trang chủ", type: "link", isExternal: false },
+  { href: "/", label: "Tổng quan", type: "link", isExternal: false },
   {
-    href: "/quan-ly-du-an",
-    label: "Quản lý Dự Án",
+    href: "/giam-sat-agent",
+    label: "Giám sát Agent",
     type: "link",
     isExternal: false,
   },
   {
-    href: "/quan-ly-van-phong",
-    label: "Quản lý Văn Phòng",
-    type: "link",
-    isExternal: false,
-  },
-  {
-    href: "/quan-ly-du-lieu-chung",
-    label: "Quản lý Dữ Liệu Chung",
+    href: "/bao-cao",
+    label: "Báo cáo",
     type: "link",
     isExternal: false,
   },
@@ -77,19 +71,14 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       )}
     >
       {/* Logo */}
-      <Link href="/" className="flex items-center pr-4">
+      <Link href="/" className="flex items-center pr-4 gap-3">
         <Image
-          src={VicCons}
-          alt="Quốc huy Việt Nam"
-          className="max-h-[34px] w-auto shrink-0 md:hidden"
+          src={SenVang}
+          alt="Sen Vàng Logo"
+          className="max-h-[34px] w-auto shrink-0"
           priority
         />
-        <Image
-          src={VicConsFull}
-          alt="Quốc huy Việt Nam"
-          className="hidden md:block max-h-[34px] w-auto shrink-0"
-          priority
-        />
+        <h1 className="font-semibold text-primary mt-0.5 line-clamp-1">Sen vàng</h1>
       </Link>
 
       {/* Navigation Links */}
