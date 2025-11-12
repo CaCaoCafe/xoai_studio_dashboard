@@ -81,15 +81,6 @@ export default function SignInForm() {
     <div className="flex flex-col gap-10 items-center justify-center min-h-screen w-full px-10">
       <div className="flex flex-col items-center text-center gap-2 font-medium">
         <p className="text-[45px]">Đăng nhập</p>
-        <div className="text-base flex flex-wrap gap-1 justify-center">
-          <span>Bạn chưa có tài khoản?</span>
-          <Link
-            href={`/dang-ky?redirect=${encodeURIComponent(redirect)}`}
-            className="text-[#276FFF]"
-          >
-            Đăng ký
-          </Link>
-        </div>
       </div>
       <Form {...form}>
         <form className="w-full" onSubmit={form.handleSubmit(onSubmit)}>
@@ -148,19 +139,7 @@ export default function SignInForm() {
               )}
             />
 
-            <div className="flex flex-wrap justify-end items-center">
-              {/* <div className="flex items-center gap-3">
-                <Checkbox
-                  id="remember-me"
-                  className="border-2 border-[#3D3C3E] rounded-xs"
-                  // checked
-                  defaultChecked
-                />
-                <Label htmlFor="remember-me" className="text-base font-normal">
-                  Ghi nhớ
-                </Label>
-              </div> */}
-
+            <div className="flex flex-wrap justify-start items-center">
               <Link
                 href="/quen-mat-khau"
                 className="text-sm text-[#276FFF] underline"
@@ -181,9 +160,7 @@ export default function SignInForm() {
               <span className="text-[#1D1B2099] dark:text-muted-foreground">
                 Phát triển và vận hành bởi
                 <br />
-                <strong>
-                  Công ty CP Công nghệ và Truyền thông MediaX
-                </strong>
+                <strong>Công ty CP Công nghệ và Truyền thông MediaX</strong>
               </span>
             </div>
           </div>
