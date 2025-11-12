@@ -20,12 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartLegend,
-  ChartTooltipContent,
-} from "./ui/chart";
+import { ChartContainer } from "./ui/chart";
 import {
   BarChart,
   CartesianGrid,
@@ -69,7 +64,6 @@ export default function Home() {
     },
   ];
 
-  // Component biểu đồ hoạt động
   const activityChartTabs = [
     {
       label: "Số lượng tin nhắn đã xử lý",
@@ -103,8 +97,7 @@ export default function Home() {
 
   function ActivityChart() {
     const [tab, setTab] = React.useState("tab0");
-    const chart = activityChartTabs[tab === "tab0" ? 0 : 1];
-    const data = chart.data.map((d) => ({ ...d }));
+
     return (
       <div className="bg-background rounded-lg p-4 ">
         <h2 className="text-lg font-semibold mb-4">Biểu đồ hoạt động</h2>
@@ -178,10 +171,6 @@ export default function Home() {
               >
                 <XAxis dataKey="label" />
                 <YAxis />
-                {/* <ChartTooltip
-                  cursor={false}
-                  content={<ChartTooltipContent />}
-                /> */}
                 <Bar
                   dataKey="value"
                   name={activityChartTabs[1].label}
@@ -202,7 +191,6 @@ export default function Home() {
     );
   }
 
-  // Component biểu đồ thống kê lỗi
   const errorStatisticsTabs = [
     {
       label: "Tỷ lệ lỗi theo nguyên nhân",
@@ -290,7 +278,6 @@ export default function Home() {
                       const y = cy + radius * Math.sin(-midAngle * RADIAN);
                       const textAnchor = x > cx ? "start" : "end";
 
-                      // Wrap long text into multiple lines
                       const maxCharsPerLine = 20;
                       const words = name.split(" ");
                       const lines: string[] = [];
@@ -432,7 +419,6 @@ export default function Home() {
         <ErrorStatisticsChart />
       </div>
 
-      {/* nhật ký hoạt động và thống kê lỗi */}
       <div className="mt-4 bg-background rounded-lg py-4">
         <ActivityLogsAndErrorStats />
       </div>
@@ -440,7 +426,6 @@ export default function Home() {
   );
 }
 
-// Component Nhật ký hoạt động và Thống kê lỗi
 function ActivityLogsAndErrorStats() {
   const [tab, setTab] = React.useState("activity-logs");
 
