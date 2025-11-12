@@ -12,9 +12,24 @@ import {
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Item, ItemFooter, ItemHeader, ItemTitle } from "@/components/ui/item";
-import { ChartContainer, ChartTooltip, ChartLegend } from "./ui/chart";
-import * as RechartsPrimitive from "recharts";
-import { LabelList } from "recharts";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartLegend,
+  ChartTooltipContent,
+} from "./ui/chart";
+import {
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Bar,
+  LabelList,
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+} from "recharts";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "./ui/tabs";
 
 export default function Home() {
@@ -86,37 +101,45 @@ export default function Home() {
       <div className="bg-background rounded-lg p-4 shadow">
         <h2 className="text-lg font-semibold mb-4">Biểu đồ hoạt động</h2>
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="bg-transparent h-auto justify-start gap-0 p-0">
-            <TabsTrigger
-              value="tab0"
-              className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 mr-8 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
-            >
-              {activityChartTabs[0].label}
-            </TabsTrigger>
-            <TabsTrigger
-              value="tab1"
-              className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 mr-8 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
-            >
-              {activityChartTabs[1].label}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="tab0" className="mt-4">
+          <div className="relative overflow-x-auto h-12">
+            <TabsList className="absolute bg-transparent h-auto justify-start gap-4 p-0">
+              <TabsTrigger
+                value="tab0"
+                className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+              >
+                {activityChartTabs[0].label}
+              </TabsTrigger>
+              <TabsTrigger
+                value="tab1"
+                className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+              >
+                {activityChartTabs[1].label}
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="tab0" className="mt-4 overflow-x-auto">
+            <svg style={{ height: 0 }}>
+              <defs>
+                <linearGradient id="gradientBar0" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ACA9FF" />
+                  <stop offset="100%" stopColor="#CDBCF5" />
+                </linearGradient>
+              </defs>
+            </svg>
             <ChartContainer
               config={{ bar: { color: "#b4aaff" } }}
-              className="w-full h-80"
+              className="h-80 w-auto sm:w-full"
             >
-              <RechartsPrimitive.BarChart
+              <BarChart
                 data={activityChartTabs[0].data}
                 margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
               >
-                <RechartsPrimitive.XAxis dataKey="label" />
-                <RechartsPrimitive.YAxis />
-                <ChartTooltip />
-                <RechartsPrimitive.Bar
+                <XAxis dataKey="label" />
+                <YAxis />
+                <Bar
                   dataKey="value"
                   name={activityChartTabs[0].label}
-                  fill="#b4aaff"
-                  radius={[6, 6, 0, 0]}
+                  fill="url(#gradientBar0)"
                 >
                   <LabelList
                     position="top"
@@ -124,27 +147,37 @@ export default function Home() {
                     className="fill-foreground"
                     fontSize={12}
                   />
-                </RechartsPrimitive.Bar>
-              </RechartsPrimitive.BarChart>
+                </Bar>
+              </BarChart>
             </ChartContainer>
           </TabsContent>
-          <TabsContent value="tab1" className="mt-4">
+          <TabsContent value="tab1" className="mt-4 overflow-x-auto">
+            <svg style={{ height: 0 }}>
+              <defs>
+                <linearGradient id="gradientBar1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ACA9FF" />
+                  <stop offset="100%" stopColor="#CDBCF5" />
+                </linearGradient>
+              </defs>
+            </svg>
             <ChartContainer
               config={{ bar: { color: "#b4aaff" } }}
-              className="w-full h-80"
+              className="h-80 w-auto sm:w-full"
             >
-              <RechartsPrimitive.BarChart
+              <BarChart
                 data={activityChartTabs[1].data}
                 margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
               >
-                <RechartsPrimitive.XAxis dataKey="label" />
-                <RechartsPrimitive.YAxis />
-                <ChartTooltip />
-                <RechartsPrimitive.Bar
+                <XAxis dataKey="label" />
+                <YAxis />
+                {/* <ChartTooltip
+                  cursor={false}
+                  content={<ChartTooltipContent />}
+                /> */}
+                <Bar
                   dataKey="value"
                   name={activityChartTabs[1].label}
-                  fill="#b4aaff"
-                  radius={[6, 6, 0, 0]}
+                  fill="url(#gradientBar1)"
                 >
                   <LabelList
                     position="top"
@@ -152,8 +185,201 @@ export default function Home() {
                     className="fill-foreground"
                     fontSize={12}
                   />
-                </RechartsPrimitive.Bar>
-              </RechartsPrimitive.BarChart>
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          </TabsContent>
+        </Tabs>
+      </div>
+    );
+  }
+
+  // Component biểu đồ thống kê lỗi
+  const errorStatisticsTabs = [
+    {
+      label: "Tỷ lệ lỗi theo nguyên nhân",
+      type: "pie",
+      data: [
+        { name: "Các lỗi khác", value: 10, color: "#D4A5FF" },
+        { name: "Mất kết nối internet", value: 30, color: "#B8A1FF" },
+        {
+          name: "Có lỗi xảy ra trong quá trình chạy Agent",
+          value: 25,
+          color: "#FF9F43",
+        },
+        { name: "Agent ko hoạt động", value: 20, color: "#FFD93D" },
+        { name: "Zalo bị đăng xuất", value: 15, color: "#FFD7A8" },
+      ],
+    },
+    {
+      label: "Thống kê lỗi",
+      type: "bar",
+      data: [
+        { label: "30/10", value: 10 },
+        { label: "31/10", value: 15 },
+        { label: "01/11", value: 24 },
+        { label: "02/11", value: 7 },
+        { label: "03/11", value: 9 },
+        { label: "04/11", value: 7 },
+        { label: "05/11", value: 5 },
+      ],
+    },
+  ];
+
+  function ErrorStatisticsChart() {
+    const [tab, setTab] = React.useState("etab0");
+    const chart = errorStatisticsTabs[tab === "etab0" ? 0 : 1];
+
+    return (
+      <div className="bg-background rounded-lg p-4 shadow">
+        <h2 className="text-lg font-semibold mb-4">Thống kê lỗi</h2>
+        <Tabs value={tab} onValueChange={setTab} className="w-full">
+          <div className="relative overflow-x-auto h-12">
+            <TabsList className="absolute bg-transparent h-auto justify-start gap-4 p-0">
+              <TabsTrigger
+                value="etab0"
+                className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+              >
+                {errorStatisticsTabs[0].label}
+              </TabsTrigger>
+              <TabsTrigger
+                value="etab1"
+                className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+              >
+                {errorStatisticsTabs[1].label}
+              </TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="etab0" className="">
+            <ChartContainer
+              config={{ pie: { color: "#8b7fff" } }}
+              className="w-full h-80"
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart
+                  margin={{ top: 30, right: 120, bottom: 30, left: 120 }}
+                >
+                  <Pie
+                    data={errorStatisticsTabs[0].data}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={70}
+                    outerRadius={90}
+                    paddingAngle={2}
+                    dataKey="value"
+                    label={({
+                      name,
+                      percent,
+                      cx,
+                      cy,
+                      midAngle,
+                      innerRadius,
+                      outerRadius,
+                    }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius = outerRadius + 40;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                      const textAnchor = x > cx ? "start" : "end";
+
+                      // Wrap long text into multiple lines
+                      const maxCharsPerLine = 20;
+                      const words = name.split(" ");
+                      const lines: string[] = [];
+                      let currentLine = "";
+
+                      words.forEach((word: string) => {
+                        if (
+                          (currentLine + " " + word).trim().length <=
+                          maxCharsPerLine
+                        ) {
+                          currentLine = (currentLine + " " + word).trim();
+                        } else {
+                          if (currentLine) lines.push(currentLine);
+                          currentLine = word;
+                        }
+                      });
+                      if (currentLine) lines.push(currentLine);
+
+                      return (
+                        <g>
+                          <text
+                            x={x}
+                            y={y - 8 - (lines.length - 1) * 6}
+                            textAnchor={textAnchor}
+                            fill="currentColor"
+                            fontSize="16"
+                            fontWeight="600"
+                          >
+                            {`${(percent * 100).toFixed(0)}%`}
+                          </text>
+                          {lines.map((line, idx) => (
+                            <text
+                              key={idx}
+                              x={x}
+                              y={y + 10 + idx * 14}
+                              textAnchor={textAnchor}
+                              fill="#999999"
+                              fontSize="12"
+                            >
+                              {line}
+                            </text>
+                          ))}
+                        </g>
+                      );
+                    }}
+                    labelLine={{
+                      stroke: "#999999",
+                      strokeWidth: 1,
+                    }}
+                  >
+                    {(
+                      errorStatisticsTabs[0].data as Array<{
+                        name: string;
+                        value: number;
+                        color: string;
+                      }>
+                    ).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </TabsContent>
+          <TabsContent value="etab1" className="mt-4 overflow-x-auto">
+            <svg style={{ height: 0 }}>
+              <defs>
+                <linearGradient id="gradientBar2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FF9945" />
+                  <stop offset="100%" stopColor="#F8D4B7" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <ChartContainer
+              config={{ bar: { color: "#ff9f43" } }}
+              className="h-80 w-auto sm:w-full"
+            >
+              <BarChart
+                data={errorStatisticsTabs[1].data}
+                margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="label" />
+                <YAxis />
+                <Bar
+                  dataKey="value"
+                  name={errorStatisticsTabs[1].label}
+                  fill="url(#gradientBar2)"
+                >
+                  <LabelList
+                    position="top"
+                    offset={8}
+                    className="fill-foreground"
+                    fontSize={12}
+                  />
+                </Bar>
+              </BarChart>
             </ChartContainer>
           </TabsContent>
         </Tabs>
@@ -166,7 +392,10 @@ export default function Home() {
       <div className="flex flex-col md:flex-row gap-2 justify-between items-start md:items-center pb-4">
         <h1 className="text-[22px] leading-[28px]">Tổng quan</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="secondary" className="bg-[#E0E0E0] rounded-full">
+          <Badge
+            variant="secondary"
+            className="bg-[#E0E0E0] dark:bg-secondary rounded-full"
+          >
             7 ngày trước
           </Badge>
           <Button size="sm" variant="ghost">
@@ -192,7 +421,12 @@ export default function Home() {
 
       <div className="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-4">
         <ActivityChart />
-        {/* Tỉ lệ lỗi nguyên nhân chart*/}
+        <ErrorStatisticsChart />
+      </div>
+
+      {/* nhật ký hoạt động và thống kê lỗi */}
+      <div className="mt-4 bg-background rounded-lg p-4 shadow">
+        
       </div>
     </div>
   );
