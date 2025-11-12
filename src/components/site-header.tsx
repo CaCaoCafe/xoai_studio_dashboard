@@ -66,8 +66,7 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300 bg-sidebar"
-        // pathName === "/" ? "bg-background" : "bg-sidebar"
+        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300 bg-background"
       )}
     >
       {/* Logo */}
@@ -78,7 +77,9 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
           className="max-h-[34px] w-auto shrink-0"
           priority
         />
-        <h1 className="font-semibold text-primary mt-0.5 line-clamp-1">Sen vàng</h1>
+        <h1 className="font-semibold text-primary mt-0.5 line-clamp-1">
+          Sen vàng
+        </h1>
       </Link>
 
       {/* Navigation Links */}
@@ -174,9 +175,6 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
           <>
             <Button asChild className="w-fit font-medium" variant="ghost">
               <Link href="/dang-nhap">Đăng nhập</Link>
-            </Button>
-            <Button asChild className="w-fit font-medium">
-              <Link href="/dang-ky">Đăng ký</Link>
             </Button>
           </>
         )}
