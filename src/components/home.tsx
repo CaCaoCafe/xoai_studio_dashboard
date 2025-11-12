@@ -13,6 +13,14 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Item, ItemFooter, ItemHeader, ItemTitle } from "@/components/ui/item";
 import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
   ChartContainer,
   ChartTooltip,
   ChartLegend,
@@ -98,7 +106,7 @@ export default function Home() {
     const chart = activityChartTabs[tab === "tab0" ? 0 : 1];
     const data = chart.data.map((d) => ({ ...d }));
     return (
-      <div className="bg-background rounded-lg p-4 shadow">
+      <div className="bg-background rounded-lg p-4 ">
         <h2 className="text-lg font-semibold mb-4">Biểu đồ hoạt động</h2>
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="relative overflow-x-auto h-12">
@@ -231,7 +239,7 @@ export default function Home() {
     const chart = errorStatisticsTabs[tab === "etab0" ? 0 : 1];
 
     return (
-      <div className="bg-background rounded-lg p-4 shadow">
+      <div className="bg-background rounded-lg p-4 ">
         <h2 className="text-lg font-semibold mb-4">Thống kê lỗi</h2>
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="relative overflow-x-auto h-12">
@@ -425,9 +433,251 @@ export default function Home() {
       </div>
 
       {/* nhật ký hoạt động và thống kê lỗi */}
-      <div className="mt-4 bg-background rounded-lg p-4 shadow">
-        
+      <div className="mt-4 bg-background rounded-lg py-4">
+        <ActivityLogsAndErrorStats />
       </div>
     </div>
+  );
+}
+
+// Component Nhật ký hoạt động và Thống kê lỗi
+function ActivityLogsAndErrorStats() {
+  const [tab, setTab] = React.useState("activity-logs");
+
+  const activityLogs = [
+    {
+      id: "LOG#00010",
+      customerName: "Anh Thắng",
+      zaloGroup: "Khách lẻ 01",
+      date: "10:04 07/11/2025",
+      orderId: "UPDATE_ORDER",
+      requestContent: '"Thêm 5 thùng nữa nhá"',
+      responseContent:
+        'Anh kiểm tra lại đơn giúp em nhé. Sản phẩm "25 thùng mỳ tôm".\nAnh cung cấp thêm giúp em\n• Thời gian nhận hàng mong muốn\n• Địa chỉ nhận hàng: tên người nhận, số điện thoại, địa chỉ đầy đủ',
+    },
+    {
+      id: "LOG#00009",
+      customerName: "Anh Thắng",
+      zaloGroup: "Khách lẻ 01",
+      date: "09:25 07/11/2025",
+      orderId: "CREATE_ORDER",
+      requestContent:
+        '"Cho anh 152 thùng mì tôm đến địa chỉ vị terra, anh hưng em nhé"',
+      responseContent:
+        '"Dạ, em đã ghi nhận đơn 152 thùng mì tôm đến Vị Terra An Hưng ạ. Anh muốn giao hàng vào ngày nào ạ?"',
+    },
+    {
+      id: "LOG#00008",
+      customerName: "Anh Thắng",
+      zaloGroup: "Khách lẻ 01",
+      date: "09:56 07/11/2025",
+      orderId: "CREATE_ORDER",
+      requestContent: '"Ship cho anh 50 thùng nước suối qua 123 Lê Duẩn."',
+      responseContent:
+        '"Dạ vâng, em cho ship 50 thùng nước suối qua 123 Lê Duẩn cho anh ngay ạ."',
+    },
+    {
+      id: "LOG#00007",
+      customerName: "Anh Thắng",
+      zaloGroup: "Khách lẻ 01",
+      date: "09:45 07/11/2025",
+      orderId: "CREATE_ORDER",
+      requestContent: '"Em ơi, giao cho anh 10 thùng bò húc vào ngay mai nhé."',
+      responseContent:
+        '"Dạ, em ghi nhận 10 thùng bò húc giao ngày mai. Anh cho em xin địa chỉ giao hàng cụ thể ạ?"',
+    },
+    {
+      id: "LOG#00006",
+      customerName: "Nương Hân Quốc Korgi",
+      zaloGroup: "Khách lẻ 02",
+      date: "09:12 07/11/2025",
+      orderId: "CREATE_ORDER",
+      requestContent: '"Giao cho anh vào ngày mai, địa chỉ như cũ nhé."',
+      responseContent:
+        '"Dạ vâng. Anh vui lòng cho em biết anh muốn đặt sản phẩm gì và số lượng bao nhiêu ạ?"',
+    },
+  ];
+
+  const errorStats = [
+    {
+      id: "BUG#0010",
+      errorCode: "BUG#0010",
+      customerName: "Anh Thắng",
+      zaloGroup: "Khách lẻ 1",
+      startTime: "09:30 07/11/2025",
+      duration: "1 giờ 30 phút",
+      nearestError: "Zalo bị đăng xuất",
+      zaloConnectionStatus: "Zalo bị đăng xuất",
+      statusColor: "text-red-600",
+    },
+    {
+      id: "BUG#0009",
+      errorCode: "BUG#0009",
+      customerName: "Anh Thắng",
+      zaloGroup: "Khách lẻ 1",
+      startTime: "08:30 07/11/2025",
+      duration: "1 giờ 00 phút",
+      nearestError: "Zalo bị đăng xuất",
+      zaloConnectionStatus: "Zalo bị đăng xuất",
+      statusColor: "text-red-600",
+    },
+    {
+      id: "BUG#0009-2",
+      errorCode: "BUG#0009",
+      customerName: "Chị Liên",
+      zaloGroup: "Đại lý 2",
+      startTime: "15:10 06/11/2025",
+      duration: "2 giờ 15 phút",
+      nearestError: "Zalo bị đăng xuất",
+      zaloConnectionStatus: "Zalo bị đăng xuất",
+      statusColor: "text-red-600",
+    },
+    {
+      id: "BUG#0007",
+      errorCode: "BUG#0007",
+      customerName: "Chị Liên",
+      zaloGroup: "Đại lý 2",
+      startTime: "10:02 06/11/2025",
+      duration: "30 phút",
+      nearestError: "Mất kết nối internet",
+      zaloConnectionStatus: "Không xác định",
+      statusColor: "text-yellow-600",
+    },
+    {
+      id: "BUG#0006",
+      errorCode: "BUG#0006",
+      customerName: "Anh Dương",
+      zaloGroup: "Khách lẻ 3",
+      startTime: "08:45 05/11/2025",
+      duration: "30 phút",
+      nearestError: "Mất kết nối internet",
+      zaloConnectionStatus: "Không xác định",
+      statusColor: "text-yellow-600",
+    },
+  ];
+
+  return (
+    <Tabs value={tab} onValueChange={setTab} className="w-full">
+      <div className="flex justify-between items-center mb-4">
+        <div className="relative overflow-x-auto flex-1">
+          <TabsList className="bg-transparent h-auto justify-start gap-4 p-0 px-4">
+            <TabsTrigger
+              value="activity-logs"
+              className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+            >
+              Nhật ký làm việc của Agent
+            </TabsTrigger>
+            <TabsTrigger
+              value="error-stats"
+              className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+            >
+              Thống kê lỗi
+            </TabsTrigger>
+          </TabsList>
+        </div>
+        <Button variant="link" className="text-primary text-sm">
+          Xem tất cả
+        </Button>
+      </div>
+
+      <TabsContent value="activity-logs" className="mt-0">
+        <Table>
+          <TableHeader className="bg-sidebar">
+            <TableRow>
+              <TableHead className="text-center">STT</TableHead>
+              <TableHead>Mã nhật ký</TableHead>
+              <TableHead>Tên khách hàng</TableHead>
+              <TableHead>Nhóm Zalo</TableHead>
+              <TableHead>Ngày tạo</TableHead>
+              <TableHead>Mã đơn hàng</TableHead>
+              <TableHead className="min-w-[200px]">Nội dung yêu cầu</TableHead>
+              <TableHead className="min-w-[300px]">Nội dung phản hồi</TableHead>
+              <TableHead className="sticky right-0 bg-sidebar shadow-[-4px_0_8px_rgba(0,0,0,0.1)]">
+                Hành động
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {activityLogs.map((log, idx) => (
+              <TableRow key={log.id}>
+                <TableCell className="text-center">{idx + 1}</TableCell>
+                <TableCell>{log.id}</TableCell>
+                <TableCell>{log.customerName}</TableCell>
+                <TableCell>{log.zaloGroup}</TableCell>
+                <TableCell>{log.date}</TableCell>
+                <TableCell>{log.orderId}</TableCell>
+                <TableCell>
+                  <div className="max-w-[200px] whitespace-normal">
+                    {log.requestContent}
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="max-w-[300px] whitespace-normal">
+                    {log.responseContent}
+                  </div>
+                </TableCell>
+                <TableCell className="sticky right-0 bg-background shadow-[-4px_0_8px_rgba(0,0,0,0.1)]">
+                  <Button variant="link" className="text-primary text-sm p-0">
+                    Xem chi tiết
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TabsContent>
+
+      <TabsContent value="error-stats" className="mt-0">
+        <Table>
+          <TableHeader className="bg-sidebar">
+            <TableRow>
+              <TableHead className="text-center">STT</TableHead>
+              <TableHead>Mã lỗi</TableHead>
+              <TableHead>Tên khách hàng</TableHead>
+              <TableHead>Nhóm Zalo</TableHead>
+              <TableHead>Thời gian khởi chạy</TableHead>
+              <TableHead>Thời gian hoạt động</TableHead>
+              <TableHead>Lỗi gần nhất</TableHead>
+              <TableHead>Kết nối Zalo</TableHead>
+              <TableHead className="sticky right-0 bg-sidebar shadow-[-4px_0_8px_rgba(0,0,0,0.1)]">
+                Hành động
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {errorStats.map((error, idx) => (
+              <TableRow key={error.id}>
+                <TableCell className="text-center">{idx + 1}</TableCell>
+                <TableCell>{error.errorCode}</TableCell>
+                <TableCell>{error.customerName}</TableCell>
+                <TableCell>{error.zaloGroup}</TableCell>
+                <TableCell>{error.startTime}</TableCell>
+                <TableCell>{error.duration}</TableCell>
+                <TableCell>{error.nearestError}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`inline-block w-2 h-2 rounded-full ${
+                        error.statusColor === "text-red-600"
+                          ? "bg-red-600"
+                          : "bg-yellow-600"
+                      }`}
+                    />
+                    <span className={error.statusColor}>
+                      {error.zaloConnectionStatus}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className="sticky right-0 bg-background shadow-[-4px_0_8px_rgba(0,0,0,0.1)]">
+                  <Button variant="link" className="text-primary text-sm p-0">
+                    Xem chi tiết
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TabsContent>
+    </Tabs>
   );
 }
