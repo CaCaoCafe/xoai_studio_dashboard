@@ -12,63 +12,42 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ChevronDown } from "lucide-react";
+import { useState } from "react";
+import PaginationControl from "@/components/pagination-control";
+import { ButtonGroup } from "@/components/ui/button-group";
+import { activityLogs } from "@/lib/mock_data/mock_agent_logs";
 
-const activityLogs = [
-  {
-    id: "LOG#00010",
-    customerName: "Anh Thắng",
-    zaloGroup: "Khách lẻ 01",
-    date: "10:04 07/11/2025",
-    orderId: "UPDATE_ORDER",
-    requestContent: '"Thêm 5 thùng nữa nhá"',
-    responseContent:
-      'Anh kiểm tra lại đơn giúp em nhé. Sản phẩm "25 thùng mỳ tôm".\nAnh cung cấp thêm giúp em\n• Thời gian nhận hàng mong muốn\n• Địa chỉ nhận hàng: tên người nhận, số điện thoại, địa chỉ đầy đủ',
-  },
-  {
-    id: "LOG#00009",
-    customerName: "Anh Thắng",
-    zaloGroup: "Khách lẻ 01",
-    date: "09:25 07/11/2025",
-    orderId: "CREATE_ORDER",
-    requestContent:
-      '"Cho anh 152 thùng mì tôm đến địa chỉ vị terra, anh hưng em nhé"',
-    responseContent:
-      '"Dạ, em đã ghi nhận đơn 152 thùng mì tôm đến Vị Terra An Hưng ạ. Anh muốn giao hàng vào ngày nào ạ?"',
-  },
-  {
-    id: "LOG#00008",
-    customerName: "Anh Thắng",
-    zaloGroup: "Khách lẻ 01",
-    date: "09:56 07/11/2025",
-    orderId: "CREATE_ORDER",
-    requestContent: '"Ship cho anh 50 thùng nước suối qua 123 Lê Duẩn."',
-    responseContent:
-      '"Dạ vâng, em cho ship 50 thùng nước suối qua 123 Lê Duẩn cho anh ngay ạ."',
-  },
-  {
-    id: "LOG#00007",
-    customerName: "Anh Thắng",
-    zaloGroup: "Khách lẻ 01",
-    date: "09:45 07/11/2025",
-    orderId: "CREATE_ORDER",
-    requestContent: '"Em ơi, giao cho anh 10 thùng bò húc vào ngay mai nhé."',
-    responseContent:
-      '"Dạ, em ghi nhận 10 thùng bò húc giao ngày mai. Anh cho em xin địa chỉ giao hàng cụ thể ạ?"',
-  },
-  {
-    id: "LOG#00006",
-    customerName: "Nương Hân Quốc Korgi",
-    zaloGroup: "Khách lẻ 02",
-    date: "09:12 07/11/2025",
-    orderId: "CREATE_ORDER",
-    requestContent: '"Giao cho anh vào ngày mai, địa chỉ như cũ nhé."',
-    responseContent:
-      '"Dạ vâng. Anh vui lòng cho em biết anh muốn đặt sản phẩm gì và số lượng bao nhiêu ạ?"',
-  },
-];
 
-export default function AgentLogs() {
+
+interface AgentLogsProps {
+  page: number;
+}
+
+
+export default function AgentLogs({ page }: AgentLogsProps) {
+  const [currentPage, setCurrentPage] = useState(page);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const totalPages = Math.ceil(activityLogs.length / rowsPerPage);
+
+  // Calculate the data to display on current page
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const endIndex = startIndex + rowsPerPage;
+  const currentData = activityLogs.slice(startIndex, endIndex);
+
+  // Handle rows per page change
+  const handleRowsPerPageChange = (value: string) => {
+    setRowsPerPage(Number(value));
+    setCurrentPage(1); // Reset to first page when changing rows per page
+  };
+
   return (
     <>
       <SitebarHeader showTrigger={false}>
@@ -123,9 +102,9 @@ export default function AgentLogs() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {activityLogs.map((log, idx) => (
+          {currentData.map((log, idx) => (
             <TableRow key={log.id}>
-              <TableCell className="text-center">{idx + 1}</TableCell>
+              <TableCell className="text-center">{startIndex + idx + 1}</TableCell>
               <TableCell>{log.id}</TableCell>
               <TableCell>{log.customerName}</TableCell>
               <TableCell>{log.zaloGroup}</TableCell>
@@ -150,6 +129,34 @@ export default function AgentLogs() {
           ))}
         </TableBody>
       </Table>
+
+      <div className="flex flex-wrap gap-4 items-center justify-between p-4">
+        <ButtonGroup>
+          <Button variant="ghost" className="border-y border-l">
+            Hiển thị:
+          </Button>
+          <Select
+            value={rowsPerPage.toString()}
+            onValueChange={handleRowsPerPageChange}
+          >
+            <SelectTrigger className="px-2">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10 dòng dữ liệu</SelectItem>
+              <SelectItem value="20">20 dòng dữ liệu</SelectItem>
+              <SelectItem value="50">50 dòng dữ liệu</SelectItem>
+              <SelectItem value="100">100 dòng dữ liệu</SelectItem>
+            </SelectContent>
+          </Select>
+        </ButtonGroup>
+
+        <PaginationControl
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      </div>
     </>
   );
 }
