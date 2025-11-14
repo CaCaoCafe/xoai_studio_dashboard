@@ -18,7 +18,11 @@ import {
 } from "recharts";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import React from "react";
-import { ChartContainer } from "@/components/ui/chart";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
 export default function Report() {
   const activityChartTabs = [
@@ -372,15 +376,19 @@ export default function Report() {
                 ticks={[0, 20, 40, 60, 80, 100]}
                 tickFormatter={(value) => `${value}%`}
               />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent indicator="line" />}
+              />
               <Area
-                type="monotone"
+                type="linear"
                 dataKey="value"
                 stroke="#10b981"
                 strokeWidth={2}
                 fill="url(#gradientArea)"
               />
               <Line
-                type="monotone"
+                type="linear"
                 dataKey="value"
                 stroke="#10b981"
                 strokeWidth={2}
