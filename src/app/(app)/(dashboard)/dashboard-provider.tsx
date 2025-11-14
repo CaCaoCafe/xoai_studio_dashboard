@@ -24,8 +24,8 @@ export default function DashboardProvider({
         <AgentMonitorSidebar variant="inset" />
       )}
 
-      <SidebarInset className=" flex flex-row gap-4 bg-sidebar md:mr-4 mt-2! md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-4 md:rounded-t-xl">
-        <div className="@container/main flex flex-1 flex-col bg-background md:rounded-t-xl">
+      <SidebarInset className="shadow-none! flex flex-row gap-4 bg-sidebar md:mr-4 mt-2! md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-4 md:rounded-t-xl">
+        <div className="@container/main flex flex-1 flex-col  md:rounded-t-xl">
           {children}
         </div>
       </SidebarInset>

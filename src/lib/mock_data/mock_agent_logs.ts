@@ -1,6 +1,6 @@
 export const activityLogs = [
   {
-    id: "LOG#00010",
+    id: "LOG00010",
     customerName: "Khách lẻ 01",
     zaloGroup: "Khách lẻ 01",
     date: "10:04 07/11/2025",
@@ -10,7 +10,7 @@ export const activityLogs = [
       'Anh kiểm tra lại đơn giúp em nhé. Sản phẩm "25 thùng mỳ tôm".\nAnh cung cấp thêm giúp em\n• Thời gian nhận hàng mong muốn\n• Địa chỉ nhận hàng: tên người nhận, số điện thoại, địa chỉ đầy đủ',
   },
   {
-    id: "LOG#00009",
+    id: "LOG00009",
     customerName: "Khách lẻ 01",
     zaloGroup: "Khách lẻ 01",
     date: "09:25 07/11/2025",
@@ -21,7 +21,7 @@ export const activityLogs = [
       "Dạ, em đã ghi nhận đơn 152 thùng mì tôm đến V1 Terra, An Hưng ạ. Anh muốn giao vào ngày nào ạ?",
   },
   {
-    id: "LOG#00008",
+    id: "LOG00008",
     customerName: "Khách lẻ 01",
     zaloGroup: "Khách lẻ 01",
     date: "09:56 07/11/2025",
@@ -31,7 +31,7 @@ export const activityLogs = [
       "Dạ vâng, em cho ship 50 thùng nước suối qua 123 Lê Duẩn cho anh ngay ạ.",
   },
   {
-    id: "LOG#00007",
+    id: "LOG00007",
     customerName: "Khách lẻ 01",
     zaloGroup: "Khách lẻ 01",
     date: "09:45 07/11/2025",
@@ -41,7 +41,7 @@ export const activityLogs = [
       "Dạ, em ghi nhận 10 thùng bò húc giao ngày mai. Anh cho em xin địa chỉ giao hàng cụ thể ạ?",
   },
   {
-    id: "LOG#00006",
+    id: "LOG00006",
     customerName: "Khách lẻ 02",
     zaloGroup: "Khách lẻ 02",
     date: "09:12 07/11/2025",
@@ -51,7 +51,7 @@ export const activityLogs = [
       "Dạ vâng. Anh vui lòng cho em biết anh muốn đặt sản phẩm gì và số lượng bao nhiêu ạ?",
   },
   {
-    id: "LOG#00005",
+    id: "LOG00005",
     customerName: "Khách lẻ 02",
     zaloGroup: "Khách lẻ 02",
     date: "09:08 07/11/2025",
@@ -62,7 +62,7 @@ export const activityLogs = [
       "Dạ vâng, em chốt đơn 20 két bia Tiger đến 55 Nguyễn Trãi, Q1 cho anh ạ.",
   },
   {
-    id: "LOG#00004",
+    id: "LOG00004",
     customerName: "Khách lẻ 03",
     zaloGroup: "Khách lẻ 03",
     date: "09:08 07/11/2025",
@@ -72,7 +72,7 @@ export const activityLogs = [
       "Dạ vâng, 30 thùng sữa TH True Milk giao ngày mai ạ. Chị cho em xin địa chỉ giao hàng nhé?",
   },
   {
-    id: "LOG#00003",
+    id: "LOG00003",
     customerName: "Khách lẻ 03",
     zaloGroup: "Khách lẻ 03",
     date: "09:02 07/11/2025",
@@ -81,7 +81,7 @@ export const activityLogs = [
     responseContent: "Dạ vâng, chị muốn giao hàng đến địa chỉ nào ạ?",
   },
   {
-    id: "LOG#00002",
+    id: "LOG00002",
     customerName: "Khách lẻ 03",
     zaloGroup: "Khách lẻ 03",
     date: "08:45 07/11/2025",
@@ -92,7 +92,7 @@ export const activityLogs = [
       "Dạ em xác nhận đơn: 10 Lavie, 5 Aquafina, giao lúc 15h ngày 8/11 đến 88 Láng Hạ. Em cảm ơn chị ạ!",
   },
   {
-    id: "LOG#00001",
+    id: "LOG00001",
     customerName: "Khách lẻ 03",
     zaloGroup: "Khách lẻ 03",
     date: "08:15 07/11/2025",
@@ -102,7 +102,7 @@ export const activityLogs = [
     responseContent: "--",
   },
   {
-    id: "LOG#00040",
+    id: "LOG00040",
     customerName: "Anh Huy",
     zaloGroup: "Khách lẻ 04",
     date: "16:50 07/11/2025",
@@ -112,7 +112,7 @@ export const activityLogs = [
       "Dạ vâng, em đã giữ 3 thùng Lavie. Anh qua lấy lúc mấy giờ ạ?",
   },
   {
-    id: "LOG#00039",
+    id: "LOG00039",
     customerName: "Chị Linh",
     zaloGroup: "Khách lẻ 05",
     date: "16:30 07/11/2025",
@@ -123,7 +123,7 @@ export const activityLogs = [
       "Dạ chị ơi, em ghi nhận: 2 thùng sữa, 6 thùng nước, giao sáng mai. Em cần số điện thoại người nhận ạ.",
   },
   {
-    id: "LOG#00038",
+    id: "LOG00038",
     customerName: "Anh Sơn",
     zaloGroup: "Khách lẻ 01",
     date: "16:00 07/11/2025",
@@ -133,7 +133,7 @@ export const activityLogs = [
       "Dạ còn ạ. Lavie 330ml giá 8.500đ/chai, anh muốn lấy bao nhiêu ạ?",
   },
   {
-    id: "LOG#00037",
+    id: "LOG00037",
     customerName: "Chị Mai",
     zaloGroup: "Khách lẻ 06",
     date: "15:20 07/11/2025",
@@ -144,7 +144,7 @@ export const activityLogs = [
       "Dạ em nhận 15 thùng mì giao 22B Phố Huế sáng mai. Em confirm lại giờ cụ thể giúp ạ?",
   },
   {
-    id: "LOG#00036",
+    id: "LOG00036",
     customerName: "Anh Quân",
     zaloGroup: "Khách lẻ 02",
     date: "15:00 07/11/2025",
@@ -154,7 +154,7 @@ export const activityLogs = [
       "Dạ vâng, em đã hủy phần yêu cầu. Anh cần hoàn tiền hay không ạ?",
   },
   {
-    id: "LOG#00035",
+    id: "LOG00035",
     customerName: "Chị Hạnh",
     zaloGroup: "Khách lẻ 03",
     date: "14:45 07/11/2025",
@@ -164,7 +164,7 @@ export const activityLogs = [
       "Dạ em đã cập nhật địa chỉ và thêm 2 thùng Pepsi. Giao vào khung giờ nào ạ?",
   },
   {
-    id: "LOG#00034",
+    id: "LOG00034",
     customerName: "Anh Phúc",
     zaloGroup: "Khách lẻ 07",
     date: "14:20 07/11/2025",
@@ -174,7 +174,7 @@ export const activityLogs = [
       "Dạ em ghi nhận 40 thùng, giao trước 17h. Anh cho em xin mã kho hoặc tên người nhận ạ.",
   },
   {
-    id: "LOG#00033",
+    id: "LOG00033",
     customerName: "Chị Trang",
     zaloGroup: "Khách lẻ 05",
     date: "13:55 07/11/2025",
@@ -184,7 +184,7 @@ export const activityLogs = [
       "Dạ có ạ. Nếu đặt trên 100 thùng sẽ có chiết khấu 5%. Chị muốn báo giá cụ thể chứ ạ?",
   },
   {
-    id: "LOG#00032",
+    id: "LOG00032",
     customerName: "Anh Đức",
     zaloGroup: "Khách lẻ 08",
     date: "13:30 07/11/2025",
@@ -195,7 +195,7 @@ export const activityLogs = [
       "Dạ em chốt 12 két Tiger đến 77 Lý Thường Kiệt, liên hệ anh Nam khi giao ạ.",
   },
   {
-    id: "LOG#00031",
+    id: "LOG00031",
     customerName: "Chị Oanh",
     zaloGroup: "Khách lẻ 09",
     date: "13:05 07/11/2025",
@@ -205,7 +205,7 @@ export const activityLogs = [
       "Dạ em nhận đơn: 5 Lavie, 5 Aquafina, giao 18h. Em cần số điện thoại người nhận ạ.",
   },
   {
-    id: "LOG#00030",
+    id: "LOG00030",
     customerName: "Anh Long",
     zaloGroup: "Khách lẻ 01",
     date: "12:40 07/11/2025",
@@ -214,7 +214,7 @@ export const activityLogs = [
     responseContent: "Dạ em đã thêm 2 thùng nước ngọt vào đơn của anh ạ.",
   },
   {
-    id: "LOG#00029",
+    id: "LOG00029",
     customerName: "Chị Vy",
     zaloGroup: "Khách lẻ 10",
     date: "12:10 07/11/2025",
@@ -224,7 +224,7 @@ export const activityLogs = [
       "Dạ em nhận 3 thùng sữa, giao sau 14h. Chị cho em xin số điện thoại giao nhận ạ.",
   },
   {
-    id: "LOG#00028",
+    id: "LOG00028",
     customerName: "Anh Tùng",
     zaloGroup: "Khách lẻ 02",
     date: "11:50 07/11/2025",
@@ -234,7 +234,7 @@ export const activityLogs = [
       "Dạ được ạ. Phí ship tùy khu vực, dao động 25k-45k. Anh cho biết địa chỉ để em báo giá chính xác ạ.",
   },
   {
-    id: "LOG#00027",
+    id: "LOG00027",
     customerName: "Chị Phương",
     zaloGroup: "Khách lẻ 03",
     date: "11:30 07/11/2025",
@@ -244,7 +244,7 @@ export const activityLogs = [
       "Dạ em đã ghi nhận 20 thùng mì tôm, giao 9h sáng mai tại 99 Bà Triệu. Em cần số điện thoại người nhận ạ.",
   },
   {
-    id: "LOG#00026",
+    id: "LOG00026",
     customerName: "Anh Bình",
     zaloGroup: "Khách lẻ 04",
     date: "11:10 07/11/2025",
@@ -254,7 +254,7 @@ export const activityLogs = [
       "Dạ đơn hủy thành công. Nếu đã thu tiền, chúng em sẽ hoàn lại theo phương thức thanh toán của anh.",
   },
   {
-    id: "LOG#00025",
+    id: "LOG00025",
     customerName: "Chị Nga",
     zaloGroup: "Khách lẻ 05",
     date: "10:50 07/11/2025",
@@ -264,7 +264,7 @@ export const activityLogs = [
       "Dạ em chốt 8 thùng nước, giao 15h tới 57 Phố Huế. Em xin số điện thoại người nhận ạ.",
   },
   {
-    id: "LOG#00024",
+    id: "LOG00024",
     customerName: "Anh Khoa",
     zaloGroup: "Khách lẻ 06",
     date: "10:30 07/11/2025",
@@ -274,7 +274,7 @@ export const activityLogs = [
       "Dạ thường 12 tháng kể từ ngày sản xuất. Anh cần kiểm tra hạn cụ thể cho lô hàng không ạ?",
   },
   {
-    id: "LOG#00023",
+    id: "LOG00023",
     customerName: "Chị Hương",
     zaloGroup: "Khách lẻ 07",
     date: "10:10 07/11/2025",
@@ -285,7 +285,7 @@ export const activityLogs = [
       "Dạ em nhận 2 két, giao theo hướng dẫn. Em sẽ gọi trước khi tới ạ.",
   },
   {
-    id: "LOG#00022",
+    id: "LOG00022",
     customerName: "Anh Minh",
     zaloGroup: "Khách lẻ 08",
     date: "09:50 07/11/2025",
@@ -294,7 +294,7 @@ export const activityLogs = [
     responseContent: "Dạ em đã cập nhật: còn 4 thùng theo yêu cầu anh ạ.",
   },
   {
-    id: "LOG#00021",
+    id: "LOG00021",
     customerName: "Chị Lan",
     zaloGroup: "Khách lẻ 09",
     date: "09:35 07/11/2025",
@@ -305,7 +305,7 @@ export const activityLogs = [
       "Dạ em đã ghi nhận 10 thùng Pepsi, giao trong ngày. Em sẽ liên hệ trước khi giao ạ.",
   },
   {
-    id: "LOG#00020",
+    id: "LOG00020",
     customerName: "Anh Trường",
     zaloGroup: "Khách lẻ 10",
     date: "09:12 07/11/2025",
@@ -315,7 +315,7 @@ export const activityLogs = [
       "Dạ em ghi nhận 50 thùng giao kho A lúc 14h. Anh cho em tên người nhận và số điện thoại ạ.",
   },
   {
-    id: "LOG#00019",
+    id: "LOG00019",
     customerName: "Chị Hoa",
     zaloGroup: "Khách lẻ 01",
     date: "08:58 07/11/2025",
@@ -325,7 +325,7 @@ export const activityLogs = [
       "Dạ có thể ạ nhưng phát sinh phụ phí ngoài giờ. Chị có đồng ý chịu phí thêm không ạ?",
   },
   {
-    id: "LOG#00018",
+    id: "LOG00018",
     customerName: "Anh Vũ",
     zaloGroup: "Khách lẻ 02",
     date: "08:40 07/11/2025",
@@ -335,7 +335,7 @@ export const activityLogs = [
       "Dạ nhận đơn 100 thùng, chia 2 đợt 60/40. Anh cho em lịch giao cụ thể cho từng đợt ạ.",
   },
   {
-    id: "LOG#00017",
+    id: "LOG00017",
     customerName: "Chị Dung",
     zaloGroup: "Khách lẻ 03",
     date: "08:25 07/11/2025",
@@ -345,7 +345,7 @@ export const activityLogs = [
       "Dạ em chốt: 3 thùng nước, 2 thùng sữa, giao 10h sáng. Em xin số điện thoại người nhận ạ.",
   },
   {
-    id: "LOG#00016",
+    id: "LOG00016",
     customerName: "Anh Hải",
     zaloGroup: "Khách lẻ 04",
     date: "07:50 07/11/2025",
@@ -355,7 +355,7 @@ export const activityLogs = [
       "Dạ em đã thêm ghi chú giao cửa sau, nhân viên giao sẽ lưu ý ạ.",
   },
   {
-    id: "LOG#00015",
+    id: "LOG00015",
     customerName: "Chị Bé",
     zaloGroup: "Khách lẻ 05",
     date: "07:30 07/11/2025",
@@ -365,7 +365,7 @@ export const activityLogs = [
       "Dạ em nhận 6 Pepsi và 2 Lavie, ưu tiên giao sớm. Em sẽ báo lại khung giờ cụ thể ạ.",
   },
   {
-    id: "LOG#00014",
+    id: "LOG00014",
     customerName: "Anh Nam",
     zaloGroup: "Khách lẻ 06",
     date: "07:10 07/11/2025",
@@ -375,7 +375,7 @@ export const activityLogs = [
       "Dạ được ạ. Anh chuyển khoản theo thông tin công ty, gửi hình xác nhận giúp em nhé.",
   },
   {
-    id: "LOG#00013",
+    id: "LOG00013",
     customerName: "Chị Phúc",
     zaloGroup: "Khách lẻ 07",
     date: "06:50 07/11/2025",
@@ -386,7 +386,7 @@ export const activityLogs = [
       "Dạ em chốt 30 thùng, đã ghi chú hàng dễ vỡ và số liên hệ. Nhân viên giao sẽ cẩn thận ạ.",
   },
   {
-    id: "LOG#00012",
+    id: "LOG00012",
     customerName: "Anh Hoàng",
     zaloGroup: "Khách lẻ 08",
     date: "06:30 07/11/2025",
@@ -397,7 +397,7 @@ export const activityLogs = [
       "Dạ em đã chuyển yêu cầu, dự kiến giao trước 12h. Em sẽ thông báo khi có xác nhận từ kho.",
   },
   {
-    id: "LOG#00011",
+    id: "LOG00011",
     customerName: "Chị Tuyết",
     zaloGroup: "Khách lẻ 09",
     date: "06:10 07/11/2025",

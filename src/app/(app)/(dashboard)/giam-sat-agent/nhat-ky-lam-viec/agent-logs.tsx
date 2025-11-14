@@ -24,13 +24,11 @@ import { useState } from "react";
 import PaginationControl from "@/components/pagination-control";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { activityLogs } from "@/lib/mock_data/mock_agent_logs";
-
-
+import Link from "next/link";
 
 interface AgentLogsProps {
   page: number;
 }
-
 
 export default function AgentLogs({ page }: AgentLogsProps) {
   const [currentPage, setCurrentPage] = useState(page);
@@ -49,7 +47,7 @@ export default function AgentLogs({ page }: AgentLogsProps) {
   };
 
   return (
-    <>
+    <div className="flex-1 bg-background rounded-t-xl">
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-2 w-full">
           <div className="flex flex-wrap gap-2 w-full items-center justify-between">
@@ -104,7 +102,9 @@ export default function AgentLogs({ page }: AgentLogsProps) {
         <TableBody>
           {currentData.map((log, idx) => (
             <TableRow key={log.id}>
-              <TableCell className="text-center">{startIndex + idx + 1}</TableCell>
+              <TableCell className="text-center">
+                {startIndex + idx + 1}
+              </TableCell>
               <TableCell>{log.id}</TableCell>
               <TableCell>{log.customerName}</TableCell>
               <TableCell>{log.zaloGroup}</TableCell>
@@ -121,8 +121,14 @@ export default function AgentLogs({ page }: AgentLogsProps) {
                 </div>
               </TableCell>
               <TableCell className="sticky z-20 right-0 bg-background">
-                <Button variant="link" className="text-primary text-sm p-0">
-                  Xem chi tiết
+                <Button
+                  asChild
+                  variant="link"
+                  className="text-primary text-sm p-0"
+                >
+                  <Link href={`/giam-sat-agent/nhat-ky-lam-viec/${log.id}`}>
+                    Xem chi tiết
+                  </Link>
                 </Button>
               </TableCell>
             </TableRow>
@@ -157,6 +163,6 @@ export default function AgentLogs({ page }: AgentLogsProps) {
           onPageChange={setCurrentPage}
         />
       </div>
-    </>
+    </div>
   );
 }
