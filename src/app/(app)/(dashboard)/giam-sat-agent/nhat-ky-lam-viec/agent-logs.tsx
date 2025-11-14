@@ -117,7 +117,7 @@ export default function AgentLogs() {
             <TableHead>Mã đơn hàng</TableHead>
             <TableHead className="min-w-[200px]">Nội dung yêu cầu</TableHead>
             <TableHead className="min-w-[300px]">Nội dung phản hồi</TableHead>
-            <TableHead className="sticky z-20 right-0 bg-sidebar transition-shadow shadow-[-4px_0_8px_rgba(0,0,0,0.1)] border-l">
+            <TableHead className="sticky z-20 right-0 bg-sidebar">
               Hành động
             </TableHead>
           </TableRow>
@@ -141,7 +141,7 @@ export default function AgentLogs() {
                   {log.responseContent}
                 </div>
               </TableCell>
-              <TableCell className="sticky z-20 right-0 bg-background transition-shadow shadow-[-4px_0_8px_rgba(0,0,0,0.1)] border-l">
+              <TableCell className="sticky z-20 right-0 bg-background">
                 <Button variant="link" className="text-primary text-sm p-0">
                   Xem chi tiết
                 </Button>
