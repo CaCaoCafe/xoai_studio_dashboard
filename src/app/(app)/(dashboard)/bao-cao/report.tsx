@@ -57,60 +57,64 @@ export default function Report() {
   ];
 
   function ActivityChart() {
-    const [tab, setTab] = React.useState("tab0");
+    const [tab, setTab] = React.useState("tab1");
 
     return (
       <div className="bg-background rounded-lg p-4 ">
-        <h2 className="text-lg font-semibold mb-4">Biểu đồ hoạt động</h2>
+        <h2 className="text-lg font-semibold mb-4">Thống kê hiệu suất hệ thống</h2>
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="relative overflow-x-auto h-12">
             <TabsList className="absolute bg-transparent h-auto justify-start gap-4 p-0">
-              <TabsTrigger
-                value="tab0"
-                className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
-              >
-                {activityChartTabs[0].label}
-              </TabsTrigger>
               <TabsTrigger
                 value="tab1"
                 className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
               >
                 {activityChartTabs[1].label}
               </TabsTrigger>
+              <TabsTrigger
+                value="tab0"
+                className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+              >
+                {activityChartTabs[0].label}
+              </TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="tab0" className="mt-4 overflow-x-auto">
             <svg style={{ height: 0 }}>
               <defs>
-                <linearGradient id="gradientBar0" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ACA9FF" />
-                  <stop offset="100%" stopColor="#CDBCF5" />
+                <linearGradient id="gradientArea0" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ACA9FF" stopOpacity={1} />
+                  <stop offset="100%" stopColor="#CDBCF5" stopOpacity={1} />
                 </linearGradient>
               </defs>
             </svg>
             <ChartContainer
-              config={{ bar: { color: "#b4aaff" } }}
+              config={{ line: { color: "#b4aaff" } }}
               className="h-80 w-auto sm:w-full"
             >
-              <BarChart
+              <AreaChart
                 data={activityChartTabs[0].data}
                 margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
               >
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="label" />
                 <YAxis />
-                <Bar
+                <Area
+                  type="linear"
                   dataKey="value"
-                  name={activityChartTabs[0].label}
-                  fill="url(#gradientBar0)"
-                >
-                  <LabelList
-                    position="top"
-                    offset={8}
-                    className="fill-foreground"
-                    fontSize={12}
-                  />
-                </Bar>
-              </BarChart>
+                  stroke="#b4aaff"
+                  strokeWidth={2}
+                  fill="url(#gradientArea0)"
+                />
+                <Line
+                  type="linear"
+                  dataKey="value"
+                  stroke="#b4aaff"
+                  strokeWidth={2}
+                  dot={{ fill: "#b4aaff", r: 4 }}
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+              </AreaChart>
             </ChartContainer>
           </TabsContent>
           <TabsContent value="tab1" className="mt-4 overflow-x-auto">
