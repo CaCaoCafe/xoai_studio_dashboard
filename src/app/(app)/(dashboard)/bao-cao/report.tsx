@@ -330,7 +330,9 @@ export default function Report() {
         <ErrorStatisticsChart />
       </div>
 
-      <div className="mt-4 w-full md:pl-4 pb-6"></div>
+      <div className="mt-4 w-full md:pl-4 pb-6">
+        {/* line chart */}
+      </div>
     </>
   );
 }
