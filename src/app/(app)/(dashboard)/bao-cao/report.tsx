@@ -11,6 +11,10 @@ import {
   Pie,
   Cell,
   ResponsiveContainer,
+  LineChart,
+  Line,
+  Area,
+  AreaChart,
 } from "recharts";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import React from "react";
@@ -185,141 +189,210 @@ export default function Report() {
           <h2 className="text-lg font-semibold mb-4">
             Tỷ lệ lỗi theo nguyên nhân
           </h2>
-
-          <ChartContainer
-            config={{ pie: { color: "#8b7fff" } }}
-            className="w-full h-80"
-          >
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart margin={{ top: 30, right: 120, bottom: 30, left: 120 }}>
-                <Pie
-                  data={errorStatisticsTabs[0].data}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={70}
-                  outerRadius={90}
-                  paddingAngle={2}
-                  dataKey="value"
-                  label={({
-                    name,
-                    percent,
-                    cx,
-                    cy,
-                    midAngle,
-                    innerRadius,
-                    outerRadius,
-                  }) => {
-                    const RADIAN = Math.PI / 180;
-                    const radius = outerRadius + 40;
-                    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-                    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-                    const textAnchor = x > cx ? "start" : "end";
-
-                    const maxCharsPerLine = 20;
-                    const words = name.split(" ");
-                    const lines: string[] = [];
-                    let currentLine = "";
-
-                    words.forEach((word: string) => {
-                      if (
-                        (currentLine + " " + word).trim().length <=
-                        maxCharsPerLine
-                      ) {
-                        currentLine = (currentLine + " " + word).trim();
-                      } else {
-                        if (currentLine) lines.push(currentLine);
-                        currentLine = word;
-                      }
-                    });
-                    if (currentLine) lines.push(currentLine);
-
-                    return (
-                      <g>
-                        <text
-                          x={x}
-                          y={y - 8 - (lines.length - 1) * 6}
-                          textAnchor={textAnchor}
-                          fill="currentColor"
-                          fontSize="16"
-                          fontWeight="600"
-                        >
-                          {`${(percent * 100).toFixed(0)}%`}
-                        </text>
-                        {lines.map((line, idx) => (
-                          <text
-                            key={idx}
-                            x={x}
-                            y={y + 10 + idx * 14}
-                            textAnchor={textAnchor}
-                            fill="#999999"
-                            fontSize="12"
-                          >
-                            {line}
-                          </text>
-                        ))}
-                      </g>
-                    );
-                  }}
-                  labelLine={{
-                    stroke: "#999999",
-                    strokeWidth: 1,
-                  }}
+          <div className="overflow-x-auto">
+            <ChartContainer
+              config={{ pie: { color: "#8b7fff" } }}
+              className="h-80 w-auto sm:w-full"
+            >
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart
+                  margin={{ top: 30, right: 120, bottom: 30, left: 120 }}
                 >
-                  {(
-                    errorStatisticsTabs[0].data as Array<{
-                      name: string;
-                      value: number;
-                      color: string;
-                    }>
-                  ).map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-          </ChartContainer>
+                  <Pie
+                    data={errorStatisticsTabs[0].data}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={70}
+                    outerRadius={90}
+                    paddingAngle={2}
+                    dataKey="value"
+                    label={({
+                      name,
+                      percent,
+                      cx,
+                      cy,
+                      midAngle,
+                      innerRadius,
+                      outerRadius,
+                    }) => {
+                      const RADIAN = Math.PI / 180;
+                      const radius = outerRadius + 40;
+                      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+                      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+                      const textAnchor = x > cx ? "start" : "end";
+
+                      const maxCharsPerLine = 20;
+                      const words = name.split(" ");
+                      const lines: string[] = [];
+                      let currentLine = "";
+
+                      words.forEach((word: string) => {
+                        if (
+                          (currentLine + " " + word).trim().length <=
+                          maxCharsPerLine
+                        ) {
+                          currentLine = (currentLine + " " + word).trim();
+                        } else {
+                          if (currentLine) lines.push(currentLine);
+                          currentLine = word;
+                        }
+                      });
+                      if (currentLine) lines.push(currentLine);
+
+                      return (
+                        <g>
+                          <text
+                            x={x}
+                            y={y - 8 - (lines.length - 1) * 6}
+                            textAnchor={textAnchor}
+                            fill="currentColor"
+                            fontSize="16"
+                            fontWeight="600"
+                          >
+                            {`${(percent * 100).toFixed(0)}%`}
+                          </text>
+                          {lines.map((line, idx) => (
+                            <text
+                              key={idx}
+                              x={x}
+                              y={y + 10 + idx * 14}
+                              textAnchor={textAnchor}
+                              fill="#999999"
+                              fontSize="12"
+                            >
+                              {line}
+                            </text>
+                          ))}
+                        </g>
+                      );
+                    }}
+                    labelLine={{
+                      stroke: "#999999",
+                      strokeWidth: 1,
+                    }}
+                  >
+                    {(
+                      errorStatisticsTabs[0].data as Array<{
+                        name: string;
+                        value: number;
+                        color: string;
+                      }>
+                    ).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ResponsiveContainer>
+            </ChartContainer>
+          </div>
         </div>
 
         <div className="bg-background rounded-lg p-4">
           <h2 className="text-lg font-semibold mb-4">Thống kê lỗi</h2>
 
+          <div className="overflow-x-auto">
+            <svg style={{ height: 0 }}>
+              <defs>
+                <linearGradient id="gradientBar2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FF9945" />
+                  <stop offset="100%" stopColor="#F8D4B7" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <ChartContainer
+              config={{ bar: { color: "#ff9f43" } }}
+              className="h-80 w-auto sm:w-full"
+            >
+              <BarChart
+                data={errorStatisticsTabs[1].data}
+                margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="label" />
+                <YAxis />
+                <Bar
+                  dataKey="value"
+                  name={errorStatisticsTabs[1].label}
+                  fill="url(#gradientBar2)"
+                >
+                  <LabelList
+                    position="top"
+                    offset={8}
+                    className="fill-foreground"
+                    fontSize={12}
+                  />
+                </Bar>
+              </BarChart>
+            </ChartContainer>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const successRateData = [
+    { label: "30/10", value: 80 },
+    { label: "31/10", value: 85 },
+    { label: "01/11", value: 95 },
+    { label: "02/11", value: 97 },
+    { label: "03/11", value: 92 },
+    { label: "04/11", value: 95 },
+    { label: "05/11", value: 100 },
+  ];
+
+  function SuccessRateChart() {
+    return (
+      <div className="bg-background rounded-lg p-4">
+        <h2 className="text-lg font-semibold mb-4">
+          Tỉ lệ xử lý thành công theo ngày
+        </h2>
+
+        <div className="overflow-x-auto">
           <svg style={{ height: 0 }}>
             <defs>
-              <linearGradient id="gradientBar2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FF9945" />
-                <stop offset="100%" stopColor="#F8D4B7" />
+              <linearGradient id="gradientArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#6EE7B7" stopOpacity={0.4} />
+                <stop offset="100%" stopColor="#6EE7B7" stopOpacity={0.05} />
               </linearGradient>
             </defs>
           </svg>
+
           <ChartContainer
-            config={{ bar: { color: "#ff9f43" } }}
+            config={{ line: { color: "#10b981" } }}
             className="h-80 w-auto sm:w-full"
           >
-            <BarChart
-              data={errorStatisticsTabs[1].data}
+            <AreaChart
+              data={successRateData}
               margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
             >
-              <CartesianGrid strokeDasharray="3 3" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="label" />
-              <YAxis />
-              <Bar
+              <YAxis
+                domain={[0, 100]}
+                ticks={[0, 20, 40, 60, 80, 100]}
+                tickFormatter={(value) => `${value}%`}
+              />
+              <Area
+                type="monotone"
                 dataKey="value"
-                name={errorStatisticsTabs[1].label}
-                fill="url(#gradientBar2)"
-              >
-                <LabelList
-                  position="top"
-                  offset={8}
-                  className="fill-foreground"
-                  fontSize={12}
-                />
-              </Bar>
-            </BarChart>
+                stroke="#10b981"
+                strokeWidth={2}
+                fill="url(#gradientArea)"
+              />
+              <Line
+                type="monotone"
+                dataKey="value"
+                stroke="#10b981"
+                strokeWidth={2}
+                dot={{ fill: "#10b981", r: 4 }}
+              />
+            </AreaChart>
           </ChartContainer>
         </div>
       </div>
     );
   }
+
   return (
     <>
       <div className="w-full md:pl-4">
@@ -331,7 +404,7 @@ export default function Report() {
       </div>
 
       <div className="mt-4 w-full md:pl-4 pb-6">
-        {/* line chart */}
+        <SuccessRateChart />
       </div>
     </>
   );
