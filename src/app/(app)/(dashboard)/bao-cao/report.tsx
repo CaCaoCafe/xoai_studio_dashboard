@@ -27,18 +27,18 @@ import {
 export default function Report() {
   const activityChartTabs = [
     {
-      label: "Số lượng tin nhắn đã xử lý",
+      label: "Số lượng khách hàng tiếp cận",
       data: [
-        { label: "30/10", value: 8500 },
-        { label: "31/10", value: 6000 },
-        { label: "01/11", value: 3800 },
-        { label: "02/11", value: 12000 },
-        { label: "03/11", value: 1500 },
-        { label: "04/11", value: 3000 },
-        { label: "05/11", value: 6000 },
+        { label: "30/10", value: 27 },
+        { label: "31/10", value: 20 },
+        { label: "01/11", value: 13 },
+        { label: "02/11", value: 35 },
+        { label: "03/11", value: 8 },
+        { label: "04/11", value: 13 },
+        { label: "05/11", value: 20 },
       ],
-      unit: "Tin nhắn",
-      max: 12000,
+      unit: "Khách hàng",
+      max: 40,
     },
     {
       label: "Số lượng đơn hàng đã tạo",
@@ -54,17 +54,39 @@ export default function Report() {
       unit: "Đơn hàng",
       max: 110,
     },
+    {
+      label: "Số lượng tin nhắn đã xử lý",
+      data: [
+        { label: "30/10", value: 8500 },
+        { label: "31/10", value: 6000 },
+        { label: "01/11", value: 3800 },
+        { label: "02/11", value: 12000 },
+        { label: "03/11", value: 1500 },
+        { label: "04/11", value: 3000 },
+        { label: "05/11", value: 6000 },
+      ],
+      unit: "Tin nhắn",
+      max: 12000,
+    },
   ];
 
   function ActivityChart() {
-    const [tab, setTab] = React.useState("tab1");
+    const [tab, setTab] = React.useState("tab0");
 
     return (
       <div className="bg-background rounded-lg p-4 ">
-        <h2 className="text-lg font-semibold mb-4">Thống kê hiệu suất hệ thống</h2>
+        <h2 className="text-lg font-semibold mb-4">
+          Thống kê hiệu suất hệ thống
+        </h2>
         <Tabs value={tab} onValueChange={setTab} className="w-full">
           <div className="relative overflow-x-auto h-12">
             <TabsList className="absolute bg-transparent h-auto justify-start gap-4 p-0">
+              <TabsTrigger
+                value="tab0"
+                className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
+              >
+                {activityChartTabs[0].label}
+              </TabsTrigger>
               <TabsTrigger
                 value="tab1"
                 className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
@@ -72,49 +94,45 @@ export default function Report() {
                 {activityChartTabs[1].label}
               </TabsTrigger>
               <TabsTrigger
-                value="tab0"
+                value="tab2"
                 className="bg-transparent text-muted-foreground data-[state=active]:text-primary data-[state=active]:shadow-[inset_0_-3px_0_0_var(--color-primary)] rounded-none px-0 py-2 font-normal text-sm focus-visible:ring-0 focus-visible:outline-none"
               >
-                {activityChartTabs[0].label}
+                {activityChartTabs[2].label}
               </TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="tab0" className="mt-4 overflow-x-auto">
             <svg style={{ height: 0 }}>
               <defs>
-                <linearGradient id="gradientArea0" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#ACA9FF" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#CDBCF5" stopOpacity={1} />
+                <linearGradient id="gradientBar0" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ACA9FF" />
+                  <stop offset="100%" stopColor="#CDBCF5" />
                 </linearGradient>
               </defs>
             </svg>
             <ChartContainer
-              config={{ line: { color: "#b4aaff" } }}
+              config={{ bar: { color: "#b4aaff" } }}
               className="h-80 w-auto sm:w-full"
             >
-              <AreaChart
+              <BarChart
                 data={activityChartTabs[0].data}
                 margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="label" />
                 <YAxis />
-                <Area
-                  type="linear"
+                <Bar
                   dataKey="value"
-                  stroke="#b4aaff"
-                  strokeWidth={2}
-                  fill="url(#gradientArea0)"
-                />
-                <Line
-                  type="linear"
-                  dataKey="value"
-                  stroke="#b4aaff"
-                  strokeWidth={2}
-                  dot={{ fill: "#b4aaff", r: 4 }}
-                />
-                <ChartTooltip content={<ChartTooltipContent />} />
-              </AreaChart>
+                  name={activityChartTabs[0].label}
+                  fill="url(#gradientBar0)"
+                >
+                  <LabelList
+                    position="top"
+                    offset={8}
+                    className="fill-foreground"
+                    fontSize={12}
+                  />
+                </Bar>
+              </BarChart>
             </ChartContainer>
           </TabsContent>
           <TabsContent value="tab1" className="mt-4 overflow-x-auto">
@@ -149,6 +167,44 @@ export default function Report() {
                   />
                 </Bar>
               </BarChart>
+            </ChartContainer>
+          </TabsContent>
+          <TabsContent value="tab2" className="mt-4 overflow-x-auto">
+            <svg style={{ height: 0 }}>
+              <defs>
+                <linearGradient id="gradientArea2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#ACA9FF" stopOpacity={1} />
+                  <stop offset="100%" stopColor="#CDBCF5" stopOpacity={1} />
+                </linearGradient>
+              </defs>
+            </svg>
+            <ChartContainer
+              config={{ line: { color: "#b4aaff" } }}
+              className="h-80 w-auto sm:w-full"
+            >
+              <AreaChart
+                data={activityChartTabs[2].data}
+                margin={{ top: 20, right: 20, left: 10, bottom: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="label" />
+                <YAxis />
+                <Area
+                  type="linear"
+                  dataKey="value"
+                  stroke="#b4aaff"
+                  strokeWidth={2}
+                  fill="url(#gradientArea2)"
+                />
+                <Line
+                  type="linear"
+                  dataKey="value"
+                  stroke="#b4aaff"
+                  strokeWidth={2}
+                  dot={{ fill: "#b4aaff", r: 4 }}
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+              </AreaChart>
             </ChartContainer>
           </TabsContent>
         </Tabs>
