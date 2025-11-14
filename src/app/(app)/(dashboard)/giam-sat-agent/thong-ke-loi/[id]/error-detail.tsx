@@ -87,7 +87,7 @@ export default function ErrorDetail({ id }: ErrorDetailProps) {
           <div className="flex flex-col gap-2 flex-1">
             <span className="font-medium">Trạng thái khết nối Zalo:</span>
             <span className="bg-[#0000000D] px-3 py-4 rounded-md border flex items-center gap-2">
-              {getZaloBadgeIcon(error?.zaloStatusCode!)}
+              {getZaloBadgeIcon(error?.zaloStatusCode || "")}
               {error?.zaloConnectionStatus}
             </span>
           </div>
