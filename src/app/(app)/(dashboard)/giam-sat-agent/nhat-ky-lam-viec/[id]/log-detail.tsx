@@ -250,7 +250,7 @@ export default function LogDetail({ id }: LogDetailProps) {
                 <div className="flex flex-col gap-1">
                   <p className="font-medium text-primary">Kết quả chưa xử lý</p>
                   <span className="bg-[#0000000D] px-3 py-4 rounded-md border">
-                    “item”: mỳ tôm, “location”: -1, "delivery_date”: -1,
+                    “item”: mỳ tôm, “location”: -1, “delivery_date”: -1,
                     “quantity”: 25, “unit”: thùng
                   </span>
                 </div>
@@ -272,7 +272,7 @@ export default function LogDetail({ id }: LogDetailProps) {
                 <div className="flex flex-col gap-1">
                   <p className="font-medium text-primary">Nội dung yêu cầu</p>
                   <span className="bg-[#0000000D] px-3 py-4 rounded-md border">
-                    “item”: mỳ tôm, “location”: -1, "delivery_date”: -1,
+                    “item”: mỳ tôm, “location”: -1, “delivery_date”: -1,
                     “quantity”: 25, “unit”: thùng
                   </span>
                 </div>
@@ -326,7 +326,7 @@ export default function LogDetail({ id }: LogDetailProps) {
                   {/* <p className="font-medium text-primary">Tổng hợp yêu cầu:</p> */}
                   <span className="bg-[#0000000D] px-3 py-4 rounded-md border">
                     Cho anh đặt 25 thùng mỳ tôm, “item”: mỳ tôm, “location”: -1,
-                    "delivery_date”: -1, “quantity”: 25, “unit”: thùng, “bia hà
+                    “delivery_date”: -1, “quantity”: 25, “unit”: thùng, “bia hà
                     nội” có sẵn 20 sản phẩm. Đủ cho yêu cầu 2.
                   </span>
                 </div>
