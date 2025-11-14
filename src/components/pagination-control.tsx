@@ -84,7 +84,7 @@ export default function PaginationControl({
   const pageNumbers = getPageNumbers();
 
   return (
-    <Pagination className="justify-end">
+    <Pagination className="w-fit justify-end mx-0">
       <PaginationContent>
         <PaginationPrevious
           onClick={() => handlePageChange(currentPage - 1)}

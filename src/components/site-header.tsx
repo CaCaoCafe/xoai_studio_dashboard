@@ -66,7 +66,8 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300 bg-background"
+        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300 bg-background",
+        "shadow"
       )}
     >
       {/* Logo */}
@@ -91,7 +92,9 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
               asChild
               className={cn(
                 "text-sm w-fit px-2 text-inherit capitalize",
-                pathName === item.href && "text-primary"
+                (item.href === "/"
+                  ? pathName === "/"
+                  : pathName.startsWith(item.href)) && "text-primary"
               )}
               variant="link"
             >
