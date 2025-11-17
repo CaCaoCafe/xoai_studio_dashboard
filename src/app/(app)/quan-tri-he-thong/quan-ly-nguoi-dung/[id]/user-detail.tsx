@@ -237,7 +237,7 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
               variant="outline"
             >
               <a
-                href={`/quan-ly-nguoi-dung/${id}/sua-thong-tin`}
+                href={`/quan-tri-he-thong/quan-ly-nguoi-dung/${id}/sua-thong-tin`}
                 className="flex items-center gap-2"
               >
                 <Pencil />

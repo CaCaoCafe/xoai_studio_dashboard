@@ -3,7 +3,6 @@
 import * as React from "react";
 import Image from "next/image";
 import SenVang from "#/senvang-logo.png";
-import SenVangFull from "#/victorycons-logo.png";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -20,6 +19,7 @@ import {
 import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { LockIcon, LogOut } from "lucide-react";
+import { useIsMounted } from "usehooks-ts";
 
 const navigationItems = [
   { href: "/", label: "Tổng quan", type: "link", isExternal: false },
@@ -36,7 +36,7 @@ const navigationItems = [
     isExternal: false,
   },
   {
-    href: "/quan-ly-nguoi-dung",
+    href: "/quan-tri-he-thong/tong-quan",
     label: "Quản trị hệ thống",
     type: "link",
     isExternal: false,
@@ -49,7 +49,9 @@ interface SiteHeaderProps {
 
 export default function SiteHeader({ user }: SiteHeaderProps) {
   const pathName = usePathname();
+  console.log("Pathname:", pathName);
   const router = useRouter();
+  const isMounted = useIsMounted();
 
   // const { setTheme, resolvedTheme } = useTheme();
 
@@ -86,15 +88,21 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       {/* Navigation Links */}
       <div className="hidden lg:flex items-center gap-3">
         {navigationItems.map((item) => {
+          const baseRoute =
+            item.href === "/" ? "/" : "/" + item.href.split("/")[1];
+          const isActive =
+            isMounted() &&
+            (item.href === "/"
+              ? pathName === "/"
+              : pathName.startsWith(baseRoute));
+
           return (
             <Button
               key={item.label}
               asChild
               className={cn(
                 "text-sm w-fit px-2 text-inherit capitalize",
-                (item.href === "/"
-                  ? pathName === "/"
-                  : pathName.startsWith(item.href)) && "text-primary"
+                isActive && "text-primary"
               )}
               variant="link"
             >

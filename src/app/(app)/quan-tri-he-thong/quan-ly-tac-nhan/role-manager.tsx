@@ -43,7 +43,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    router.push(`/quan-ly-tac-nhan?trang=${newPage}`);
+    router.push(`/quan-tri-he-thong/quan-ly-tac-nhan?trang=${newPage}`);
   };
   return (
     <>
@@ -51,7 +51,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Danh sách tác nhân đã tạo</h1>
           <Button asChild>
-            <a href="/quan-ly-tac-nhan/tao-tac-nhan">
+            <a href="/quan-tri-he-thong/quan-ly-tac-nhan/tao-tac-nhan">
               <Plus />
               Tạo tác nhân mới
             </a>
@@ -100,7 +100,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
               <TableRow
                 key={role.id}
                 onClick={() =>
-                  router.push(`/quan-ly-tac-nhan/${role.id}/chinh-sua`)
+                  router.push(`/quan-tri-he-thong/quan-ly-tac-nhan/${role.id}/chinh-sua`)
                 }
               >
                 <TableCell className="text-center font-medium">

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import { Loader2, MoveLeft, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,28 +25,14 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import {
-  getTacNhanById,
-  updateTacNhan,
-  assignQuyenHantoTacNhan,
-  deleteTacNhan,
-} from "@/lib/data/tac-nhan";
+import { createTacNhan, assignQuyenHantoTacNhan } from "@/lib/data/tac-nhan";
 import { getAllPermissions, QuyenHan } from "@/lib/data/quyen-han";
 import useSWR from "swr";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/error-message";
 import { useRouter } from "next/navigation";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
-const updateRoleSchema = z.object({
+const createRoleSchema = z.object({
   ten: z
     .string()
     .trim()
@@ -61,26 +47,16 @@ const updateRoleSchema = z.object({
   quyen_han_ids: z.array(z.string()).min(1, "Vui lòng chọn ít nhất 1 quyền"),
 });
 
-type UpdateRoleValues = z.infer<typeof updateRoleSchema>;
+type CreateRoleValues = z.infer<typeof createRoleSchema>;
 
-interface RoleEditorProps {
-  id: string;
-}
-
-export default function RoleEditor({ id }: RoleEditorProps) {
+export default function CreateRolePage() {
   const router = useRouter();
   const [searchPermission, setSearchPermission] = useState("");
-  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
-  const { data, error, isLoading, mutate } = useSWR(
-    ["tac-nhan", id],
-    ([, id]) => getTacNhanById(id),
-    {
-      revalidateOnFocus: false,
-      shouldRetryOnError: false,
-    }
-  );
+  const form = useForm<CreateRoleValues>({
+    resolver: zodResolver(createRoleSchema),
+    defaultValues: { ten: "", mo_ta: "", quyen_han_ids: [] },
+  });
 
   const {
     data: allPerms,
@@ -91,36 +67,20 @@ export default function RoleEditor({ id }: RoleEditorProps) {
     shouldRetryOnError: false,
   });
 
-  const form = useForm<UpdateRoleValues>({
-    resolver: zodResolver(updateRoleSchema),
-    defaultValues: { ten: "", mo_ta: "", quyen_han_ids: [] },
-  });
-
-  // Pre-fill form when data is loaded
-  useEffect(() => {
-    if (data) {
-      form.reset({
-        ten: data.ten || "",
-        mo_ta: data.mo_ta || "",
-        quyen_han_ids: data.quyen_han?.map((p) => p.id) || [],
-      });
-    }
-  }, [data, form]);
-
-  const onSubmit = async (values: UpdateRoleValues) => {
+  const onSubmit = async (values: CreateRoleValues) => {
     const ten = values.ten.trim();
     const mo_ta = values.mo_ta?.toString().trim();
     const quyen_han_ids = values.quyen_han_ids ?? [];
     try {
-      await updateTacNhan(id, {
+      const created = await createTacNhan({
         ten,
         mo_ta: mo_ta ? mo_ta : undefined,
       });
-      await assignQuyenHantoTacNhan(id, { quyen_han_ids });
-      toast.success("Cập nhật tác nhân thành công!");
+      await assignQuyenHantoTacNhan(created.id, { quyen_han_ids });
+      toast.success("Tạo tác nhân thành công!");
 
-      await mutate();
-      router.push("/quan-ly-tac-nhan");
+      form.reset();
+      router.push("/quan-tri-he-thong/quan-ly-tac-nhan");
     } catch (err: any) {
       const message = getErrorMessage(
         err?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
@@ -128,70 +88,26 @@ export default function RoleEditor({ id }: RoleEditorProps) {
       toast.error(message);
     }
   };
-
-  const handleDelete = async () => {
-    setIsDeleting(true);
-    try {
-      await deleteTacNhan(id);
-      toast.success("Xóa tác nhân thành công!");
-      router.push("/quan-ly-tac-nhan");
-    } catch (err: any) {
-      const message = getErrorMessage(
-        err?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."
-      );
-      toast.error(message);
-    } finally {
-      setIsDeleting(false);
-      setIsConfirmDeleteOpen(false);
-    }
-  };
-
-  if (error) {
-    return (
-      <div className="h-full flex gap-2 items-center justify-center">
-        <span className="text-lg">
-          {getErrorMessage(
-            (error as any)?.response?.data?.detail ||
-              "Có lỗi xảy ra, vui lòng thử lại."
-          )}
-        </span>
-      </div>
-    );
-  }
-
-  if (isLoading || !data) {
-    return (
-      <div className="h-full flex gap-2 items-center justify-center">
-        <Loader2 className="animate-spin" />
-        <span className="text-lg">Đang tải dữ liệu...</span>
-      </div>
-    );
-  }
 
   return (
     <>
-      <SitebarHeader showTrigger={false} className="border-none">
+      <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="flex flex-col md:flex-row gap-1 w-full justify-between">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
               <Button variant="ghost" size="icon" asChild>
-                <a href="/quan-ly-tac-nhan">
+                <a href=".">
                   <MoveLeft className="size-5" />
                 </a>
               </Button>
               <h1 className="text-xl font-medium line-clamp-1">
-                Chỉnh sửa tác nhân
+                Tạo tác nhân mới
               </h1>
             </div>
             <div className="flex flex-wrap items-center gap-2 justify-end">
-              <Button
-                variant="outline"
-                className="border-primary text-primary"
-                onClick={() => setIsConfirmDeleteOpen(true)}
-                disabled={form.formState.isSubmitting}
-              >
-                Xóa tác nhân
+              <Button variant="outline" className="border-[#0000003B]" asChild>
+                <a href=".">Hủy bỏ</a>
               </Button>
               <Button
                 onClick={() => {
@@ -200,7 +116,7 @@ export default function RoleEditor({ id }: RoleEditorProps) {
                 disabled={form.formState.isSubmitting}
               >
                 {form.formState.isSubmitting && <Spinner />}
-                {form.formState.isSubmitting ? "Đang xử lý..." : "Lưu thay đổi"}
+                {form.formState.isSubmitting ? "Đang tạo..." : "Tạo tác nhân"}
               </Button>
             </div>
           </div>
@@ -259,6 +175,7 @@ export default function RoleEditor({ id }: RoleEditorProps) {
                 render={({ field }) => (
                   <FormItem className="gap-1">
                     <FormLabel>Quyền hạn</FormLabel>
+                    <FormMessage />
                     <div className="w-full">
                       {/* Select all header */}
                       {(() => {
@@ -416,7 +333,6 @@ export default function RoleEditor({ id }: RoleEditorProps) {
                           })()}
                       </div>
                     </div>
-                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -424,38 +340,6 @@ export default function RoleEditor({ id }: RoleEditorProps) {
           </Form>
         </div>
       </div>
-
-      <Dialog
-        open={isConfirmDeleteOpen}
-        onOpenChange={(open) => setIsConfirmDeleteOpen(open)}
-      >
-        <DialogContent className="sm:max-w-[480px]">
-          <DialogHeader>
-            <DialogTitle className="text-primary text-2xl">
-              Thông báo
-            </DialogTitle>
-            <DialogDescription>
-              Bạn có chắc chắn muốn xóa tác nhân này không?
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="pt-2">
-            <DialogClose asChild>
-              <Button variant="outline">Hủy</Button>
-            </DialogClose>
-            <Button onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? (
-                <>
-                  <Spinner />
-                  Đang xử lý...
-                </>
-              ) : (
-                <>Xóa tác nhân</>
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

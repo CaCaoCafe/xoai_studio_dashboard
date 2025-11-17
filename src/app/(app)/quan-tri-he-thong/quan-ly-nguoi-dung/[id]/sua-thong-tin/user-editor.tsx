@@ -91,8 +91,8 @@ export default function UserEditor({ id }: UserEditorProps) {
       await updateUser(id, payload);
       toast.success("Cập nhật thông tin thành công");
       // mutate();
-      router.push(`/quan-ly-nguoi-dung/${id}`);
-      // window.location.href = `/quan-ly-nguoi-dung/${id}`;
+      router.push(`/quan-tri-he-thong/quan-ly-nguoi-dung/${id}`);
+      // window.location.href = `/quan-tri-he-thong/quan-ly-nguoi-dung/${id}`;
     } catch (e: any) {
       const message = getErrorMessage(
         e.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại."

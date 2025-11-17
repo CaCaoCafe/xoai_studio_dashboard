@@ -45,7 +45,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    router.push(`/quan-ly-nguoi-dung?trang=${newPage}`);
+    router.push(`/quan-tri-he-thong/quan-ly-nguoi-dung?trang=${newPage}`);
   };
 
   return (
@@ -55,7 +55,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           <h1 className="text-xl font-medium">Quản lý người dùng</h1>
           <div className="flex flex-wrap items-center gap-2 justify-end">
             <Button asChild>
-              <Link href="/quan-ly-nguoi-dung/tao-moi">
+              <Link href="/quan-tri-he-thong/quan-ly-nguoi-dung/tao-moi">
                 <Plus />
                 Thêm người dùng mới
               </Link>
@@ -112,7 +112,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                   key={nguoi.id}
                   className="hover:bg-muted/50"
                   onClick={() => {
-                    router.push(`/quan-ly-nguoi-dung/${nguoi.id}`);
+                    router.push(`/quan-tri-he-thong/quan-ly-nguoi-dung/${nguoi.id}`);
                   }}
                 >
                   <TableCell className="text-center">{rowIndex}</TableCell>

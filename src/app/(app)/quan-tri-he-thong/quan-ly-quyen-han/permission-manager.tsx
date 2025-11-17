@@ -81,7 +81,7 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    router.push(`/quan-ly-quyen-han?trang=${newPage}`);
+    router.push(`/quan-tri-he-thong/quan-ly-quyen-han?trang=${newPage}`);
   };
 
   const handleCreatePerm = async (values: CreatePermValues) => {

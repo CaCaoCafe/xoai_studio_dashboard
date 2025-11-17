@@ -76,7 +76,7 @@ export default function AgenciesManager({ page }: AgenciesManagerProps) {
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    router.push(`/quan-ly-phong-ban?trang=${newPage}`);
+    router.push(`/quan-tri-he-thong/quan-ly-phong-ban?trang=${newPage}`);
   };
 
   // Validation schema for create agency
