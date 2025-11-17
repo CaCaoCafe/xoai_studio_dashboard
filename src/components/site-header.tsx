@@ -5,7 +5,7 @@ import Image from "next/image";
 import SenVang from "#/senvang-logo.png";
 import { Button } from "./ui/button";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -19,10 +19,14 @@ import {
 import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { LockIcon, LogOut } from "lucide-react";
-import { useIsMounted } from "usehooks-ts";
 
 const navigationItems = [
-  { href: "/", label: "Tổng quan", type: "link", isExternal: false },
+  {
+    href: "/",
+    label: "Tổng quan",
+    type: "link",
+    isExternal: false,
+  },
   {
     href: "/giam-sat-agent",
     label: "Giám sát Agent",
@@ -48,16 +52,7 @@ interface SiteHeaderProps {
 }
 
 export default function SiteHeader({ user }: SiteHeaderProps) {
-  const pathName = usePathname();
-  console.log("Pathname:", pathName);
   const router = useRouter();
-  const isMounted = useIsMounted();
-
-  // const { setTheme, resolvedTheme } = useTheme();
-
-  // const toggleTheme = React.useCallback(() => {
-  //   setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  // }, [resolvedTheme, setTheme]);
 
   const handleLogout = async () => {
     await fetch("/api/logout", { method: "POST" });
@@ -88,22 +83,11 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       {/* Navigation Links */}
       <div className="hidden lg:flex items-center gap-3">
         {navigationItems.map((item) => {
-          const baseRoute =
-            item.href === "/" ? "/" : "/" + item.href.split("/")[1];
-          const isActive =
-            isMounted() &&
-            (item.href === "/"
-              ? pathName === "/"
-              : pathName.startsWith(baseRoute));
-
           return (
             <Button
               key={item.label}
               asChild
-              className={cn(
-                "text-sm w-fit px-2 text-inherit capitalize",
-                isActive && "text-primary"
-              )}
+              className="text-sm w-fit px-2 text-inherit capitalize hover:text-primary"
               variant="link"
             >
               <Link
