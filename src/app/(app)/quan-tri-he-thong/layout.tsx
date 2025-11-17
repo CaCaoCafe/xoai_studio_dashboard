@@ -11,8 +11,8 @@ export default function HomeLayout({
   return (
     <DashboardProvider>
       <AppSidebar variant="inset" />
-      <SidebarInset className="shadow-none! flex flex-row gap-4 bg-sidebar pl-2 pr-4">
-        <div className="@container/main flex flex-1 flex-col bg-background rounded-xl">
+      <SidebarInset className="shadow-none! flex flex-row gap-4 bg-sidebar md:mr-4 mt-2! md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-4 md:rounded-t-xl">
+        <div className="@container/main flex flex-1 flex-col md:rounded-xl">
           {children}
         </div>
       </SidebarInset>
