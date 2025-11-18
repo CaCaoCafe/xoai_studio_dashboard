@@ -173,7 +173,7 @@ export default function UserEditor({ id }: UserEditorProps) {
                     <FormControl>
                       <Input
                         placeholder="Họ và tên"
-                        className="rounded md:h-12 border-[#0000003B]"
+                        className="md:h-12 border-[#0000003B]"
                         {...field}
                       />
                     </FormControl>
@@ -193,7 +193,7 @@ export default function UserEditor({ id }: UserEditorProps) {
                       defaultValue={data?.gioi_tinh || undefined}
                     >
                       <FormControl>
-                        <SelectTrigger className="w-full md:h-12! rounded border-[#0000003B]">
+                        <SelectTrigger className="w-full md:h-12! border-[#0000003B]">
                           <SelectValue placeholder="Giới tính" />
                         </SelectTrigger>
                       </FormControl>
@@ -216,7 +216,7 @@ export default function UserEditor({ id }: UserEditorProps) {
                     <FormControl>
                       <Input
                         placeholder="Chức vụ"
-                        className="rounded md:h-12 border-[#0000003B]"
+                        className="md:h-12 border-[#0000003B]"
                         {...field}
                       />
                     </FormControl>

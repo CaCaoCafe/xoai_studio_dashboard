@@ -141,7 +141,7 @@ export default function CreateUserPage() {
                     <FormControl>
                       <Input
                         placeholder="Email"
-                        className="rounded md:h-12 border-[#0000003B]"
+                        className="md:h-12 border-[#0000003B]"
                         {...field}
                       />
                     </FormControl>
@@ -157,7 +157,7 @@ export default function CreateUserPage() {
                   <FormItem className="gap-1">
                     <FormLabel>Mật khẩu</FormLabel>
                     <FormControl>
-                      <InputGroup className="rounded md:h-12 border-[#0000003B]">
+                      <InputGroup className="md:h-12 border-[#0000003B]">
                         <InputGroupInput
                           placeholder="Mật khẩu"
                           type={showPassword ? "text" : "password"}
@@ -196,7 +196,7 @@ export default function CreateUserPage() {
                     <FormControl>
                       <Input
                         placeholder="Họ và tên"
-                        className="rounded md:h-12 border-[#0000003B]"
+                        className="md:h-12 border-[#0000003B]"
                         {...field}
                       />
                     </FormControl>
@@ -215,7 +215,7 @@ export default function CreateUserPage() {
                         onValueChange={field.onChange}
                         value={field.value}
                       >
-                        <SelectTrigger className="w-full md:h-12! rounded border-[#0000003B]">
+                        <SelectTrigger className="w-full md:h-12! border-[#0000003B]">
                           <SelectValue placeholder="Giới tính" />
                         </SelectTrigger>
                         <SelectContent>
@@ -238,7 +238,7 @@ export default function CreateUserPage() {
                     <FormControl>
                       <Input
                         placeholder="Chức vụ"
-                        className="rounded md:h-12 border-[#0000003B]"
+                        className="md:h-12 border-[#0000003B]"
                         {...field}
                       />
                     </FormControl>
