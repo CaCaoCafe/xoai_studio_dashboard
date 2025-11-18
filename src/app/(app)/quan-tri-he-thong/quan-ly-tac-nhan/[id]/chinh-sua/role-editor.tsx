@@ -148,7 +148,7 @@ export default function RoleEditor({ id }: RoleEditorProps) {
 
   if (error) {
     return (
-      <div className="h-full flex gap-2 items-center justify-center">
+      <div className="h-full flex gap-2 items-center justify-center bg-background rounded-t-xl">
         <span className="text-lg">
           {getErrorMessage(
             (error as any)?.response?.data?.detail ||
@@ -161,7 +161,7 @@ export default function RoleEditor({ id }: RoleEditorProps) {
 
   if (isLoading || !data) {
     return (
-      <div className="h-full flex gap-2 items-center justify-center">
+      <div className="h-full flex gap-2 items-center justify-center bg-background rounded-t-xl">
         <Loader2 className="animate-spin" />
         <span className="text-lg">Đang tải dữ liệu...</span>
       </div>
@@ -169,7 +169,7 @@ export default function RoleEditor({ id }: RoleEditorProps) {
   }
 
   return (
-    <>
+    <div className="flex flex-col flex-1 bg-background rounded-t-xl">
       <SitebarHeader showTrigger={false} className="border-none">
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="flex flex-col md:flex-row gap-1 w-full justify-between">
@@ -456,6 +456,6 @@ export default function RoleEditor({ id }: RoleEditorProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }

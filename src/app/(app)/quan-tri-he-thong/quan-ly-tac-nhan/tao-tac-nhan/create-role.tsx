@@ -90,7 +90,7 @@ export default function CreateRolePage() {
   };
 
   return (
-    <>
+    <div className="flex flex-col flex-1 bg-background rounded-t-xl">
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="flex flex-col md:flex-row gap-1 w-full justify-between">
@@ -340,6 +340,6 @@ export default function CreateRolePage() {
           </Form>
         </div>
       </div>
-    </>
+    </div>
   );
 }

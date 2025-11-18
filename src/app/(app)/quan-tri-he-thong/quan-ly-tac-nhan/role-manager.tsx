@@ -17,6 +17,7 @@ import useSWR from "swr";
 import { useRouter } from "next/navigation";
 import { getTacNhans } from "@/lib/data/tac-nhan";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 interface RoleManagerPageProps {
   page: number;
@@ -46,7 +47,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
     router.push(`/quan-tri-he-thong/quan-ly-tac-nhan?trang=${newPage}`);
   };
   return (
-    <>
+    <div className="flex flex-col flex-1 bg-background rounded-t-xl">
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Danh sách tác nhân đã tạo</h1>
@@ -59,7 +60,16 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
         </div>
       </SitebarHeader>
 
-      <Table className="h-full">
+      <Table
+        className={cn(
+          isLoading ||
+            error ||
+            (data?.items?.length ?? 0) === 0 ||
+            (data?.items?.length ?? 0) >= 10
+            ? "h-full"
+            : ""
+        )}
+      >
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="w-[80px] text-center">STT</TableHead>
@@ -73,7 +83,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
             <TableRow>
               <TableCell
                 colSpan={4}
-                className="text-center py-6 text-muted-foreground"
+                className="text-center py-6 hover:bg-background text-muted-foreground"
               >
                 Đang tải...
               </TableCell>
@@ -81,14 +91,14 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
           )}
           {error && (
             <TableRow>
-              <TableCell colSpan={4} className="text-center py-6 text-red-500">
+              <TableCell colSpan={4} className="text-center py-6 hover:bg-background text-red-500">
                 Có lỗi xảy ra, vui lòng thử lại sau.
               </TableCell>
             </TableRow>
           )}
           {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
             <TableRow>
-              <TableCell colSpan={4} className="text-center py-6">
+              <TableCell colSpan={4} className="text-center py-6 hover:bg-background">
                 Không có dữ liệu
               </TableCell>
             </TableRow>
@@ -100,7 +110,9 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
               <TableRow
                 key={role.id}
                 onClick={() =>
-                  router.push(`/quan-tri-he-thong/quan-ly-tac-nhan/${role.id}/chinh-sua`)
+                  router.push(
+                    `/quan-tri-he-thong/quan-ly-tac-nhan/${role.id}/chinh-sua`
+                  )
                 }
               >
                 <TableCell className="text-center font-medium">
@@ -131,7 +143,7 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
       </Table>
 
       {/* pagination */}
-      <div className="flex py-6 px-5.5">
+      <div className="flex py-6 px-5.5 justify-end">
         {totalPages > 1 && (
           <PaginationControl
             currentPage={currentPage}
@@ -140,6 +152,6 @@ export default function RoleManagerPage({ page }: RoleManagerPageProps) {
           />
         )}
       </div>
-    </>
+    </div>
   );
 }

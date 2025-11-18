@@ -91,7 +91,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             <TableRow>
               <TableCell
                 colSpan={6}
-                className="text-center py-6 text-muted-foreground hover:bg-background"
+                className="text-center py-6 hover:bg-background text-muted-foreground"
               >
                 Đang tải...
               </TableCell>
@@ -99,7 +99,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           )}
           {error && (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-6 text-red-500">
+              <TableCell colSpan={6} className="text-center py-6 hover:bg-background text-red-500">
                 {getErrorMessage(
                   (error as any)?.response?.data?.detail ||
                     "Có lỗi xảy ra, vui lòng thử lại."
@@ -109,7 +109,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           )}
           {!isLoading && !error && data?.nguoi_dung?.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-6">
+              <TableCell colSpan={6} className="text-center py-6 hover:bg-background">
                 Không có dữ liệu
               </TableCell>
             </TableRow>

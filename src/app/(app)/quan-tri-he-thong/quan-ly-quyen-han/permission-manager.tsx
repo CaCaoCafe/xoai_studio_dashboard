@@ -33,13 +33,22 @@ import { getErrorMessage } from "@/lib/error-message";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
+import { cn } from "@/lib/utils";
 
 interface PermissionManagerPageProps {
   page: number;
 }
 
-export default function PermissionManagerPage({ page }: PermissionManagerPageProps) {
+export default function PermissionManagerPage({
+  page,
+}: PermissionManagerPageProps) {
   const PAGE_SIZE = 10;
   const [currentPage, setCurrentPage] = useState(page);
   const router = useRouter();
@@ -66,13 +75,13 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
   });
 
   const { data, error, isLoading, mutate } = useSWR(
-      ["quyen-han", currentPage, PAGE_SIZE],
-      ([, page, size]) => getPermissions(page, size),
-      {
-        revalidateOnFocus: false,
-        shouldRetryOnError: false,
-      }
-    );
+    ["quyen-han", currentPage, PAGE_SIZE],
+    ([, page, size]) => getPermissions(page, size),
+    {
+      revalidateOnFocus: false,
+      shouldRetryOnError: false,
+    }
+  );
 
   const totalItems = data?.total ?? 0;
   const size = data?.size ?? PAGE_SIZE;
@@ -101,7 +110,7 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
     }
   };
   return (
-    <>
+    <div className="flex flex-col flex-1 bg-background rounded-t-xl">
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Danh sách quyền hạn</h1>
@@ -185,7 +194,9 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
                   {permForm.formState.isSubmitting && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  {permForm.formState.isSubmitting ? "Đang tạo..." : "Tạo quyền"}
+                  {permForm.formState.isSubmitting
+                    ? "Đang tạo..."
+                    : "Tạo quyền"}
                 </Button>
               </DialogFooter>
             </form>
@@ -193,7 +204,16 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
         </DialogContent>
       </Dialog>
 
-      <Table className="h-full">
+      <Table
+        className={cn(
+          isLoading ||
+            error ||
+            (data?.items?.length ?? 0) === 0 ||
+            (data?.items?.length ?? 0) >= 10
+            ? "h-full"
+            : ""
+        )}
+      >
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="w-[80px] text-center">STT</TableHead>
@@ -204,21 +224,24 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
         <TableBody>
           {isLoading && (
             <TableRow>
-              <TableCell colSpan={3} className="text-center py-6 text-muted-foreground">
+              <TableCell
+                colSpan={3}
+                className="text-center py-6 hover:bg-background text-muted-foreground"
+              >
                 Đang tải...
               </TableCell>
             </TableRow>
           )}
           {error && (
             <TableRow>
-              <TableCell colSpan={3} className="text-center py-6 text-red-500">
+              <TableCell colSpan={3} className="text-center py-6 hover:bg-background text-red-500">
                 Có lỗi xảy ra, vui lòng thử lại sau.
               </TableCell>
             </TableRow>
           )}
           {!isLoading && !error && (data?.items?.length ?? 0) === 0 && (
             <TableRow>
-              <TableCell colSpan={3} className="text-center py-6">
+              <TableCell colSpan={3} className="text-center py-6 hover:bg-background">
                 Không có dữ liệu
               </TableCell>
             </TableRow>
@@ -229,7 +252,9 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
             const rowIndex = startIndex + idx + 1;
             return (
               <TableRow key={perm.id}>
-                <TableCell className="text-center font-medium">{rowIndex}</TableCell>
+                <TableCell className="text-center font-medium">
+                  {rowIndex}
+                </TableCell>
                 <TableCell>{perm.ten}</TableCell>
                 <TableCell className="max-w-[800px] whitespace-pre-wrap">
                   {perm.mo_ta || "-"}
@@ -241,7 +266,7 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
       </Table>
 
       {/* pagination */}
-      <div className="flex py-6 px-5.5">
+      <div className="flex py-6 px-5.5 justify-end">
         {totalPages > 1 && (
           <PaginationControl
             currentPage={currentPage}
@@ -250,6 +275,6 @@ export default function PermissionManagerPage({ page }: PermissionManagerPagePro
           />
         )}
       </div>
-    </>
+    </div>
   );
 }
