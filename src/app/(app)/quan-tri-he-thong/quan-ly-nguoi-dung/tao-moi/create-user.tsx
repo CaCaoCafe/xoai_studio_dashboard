@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CoQuanSelector } from "@/components/selectors/co-quan-selector";
 import { useForm } from "react-hook-form";
 import {
   Form,
@@ -45,7 +44,6 @@ type FormValues = {
   password: string;
   ten: string;
   gioi_tinh: string;
-  co_quan_id: string; // agency selection
   chuc_vu: string; // optional
 };
 
@@ -56,7 +54,6 @@ export default function CreateUserPage() {
       password: "",
       ten: "",
       gioi_tinh: "",
-      co_quan_id: "",
       chuc_vu: "",
     },
   });
@@ -71,7 +68,6 @@ export default function CreateUserPage() {
       ten: values.ten,
       // optional only if user selected
       ...(!!values.gioi_tinh ? { gioi_tinh: values.gioi_tinh } : {}),
-      ...(!!values.co_quan_id ? { co_quan_id: values.co_quan_id } : {}),
       ...(!!values.chuc_vu ? { chuc_vu: values.chuc_vu } : {}),
     };
     setSubmitting(true);
@@ -244,27 +240,6 @@ export default function CreateUserPage() {
                         placeholder="Chức vụ"
                         className="rounded md:h-12 border-[#0000003B]"
                         {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="co_quan_id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phòng ban</FormLabel>
-                    <FormControl>
-                      <CoQuanSelector
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        placeholder="Phòng ban"
-                        searchPlaceholder="Tìm kiếm phòng ban..."
-                        emptyText="Không tìm thấy phòng ban."
-                        triggerClassName="md:h-12 rounded border-[#0000003B] font-normal!"
                       />
                     </FormControl>
                     <FormMessage />

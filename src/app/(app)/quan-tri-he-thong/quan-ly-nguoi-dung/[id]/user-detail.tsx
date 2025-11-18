@@ -66,7 +66,7 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
 
   if (error) {
     return (
-      <div className="h-full flex gap-2 items-center justify-center">
+      <div className="h-full flex gap-2 items-center justify-center bg-background rounded-t-xl">
         <span className="text-lg">
           {getErrorMessage(
             (error as any)?.response?.data?.detail ||
@@ -79,7 +79,7 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
 
   if (isLoading || !data) {
     return (
-      <div className="h-full flex gap-2 items-center justify-center">
+      <div className="h-full flex gap-2 items-center justify-center bg-background rounded-t-xl">
         <Loader className="animate-spin" />
         <span className="text-lg">Đang tải dữ liệu...</span>
       </div>
@@ -164,7 +164,7 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
   };
 
   return (
-    <>
+    <div className="flex flex-col flex-1 bg-background rounded-t-xl">
       <SitebarHeader showTrigger={false} className="border-none">
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="flex flex-col md:flex-row gap-1 w-full justify-between">
@@ -217,17 +217,8 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
                   <span className="font-medium">{data.gioi_tinh || "-"}</span>
                 </p>
                 <p>
-                  Phòng ban:{" "}
-                  <span className="font-medium">
-                    {data.co_quan?.ten_co_quan || "-"}
-                  </span>
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <p>
                   Email:{" "}
-                  <span className="font-medium break-all">{data.email}</span>
+                  <span className="font-medium">{data.email || "-"}</span>
                 </p>
               </div>
             </div>
@@ -349,6 +340,6 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }

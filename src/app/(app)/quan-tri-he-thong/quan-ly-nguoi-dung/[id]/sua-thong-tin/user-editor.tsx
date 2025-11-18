@@ -15,7 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CoQuanSelector } from "@/components/selectors/co-quan-selector";
 import { useForm } from "react-hook-form";
 import {
   Form,
@@ -38,7 +37,6 @@ import { useRouter } from "next/navigation";
 type FormValues = {
   ten: string;
   gioi_tinh: string;
-  co_quan_id: string;
   chuc_vu: string;
 };
 
@@ -61,7 +59,6 @@ export default function UserEditor({ id }: UserEditorProps) {
     defaultValues: {
       ten: "",
       gioi_tinh: "",
-      co_quan_id: "",
       chuc_vu: "",
     },
   });
@@ -73,7 +70,6 @@ export default function UserEditor({ id }: UserEditorProps) {
       form.reset({
         ten: data.ten || "",
         gioi_tinh: data.gioi_tinh || "",
-        co_quan_id: data.co_quan?.id || "",
         chuc_vu: data.chuc_vu || "",
       });
     }
@@ -83,7 +79,6 @@ export default function UserEditor({ id }: UserEditorProps) {
     const payload: CapNhatNguoiDungPayload = {
       ten: values.ten,
       ...(!!values.gioi_tinh ? { gioi_tinh: values.gioi_tinh } : {}),
-      ...(!!values.co_quan_id ? { co_quan_id: values.co_quan_id } : {}),
       ...(!!values.chuc_vu ? { chuc_vu: values.chuc_vu } : {}),
     };
     setSubmitting(true);
@@ -105,7 +100,7 @@ export default function UserEditor({ id }: UserEditorProps) {
 
   if (error) {
     return (
-      <div className="h-full flex gap-2 items-center justify-center">
+      <div className="h-full flex gap-2 items-center justify-center bg-background rounded-t-xl">
         <span className="text-lg">
           {getErrorMessage(
             (error as any)?.response?.data?.detail ||
@@ -118,7 +113,7 @@ export default function UserEditor({ id }: UserEditorProps) {
 
   if (isLoading || !data) {
     return (
-      <div className="h-full flex gap-2 items-center justify-center">
+      <div className="h-full flex gap-2 items-center justify-center bg-background rounded-t-xl">
         <Loader className="animate-spin" />
         <span className="text-lg">Đang tải dữ liệu...</span>
       </div>
@@ -126,7 +121,7 @@ export default function UserEditor({ id }: UserEditorProps) {
   }
 
   return (
-    <>
+    <div className="flex flex-col flex-1 bg-background rounded-t-xl">
       <SitebarHeader showTrigger={false}>
         <div className="grid grid-cols-1 gap-3 w-full">
           <div className="flex flex-col md:flex-row gap-1 w-full justify-between">
@@ -229,31 +224,10 @@ export default function UserEditor({ id }: UserEditorProps) {
                   </FormItem>
                 )}
               />
-
-              <FormField
-                control={form.control}
-                name="co_quan_id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Phòng ban</FormLabel>
-                    <FormControl>
-                      <CoQuanSelector
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        placeholder={data?.co_quan?.ten_co_quan || "-"}
-                        searchPlaceholder="Tìm kiếm phòng ban..."
-                        emptyText="Không tìm thấy phòng ban."
-                        triggerClassName="md:h-12 rounded border-[#0000003B] font-normal!"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </form>
           </Form>
         </div>
       </div>
-    </>
+    </div>
   );
 }
