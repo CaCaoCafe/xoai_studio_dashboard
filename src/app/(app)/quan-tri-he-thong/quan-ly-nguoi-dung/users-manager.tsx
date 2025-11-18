@@ -19,6 +19,8 @@ import { useRouter } from "next/navigation";
 import { getErrorMessage } from "@/lib/error-message";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
 
 interface UsersManagerPageProps {
   page: number;
@@ -49,7 +51,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   };
 
   return (
-    <>
+    <div className="flex flex-col flex-1 bg-background rounded-t-xl">
       <SitebarHeader>
         <div className="flex w-full items-center justify-between">
           <h1 className="text-xl font-medium">Quản lý người dùng</h1>
@@ -64,15 +66,24 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
         </div>
       </SitebarHeader>
 
-      <Table className="h-full">
+      <Table
+        className={cn(
+          isLoading ||
+            error ||
+            (data?.nguoi_dung?.length ?? 0) === 0 ||
+            (data?.nguoi_dung?.length ?? 0) >= 10
+            ? "h-full"
+            : ""
+        )}
+      >
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="w-[60px] text-center">STT</TableHead>
             <TableHead>Tên</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Tác nhân</TableHead>
-            <TableHead>Phòng ban</TableHead>
             <TableHead>Chức vụ</TableHead>
+            <TableHead>Thời điểm tạo tài khoản</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -80,7 +91,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             <TableRow>
               <TableCell
                 colSpan={6}
-                className="text-center py-6 text-muted-foreground"
+                className="text-center py-6 text-muted-foreground hover:bg-background"
               >
                 Đang tải...
               </TableCell>
@@ -112,7 +123,9 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                   key={nguoi.id}
                   className="hover:bg-muted/50"
                   onClick={() => {
-                    router.push(`/quan-tri-he-thong/quan-ly-nguoi-dung/${nguoi.id}`);
+                    router.push(
+                      `/quan-tri-he-thong/quan-ly-nguoi-dung/${nguoi.id}`
+                    );
                   }}
                 >
                   <TableCell className="text-center">{rowIndex}</TableCell>
@@ -132,8 +145,10 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                         : "-"}
                     </div>
                   </TableCell>
-                  <TableCell>{nguoi.co_quan?.ten_co_quan || "-"}</TableCell>
                   <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
+                  <TableCell>
+                    {format(new Date(nguoi.thoi_gian_tao), "dd/MM/yyyy") || "-"}
+                  </TableCell>
                 </TableRow>
               );
             })}
@@ -141,7 +156,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
       </Table>
 
       {/* pagination */}
-      <div className="flex py-6 px-5.5">
+      <div className="flex py-6 px-5.5 justify-end">
         {totalPages > 1 && (
           <PaginationControl
             currentPage={currentPage}
@@ -150,6 +165,6 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           />
         )}
       </div>
-    </>
+    </div>
   );
 }
