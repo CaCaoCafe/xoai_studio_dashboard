@@ -1,7 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { IconLayoutDashboard, IconLockOpen, IconUserCog } from "@tabler/icons-react";
+import {
+  IconLayoutDashboard,
+  IconLockOpen,
+  IconUserCog,
+} from "@tabler/icons-react";
 import { NavUsersManager } from "./nav-users-manager";
 import { LandmarkIcon } from "lucide-react";
 import { Sidebar, SidebarContent } from "../ui/sidebar";
@@ -19,17 +23,18 @@ const data = {
       icon: IconUserCog,
     },
     {
-      title: "Quản lý phòng ban",
-      url: "/quan-tri-he-thong/quan-ly-phong-ban",
-      icon: LandmarkIcon as any,
-    },
-    {
       title: "Tác nhân và quyền hạn",
       url: "#",
       icon: IconLockOpen,
       subItems: [
-        { title: "Quản lý tác nhân", url: "/quan-tri-he-thong/quan-ly-tac-nhan" },
-        { title: "Quản lý quyền hạn", url: "/quan-tri-he-thong/quan-ly-quyen-han" },
+        {
+          title: "Quản lý tác nhân",
+          url: "/quan-tri-he-thong/quan-ly-tac-nhan",
+        },
+        {
+          title: "Quản lý quyền hạn",
+          url: "/quan-tri-he-thong/quan-ly-quyen-han",
+        },
       ],
     },
   ],
