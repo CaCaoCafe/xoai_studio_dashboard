@@ -182,9 +182,16 @@ export default function AgentsStatusPage() {
                   </AvatarFallback>
                 </Avatar>
                 <div
-                  className={`absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-background ${getStatusColor(
-                    agent.status
-                  )}`}
+                  className={cn(
+                    "absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-background",
+                    getStatusColor(agent.status)
+                  )}
+                />
+                <div
+                  className={cn(
+                    "absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-background animate-ping",
+                    getStatusColor(agent.status)
+                  )}
                 />
               </div>
               <div>
