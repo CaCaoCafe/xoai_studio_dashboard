@@ -34,6 +34,12 @@ const navigationItems = [
     isExternal: false,
   },
   {
+    href: "/trang-thai-agent",
+    label: "Trạng thái của Agent",
+    type: "link",
+    isExternal: false,
+  },
+  {
     href: "/bao-cao",
     label: "Báo cáo",
     type: "link",
