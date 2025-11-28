@@ -6,8 +6,11 @@ const errorMessages: Record<string, string> = {
   "USER_NOT_VERIFIED": "Tài khoản chưa được xác thực.",
   "EMAIL_EXISTS": "Email đã được sử dụng, vui lòng chọn email khác.",
   "PASSWORD_MUST_BE_AT_LEAST_6_CHARACTERS": "Mật khẩu phải có ít nhất 6 ký tự.",
+  "PASSWORDS_MUST_NOT_CONTAIN_SPACES": "Mật khẩu không được chứa khoảng trắng.",
   "TEN_QUYEN_HAN_EXISTS": "Tên quyền hạn đã tồn tại, vui lòng chọn tên khác.",
-  "value is not a valid email address: An email address must have an @-sign.":"Email không hợp lệ.",
+  "NHOM_HO_SO_NOT_FOUND": "Nhóm hồ sơ không tồn tại.",
+  "CANNOT_DELETE_DEFAULT_AGENT": "Không thể xóa tác nhân mặc định.",
+  "EMAIL_DOMAIN_NOT_ALLOWED": "Tên miền email không hỗ trợ",
 };
 
 interface ValidationError {
@@ -18,9 +21,17 @@ interface ValidationError {
 
 export const getErrorMessage = (error: string | ValidationError[]): string => {
   if (typeof error === "string") {
+    if (error.startsWith("value is not a valid email address")) {
+      return "Email không hợp lệ.";
+    }
     return errorMessages[error] || error;
   }
-  return errorMessages[error[0].msg] || error[0].msg;
+  
+  const errorMsg = error[0].msg;
+  if (errorMsg.startsWith("value is not a valid email address")) {
+    return "Email không hợp lệ.";
+  }
+  return errorMessages[errorMsg] || errorMsg;
 };
 
 export default errorMessages;
