@@ -3,7 +3,7 @@
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Loader2, MoveLeft } from "lucide-react";
+import { MoveLeft } from "lucide-react";
 import { toast } from "sonner";
 import {
   Select,
@@ -12,7 +12,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+// import { CoQuanSelector } from "@/components/selectors/co-quan-selector";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,
   FormField,
@@ -22,11 +25,7 @@ import {
   FormLabel,
 } from "@/components/ui/form";
 import { useState } from "react";
-import {
-  createUser,
-  TaoNguoiDungPayload,
-  NguoiDung,
-} from "@/lib/data/nguoi-dung";
+import { createUser, TaoNguoiDungPayload } from "@/lib/data/nguoi-dung";
 import {
   InputGroup,
   InputGroupAddon,
@@ -37,23 +36,35 @@ import { Eye, EyeOff } from "lucide-react";
 import { getErrorMessage } from "@/lib/error-message";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import FormControlLabel from "@mui/material/FormControlLabel";
 
-type FormValues = {
-  email: string;
-  password: string;
-  ten: string;
-  gioi_tinh: string;
-  chuc_vu: string; // optional
-};
+const CreateUserSchema = z.object({
+  email: z.string().min(1, "Vui lòng nhập email").email("Email không hợp lệ"),
+  password: z
+    .string()
+    .min(6, "Mật khẩu tối thiểu 6 ký tự")
+    .refine((val) => !/\s/.test(val), {
+      message: "Mật khẩu không được chứa khoảng trống",
+    }),
+  ten: z
+    .string()
+    .min(1, "Vui lòng nhập họ và tên")
+    .max(100, "Họ và tên tối đa 100 ký tự"),
+  gioi_tinh: z.string().optional(),
+  co_quan_id: z.string().optional(),
+  chuc_vu: z.string().max(100, "Chức vụ tối đa 100 ký tự").optional(),
+});
+
+type FormValues = z.infer<typeof CreateUserSchema>;
 
 export default function CreateUserPage() {
   const form = useForm<FormValues>({
+    resolver: zodResolver(CreateUserSchema),
     defaultValues: {
       email: "",
       password: "",
       ten: "",
       gioi_tinh: "",
+      co_quan_id: "",
       chuc_vu: "",
     },
   });
@@ -68,6 +79,8 @@ export default function CreateUserPage() {
       ten: values.ten,
       // optional only if user selected
       ...(!!values.gioi_tinh ? { gioi_tinh: values.gioi_tinh } : {}),
+
+      // ...(!!values.co_quan_id ? { co_quan_id: values.co_quan_id } : {}),
       ...(!!values.chuc_vu ? { chuc_vu: values.chuc_vu } : {}),
     };
     setSubmitting(true);
@@ -134,7 +147,6 @@ export default function CreateUserPage() {
               <FormField
                 control={form.control}
                 name="email"
-                rules={{ required: "Vui lòng nhập Email" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
                     <FormLabel>Email</FormLabel>
@@ -152,7 +164,6 @@ export default function CreateUserPage() {
               <FormField
                 control={form.control}
                 name="password"
-                rules={{ required: "Vui lòng nhập mật khẩu" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
                     <FormLabel>Mật khẩu</FormLabel>
@@ -189,7 +200,6 @@ export default function CreateUserPage() {
               <FormField
                 control={form.control}
                 name="ten"
-                rules={{ required: "Vui lòng nhập họ và tên" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
                     <FormLabel>Họ và tên</FormLabel>
