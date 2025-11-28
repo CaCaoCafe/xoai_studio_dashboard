@@ -21,6 +21,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
+import { Spinner } from "@/components/ui/spinner";
 
 interface UsersManagerPageProps {
   page: number;
@@ -93,13 +94,19 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                 colSpan={6}
                 className="text-center py-6 hover:bg-background text-muted-foreground"
               >
-                Đang tải...
+                <div className="flex items-center justify-center gap-2 w-full">
+                  <Spinner />
+                  Đang tải dữ liệu...
+                </div>
               </TableCell>
             </TableRow>
           )}
           {error && (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-6 hover:bg-background text-red-500">
+              <TableCell
+                colSpan={6}
+                className="text-center py-6 hover:bg-background text-red-500"
+              >
                 {getErrorMessage(
                   (error as any)?.response?.data?.detail ||
                     "Có lỗi xảy ra, vui lòng thử lại."
@@ -109,7 +116,10 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           )}
           {!isLoading && !error && data?.nguoi_dung?.length === 0 && (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-6 hover:bg-background">
+              <TableCell
+                colSpan={6}
+                className="text-center py-6 hover:bg-background"
+              >
                 Không có dữ liệu
               </TableCell>
             </TableRow>
