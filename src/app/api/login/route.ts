@@ -29,7 +29,7 @@ type LoginResponse = {
 export async function POST(req: Request) {
   const { email, password } = await req.json();
 
-  const loginRes = await fetch(`${process.env.API_BASE_URL}/nguoi-dung/login`, {
+  const loginRes = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/nguoi-dung/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -75,7 +75,7 @@ export async function POST(req: Request) {
 
   const session = await getSession();
   session.accessToken = accessToken;
-  if (tokenType) (session as any).tokenType = tokenType;
+  session.tokenExpiresAt = exp ? exp * 1000 : undefined;
   session.user = user
     ? {
         id: user.id,
@@ -91,14 +91,21 @@ export async function POST(req: Request) {
       }
     : { id: email, email };
 
-  (session as any).tokenExpiresAt = exp ? exp * 1000 : undefined;
   await session.save();
 
+  const c = await cookies();
+  
+  c.set("auth.token", accessToken, {
+    path: "/",
+    httpOnly: false, // Allow JavaScript to read
+    secure: process.env.NODE_ENV === "production",
+    maxAge: ttlSec,
+  });
+  
   if (exp) {
-    const c = await cookies();
     c.set("auth.exp", String(exp), {
       path: "/",
-      httpOnly: false, // để middleware/client đọc được
+      httpOnly: false,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       maxAge: ttlSec,

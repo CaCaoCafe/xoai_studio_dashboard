@@ -5,7 +5,11 @@ import {
   type SessionOptions,
 } from "iron-session";
 
-export type SessionData = { accessToken?: string; user?: any };
+export type SessionData = { 
+  accessToken?: string; 
+  user?: any;
+  tokenExpiresAt?: number;
+};
 
 export const sessionOptions: SessionOptions = {
   password: process.env.SESSION_PASSWORD!,

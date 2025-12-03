@@ -64,7 +64,7 @@ export default function SignUpForm() {
   const onSubmit = async (values: SignUpValues) => {
     setIsLoading(true);
 
-    const res = await fetch("/api/v1/nguoi-dung/register", {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/nguoi-dung/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
