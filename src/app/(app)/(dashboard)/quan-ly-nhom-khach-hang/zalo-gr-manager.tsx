@@ -176,7 +176,7 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
           </DropdownMenu> */}
         </div>
 
-        <InputGroup className="w-auto lg:w-[360px]">
+        <InputGroup className="w-auto lg:w-[360px] shadow">
           <InputGroupInput placeholder="Tìm kiếm nhóm Zalo" />
           <InputGroupAddon align="inline-end">
             <InputGroupButton variant="ghost" size="icon-sm">
