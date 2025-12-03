@@ -52,8 +52,12 @@ import PaginationControl from "@/components/pagination-control";
 import { zaloGroups } from "@/lib/mock_data/mock_zalo_gr";
 import { useState } from "react";
 
-export default function ZaloGrManager() {
-  const [currentPage, setCurrentPage] = useState(1);
+interface ZaloGrManagerProps {
+  page: number;
+}
+
+export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
+  const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const totalPages = Math.ceil(zaloGroups.length / rowsPerPage);
 
