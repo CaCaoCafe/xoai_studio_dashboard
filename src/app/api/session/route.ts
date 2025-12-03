@@ -3,7 +3,7 @@ import { getSession } from "@/lib/session";
 
 export async function GET() {
   const s = await getSession();
-  const expMs = (s as any).tokenExpiresAt as number | undefined;
+  const expMs = s.tokenExpiresAt;
   return NextResponse.json({
     authenticated: !!s.accessToken,
     user: s.user ?? null,

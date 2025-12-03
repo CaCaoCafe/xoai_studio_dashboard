@@ -8,7 +8,7 @@ export async function POST() {
 
   if (token) {
     try {
-      await fetch(`${process.env.API_BASE_URL}/nguoi-dung/logout`, {
+      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/nguoi-dung/logout`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -17,8 +17,9 @@ export async function POST() {
 
   await session.destroy();
 
-  // clear
+  // Clear cookies
   const c = await cookies();
+  c.set("auth.token", "", { path: "/", maxAge: 0 });
   c.set("auth.exp", "", { path: "/", maxAge: 0 });
 
   return NextResponse.json({ ok: true });

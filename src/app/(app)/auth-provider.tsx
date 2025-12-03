@@ -136,6 +136,7 @@ export default function AuthProvider({
       logout: hardLogout,
       refresh,
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [loading, authenticated, user, exp]
   );
 
