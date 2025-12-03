@@ -51,6 +51,7 @@ import {
 import PaginationControl from "@/components/pagination-control";
 import { zaloGroups } from "@/lib/mock_data/mock_zalo_gr";
 import { useState } from "react";
+import Link from "next/link";
 
 interface ZaloGrManagerProps {
   page: number;
@@ -207,8 +208,13 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
               <TableCell>{group.updatedAt}</TableCell>
               <TableCell className="flex items-center justify-center">
                 <ButtonGroup>
-                  <Button size="icon-sm" variant="ghost">
-                    <EyeIcon className="size-5!" />
+                  <Button size="icon-sm" variant="ghost" asChild>
+                    <Link
+                      href={`/quan-ly-nhom-khach-hang/nhom-zalo/${group.id}`}
+                      prefetch={false}
+                    >
+                      <EyeIcon className="size-5!" />
+                    </Link>
                   </Button>
                   <Button size="icon-sm" variant="ghost">
                     <PencilLineIcon className="size-4.5!" />
