@@ -4,7 +4,6 @@ if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
   throw new Error("NEXT_PUBLIC_API_BASE_URL environment variable is required.");
 }
 
-const NGROK_SKIP_BROWSER_WARNING_HEADER = "69420";
 const TOKEN_COOKIE_NAME = "auth.token";
 
 const axiosInstance = axios.create({
@@ -32,12 +31,6 @@ axiosInstance.interceptors.request.use(
 
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    // Add ngrok header if needed (in development)
-    if (config.headers) {
-      config.headers["ngrok-skip-browser-warning"] =
-        NGROK_SKIP_BROWSER_WARNING_HEADER;
     }
 
     return config;
