@@ -52,6 +52,11 @@ import PaginationControl from "@/components/pagination-control";
 import { zaloGroups } from "@/lib/mock_data/mock_zalo_gr";
 import { useState } from "react";
 import Link from "next/link";
+import {
+  CreateZaloGrDialog,
+  DeleteZaloGrDialog,
+  EditZaloGrDialog,
+} from "./zalo-gr-dialog";
 
 interface ZaloGrManagerProps {
   page: number;
@@ -76,10 +81,7 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
     <div className="py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex-1">
       <div className="px-4 flex items-center justify-between gap-2">
         <h1 className="text-[22px]">Quản lý nhóm khách hàng Zalo</h1>
-        <Button className="bg-[#B54F2C]">
-          <Plus />
-          Tạo nhóm Zalo
-        </Button>
+        <CreateZaloGrDialog />
       </div>
 
       <div className="px-4 mt-4 flex items-center gap-2 w-full">
@@ -216,12 +218,22 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
                       <EyeIcon className="size-5!" />
                     </Link>
                   </Button>
-                  <Button size="icon-sm" variant="ghost">
-                    <PencilLineIcon className="size-4.5!" />
-                  </Button>
-                  <Button size="icon-sm" variant="ghost">
-                    <Trash2Icon className="text-destructive size-5!" />
-                  </Button>
+                  <EditZaloGrDialog
+                    zaloGr={group}
+                    trigger={
+                      <Button size="icon-sm" variant="ghost">
+                        <PencilLineIcon className="size-4.5!" />
+                      </Button>
+                    }
+                  />
+                  <DeleteZaloGrDialog
+                    id={group.id}
+                    trigger={
+                      <Button size="icon-sm" variant="ghost">
+                        <Trash2Icon className="text-destructive size-5!" />
+                      </Button>
+                    }
+                  />
                 </ButtonGroup>
               </TableCell>
             </TableRow>
