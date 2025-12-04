@@ -1,4 +1,6 @@
+import { isValidObjectId } from "@/lib/utils";
 import ZaloGrDetail from "./zalo-gr-detail";
+import NotFound from "@/components/not-found";
 
 export const metadata = {
   title: "Chi tiết nhóm khách hàng Zalo",
@@ -16,6 +18,9 @@ interface pageProps {
 export default async function Page({ params, searchParams }: pageProps) {
   const { page } = await getSearchParams({ params, searchParams });
   const { id } = await params;
+  if(!isValidObjectId(id)){
+    return <NotFound />;
+  }
   return <ZaloGrDetail id={id} page={page} />;
 }
 
