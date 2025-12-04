@@ -42,6 +42,11 @@ import {
   EditZaloCustomerDialog,
   DeleteZaloCustomerDialog,
 } from "./zalo-customer-dialogs";
+import {
+  CreateProductDialog,
+  EditProductDialog,
+  DeleteProductDialog,
+} from "./product-dialogs";
 import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import React from "react";
@@ -352,10 +357,14 @@ export default function ZaloGrDetail({ id, page }: ZaloGrDetailProps) {
                   <ImportIcon />
                   Nhập danh sách sản phẩm
                 </Button>
-                <Button className="bg-[#B54F2C]" size="sm">
-                  <Plus />
-                  Tạo sản phẩm
-                </Button>
+                <CreateProductDialog
+                  trigger={
+                    <Button className="bg-[#B54F2C]" size="sm">
+                      <Plus />
+                      Tạo sản phẩm
+                    </Button>
+                  }
+                />
               </div>
             </div>
             {/* Product Table */}
@@ -384,12 +393,22 @@ export default function ZaloGrDetail({ id, page }: ZaloGrDetailProps) {
                     <TableCell>{product.priceVnd}</TableCell>
                     <TableCell className="flex items-center justify-center">
                       <ButtonGroup>
-                        <Button size="icon-sm" variant="ghost">
-                          <PencilLineIcon />
-                        </Button>
-                        <Button size="icon-sm" variant="ghost">
-                          <Trash2Icon className="text-destructive" />
-                        </Button>
+                        <EditProductDialog
+                          product={product}
+                          trigger={
+                            <Button size="icon-sm" variant="ghost">
+                              <PencilLineIcon />
+                            </Button>
+                          }
+                        />
+                        <DeleteProductDialog
+                          id={product.id}
+                          trigger={
+                            <Button size="icon-sm" variant="ghost">
+                              <Trash2Icon className="text-destructive" />
+                            </Button>
+                          }
+                        />
                       </ButtonGroup>
                     </TableCell>
                   </TableRow>

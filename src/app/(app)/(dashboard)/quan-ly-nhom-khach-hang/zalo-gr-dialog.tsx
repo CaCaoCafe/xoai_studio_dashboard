@@ -40,7 +40,7 @@ export function CreateZaloGrDialog({ trigger }: CreateZaloGrDialogProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <Input placeholder="Nhóm khách hàng Zalo" className="h-12" />
+        <Input placeholder="Nhóm khách hàng Zalo" className="h-10" />
 
         <DialogFooter>
           <DialogClose asChild>
@@ -73,7 +73,7 @@ export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
 
         <Input
           placeholder="Nhóm khách hàng Zalo"
-          className="h-12"
+          className="h-10"
           defaultValue={zaloGr.name}
         />
 

@@ -51,21 +51,21 @@ export function CreateZaloCustomerDialog({
           <Field>
             <FieldLabel>Tên Zalo</FieldLabel>
             <FieldContent>
-              <Input placeholder="Nhập tên Zalo" className="h-12" />
+              <Input placeholder="Nhập tên Zalo" className="h-10" />
             </FieldContent>
           </Field>
 
           <Field>
             <FieldLabel>Địa chỉ Ship-to</FieldLabel>
             <FieldContent>
-              <Input placeholder="Nhập địa chỉ Ship-to" className="h-12" />
+              <Input placeholder="Nhập địa chỉ Ship-to" className="h-10" />
             </FieldContent>
           </Field>
 
           <Field>
             <FieldLabel>Ship-to SAP ID</FieldLabel>
             <FieldContent>
-              <Input placeholder="Nhập Ship-to SAP ID" className="h-12" />
+              <Input placeholder="Nhập Ship-to SAP ID" className="h-10" />
             </FieldContent>
           </Field>
         </div>
@@ -108,7 +108,7 @@ export function EditZaloCustomerDialog({
             <FieldContent>
               <Input
                 placeholder="Nhập tên Zalo"
-                className="h-12"
+                className="h-10"
                 defaultValue={customer.zaloName}
               />
             </FieldContent>
@@ -119,7 +119,7 @@ export function EditZaloCustomerDialog({
             <FieldContent>
               <Input
                 placeholder="Nhập địa chỉ Ship-to"
-                className="h-12"
+                className="h-10"
                 defaultValue={customer.shipToAddress}
               />
             </FieldContent>
@@ -130,7 +130,7 @@ export function EditZaloCustomerDialog({
             <FieldContent>
               <Input
                 placeholder="Nhập Ship-to SAP ID"
-                className="h-12"
+                className="h-10"
                 defaultValue={customer.shipToSapId}
               />
             </FieldContent>
