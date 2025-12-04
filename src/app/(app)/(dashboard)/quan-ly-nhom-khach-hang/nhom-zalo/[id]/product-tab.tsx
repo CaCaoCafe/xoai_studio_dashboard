@@ -40,19 +40,27 @@ import {
   DeleteProductDialog,
 } from "./product-dialogs";
 import useSWR from "swr";
-import { getGroupProductList, type GroupProduct } from "@/lib/data/group-products";
+import {
+  getGroupProductList,
+  type GroupProduct,
+} from "@/lib/data/group-products";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
 import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
+import { useRouter } from "@bprogress/next";
 
 interface ProductTabProps {
   zaloGroupId: string;
   searchQuery?: string;
 }
 
-export default function ProductTab({ zaloGroupId, searchQuery = "" }: ProductTabProps) {
+export default function ProductTab({
+  zaloGroupId,
+  searchQuery = "",
+}: ProductTabProps) {
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
@@ -77,6 +85,13 @@ export default function ProductTab({ zaloGroupId, searchQuery = "" }: ProductTab
     setRowsPerPage(Number(value));
     setCurrentPage(1);
   };
+
+  //   const handlePageChange = (newPage: number) => {
+  //     setCurrentPage(newPage);
+  //     router.push(
+  //       `/quan-ly-nhom-khach-hang/nhom-zalo/${zaloGroupId}?tab=product&trang=${newPage}`
+  //     );
+  //   };
 
   const formatPrice = (price: string) => {
     return Number(price).toLocaleString("en-US");
