@@ -37,6 +37,11 @@ import { zaloGroups } from "@/lib/mock_data/mock_zalo_gr";
 import { zaloCustomers } from "@/lib/mock_data/mock-zalo-customer";
 import { products } from "@/lib/mock_data/mock-product";
 import NotFound from "@/components/not-found";
+import {
+  CreateZaloCustomerDialog,
+  EditZaloCustomerDialog,
+  DeleteZaloCustomerDialog,
+} from "./zalo-customer-dialogs";
 import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import React from "react";
@@ -217,10 +222,14 @@ export default function ZaloGrDetail({ id, page }: ZaloGrDetailProps) {
                   <ImportIcon />
                   Nhập tệp tin Ship-to
                 </Button>
-                <Button className="bg-[#B54F2C]" size="sm">
-                  <Plus />
-                  Tạo Khách hàng
-                </Button>
+                <CreateZaloCustomerDialog
+                  trigger={
+                    <Button className="bg-[#B54F2C]" size="sm">
+                      <Plus />
+                      Tạo Khách hàng
+                    </Button>
+                  }
+                />
               </div>
             </div>
 
@@ -252,13 +261,27 @@ export default function ZaloGrDetail({ id, page }: ZaloGrDetailProps) {
                     <TableCell>{customer.updatedAt}</TableCell>
                     <TableCell className="flex items-center justify-center">
                       <ButtonGroup>
-                        <Button size="icon-sm" variant="ghost">
-                          <PencilLineIcon />
-                        </Button>
-
-                        <Button size="icon-sm" variant="ghost">
-                          <Trash2Icon className="text-destructive" />
-                        </Button>
+                        <EditZaloCustomerDialog
+                          customer={{
+                            id: customer.id,
+                            zaloName: customer.name,
+                            shipToAddress: customer.shipTo,
+                            shipToSapId: customer.shipToSapId,
+                          }}
+                          trigger={
+                            <Button size="icon-sm" variant="ghost">
+                              <PencilLineIcon />
+                            </Button>
+                          }
+                        />
+                        <DeleteZaloCustomerDialog
+                          id={customer.id}
+                          trigger={
+                            <Button size="icon-sm" variant="ghost">
+                              <Trash2Icon className="text-destructive" />
+                            </Button>
+                          }
+                        />
                       </ButtonGroup>
                     </TableCell>
                   </TableRow>

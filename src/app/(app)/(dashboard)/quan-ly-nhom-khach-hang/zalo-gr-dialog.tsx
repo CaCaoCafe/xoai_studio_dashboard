@@ -46,7 +46,7 @@ export function CreateZaloGrDialog({ trigger }: CreateZaloGrDialogProps) {
           <DialogClose asChild>
             <Button variant="outline">Hủy bỏ</Button>
           </DialogClose>
-          <Button className="bg-[#B54F2C]">Tạo</Button>
+          <Button className="bg-[#B54F2C]">Tạo mới</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -81,7 +81,7 @@ export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
           <DialogClose asChild>
             <Button variant="outline">Hủy bỏ</Button>
           </DialogClose>
-          <Button className="bg-[#B54F2C]">Lưu</Button>
+          <Button className="bg-[#B54F2C]">Lưu chỉnh sửa</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -101,7 +101,7 @@ export function DeleteZaloGrDialog({ id, trigger }: DeleteZaloGrDialogProps) {
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle className="text-primary text-2xl">Thông báo</DialogTitle>
+          <DialogTitle className="text-destructive text-2xl">Thông báo</DialogTitle>
           <DialogDescription>
             Bạn có chắc chắn muốn xóa nhóm khách hàng Zalo này không?
           </DialogDescription>
@@ -111,7 +111,7 @@ export function DeleteZaloGrDialog({ id, trigger }: DeleteZaloGrDialogProps) {
           <DialogClose asChild>
             <Button variant="outline">Hủy</Button>
           </DialogClose>
-          <Button>Xóa nhóm</Button>
+          <Button variant="destructive">Xóa nhóm</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
