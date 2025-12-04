@@ -51,14 +51,12 @@ import {
 import PaginationControl from "@/components/pagination-control";
 import { zaloGroups } from "@/lib/mock_data/mock_zalo_gr";
 import { useState } from "react";
-import Link from "next/link";
 import {
   CreateZaloGrDialog,
   DeleteZaloGrDialog,
   EditZaloGrDialog,
 } from "./zalo-gr-dialog";
 import { useRouter } from "@bprogress/next";
-// import { useRouter } from "next/navigation";
 
 interface ZaloGrManagerProps {
   page: number;
