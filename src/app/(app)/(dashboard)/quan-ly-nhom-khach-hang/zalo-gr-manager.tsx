@@ -180,7 +180,7 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
                     zaloGr={group}
                     trigger={
                       <Button size="icon-sm" variant="ghost">
-                        <PencilLineIcon className="size-4.5!" />
+                        <PencilLineIcon />
                       </Button>
                     }
                   />
@@ -188,7 +188,7 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
                     id={group.id}
                     trigger={
                       <Button size="icon-sm" variant="ghost">
-                        <Trash2Icon className="text-destructive size-5!" />
+                        <Trash2Icon className="text-destructive" />
                       </Button>
                     }
                   />
