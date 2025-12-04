@@ -1,5 +1,4 @@
 import axiosInstance from "../axios";
-import { CoQuan } from "./co-quan";
 import { TacNhan } from "./tac-nhan";
 
 export type NguoiDung = {
@@ -9,7 +8,6 @@ export type NguoiDung = {
   chuc_vu: string | null;
   gioi_tinh: string | null;
   co_quan_id: string | null;
-  co_quan: CoQuan | null;
   tac_nhan: TacNhan[];
   hoat_dong: boolean;
   ten_khong_dau: string | null;

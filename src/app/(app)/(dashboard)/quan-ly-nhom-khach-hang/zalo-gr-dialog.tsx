@@ -12,7 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { ZaloGr } from "@/lib/mock_data/mock_zalo_gr";
+import { ZaloGroup } from "@/lib/data/zalo-group";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -54,7 +54,7 @@ export function CreateZaloGrDialog({ trigger }: CreateZaloGrDialogProps) {
 }
 
 interface EditZaloGrDialogProps {
-  zaloGr: ZaloGr;
+  zaloGr: ZaloGroup;
   trigger?: React.ReactNode;
 }
 
@@ -74,7 +74,7 @@ export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
         <Input
           placeholder="Nhóm khách hàng Zalo"
           className="h-10"
-          defaultValue={zaloGr.name}
+          defaultValue={zaloGr.zalo_group_name}
         />
 
         <DialogFooter>
