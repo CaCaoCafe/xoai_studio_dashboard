@@ -63,6 +63,7 @@ import { getErrorMessage } from "@/lib/error-message";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
+import { TZDate } from "@date-fns/tz";
 
 interface ZaloGrManagerProps {
   page: number;
@@ -79,7 +80,6 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
     ["zalo-groups", currentPage, rowsPerPage, debouncedSearch],
     ([, page, size, q]) => getZaloGroupList(page, size, q || undefined),
     {
-      revalidateOnFocus: false,
       shouldRetryOnError: false,
     }
   );
@@ -163,10 +163,16 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
           <TableCell className="text-center">{rowIndex}</TableCell>
           <TableCell>{group.zalo_group_name}</TableCell>
           <TableCell>
-            {format(new Date(group.created_at), "dd/MM/yyyy HH:mm")}
+            {format(
+              new TZDate(group.created_at + "Z", "Asia/Ho_Chi_Minh"),
+              "HH:mm dd/MM/yyyy"
+            )}
           </TableCell>
           <TableCell>
-            {format(new Date(group.updated_at), "dd/MM/yyyy HH:mm")}
+            {format(
+              new TZDate(group.updated_at + "Z", "Asia/Ho_Chi_Minh"),
+              "HH:mm dd/MM/yyyy"
+            )}
           </TableCell>
           <TableCell
             className="flex items-center justify-center"
@@ -195,7 +201,6 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
       );
     });
   };
-
 
   return (
     <div className="flex flex-col py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex-1">
