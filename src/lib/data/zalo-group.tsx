@@ -40,6 +40,11 @@ export async function getZaloGroupList(
   return res.data;
 }
 
+export async function getZaloGroupById(id: string): Promise<ZaloGroup> {
+  const res = await axiosInstance.get(`/zalo-groups/${id}`);
+  return res.data;
+}
+
 export async function createZaloGroup(
   payload: ZaloGroupCreatePayload
 ): Promise<ZaloGroup> {
