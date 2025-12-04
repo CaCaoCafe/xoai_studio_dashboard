@@ -57,7 +57,8 @@ import {
   DeleteZaloGrDialog,
   EditZaloGrDialog,
 } from "./zalo-gr-dialog";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@bprogress/next";
+// import { useRouter } from "next/navigation";
 
 interface ZaloGrManagerProps {
   page: number;
@@ -159,9 +160,10 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
           {currentData.map((group, idx) => (
             <TableRow
               key={group.id}
-              onClick={() =>
-                router.push(`/quan-ly-nhom-khach-hang/nhom-zalo/${group.id}`)
-              }
+              className="hover:cursor-pointer"
+              onClick={() => {
+                router.push(`/quan-ly-nhom-khach-hang/nhom-zalo/${group.id}`);
+              }}
             >
               <TableCell className="text-center">
                 {startIndex + idx + 1}
@@ -169,7 +171,10 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
               <TableCell>{group.name}</TableCell>
               <TableCell>{group.createdAt}</TableCell>
               <TableCell>{group.updatedAt}</TableCell>
-              <TableCell className="flex items-center justify-center">
+              <TableCell
+                className="flex items-center justify-center"
+                onClick={(e) => e.stopPropagation()}
+              >
                 <ButtonGroup>
                   <EditZaloGrDialog
                     zaloGr={group}
