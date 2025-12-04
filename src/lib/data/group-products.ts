@@ -6,7 +6,7 @@ export type GroupProduct = {
   product_name: string;
   product_sap_id: string;
   unit: string;
-  price: number;
+  price: string;
   is_active: boolean;
   created_at: string;
   updated_at: string;
@@ -17,6 +17,23 @@ export type GroupProductListResponse = {
   total: number;
   page: number;
   size: number;
+};
+
+export type CreateGroupProductPayload = {
+  zalo_group_id: string;
+  product_name: string; // max 100 chars
+  product_sap_id: string; // max 100 chars
+  price: string; // max 100 chars only numbers accepted
+  unit?: string;
+  is_active?: boolean;
+};
+
+export type UpdateGroupProductPayload = {
+  product_name?: string; // max 100 chars
+  product_sap_id?: string; // max 100 chars
+  price?: string; // max 100 chars only numbers accepted
+  unit?: string;
+  is_active?: boolean;
 };
 
 export async function getGroupProductList(
@@ -33,5 +50,25 @@ export async function getGroupProductList(
       q,
     },
   });
+  return res.data;
+}
+
+export async function createGroupProduct(
+  payload: CreateGroupProductPayload
+): Promise<GroupProduct> {
+  const res = await axiosInstance.post(`/group-products`, payload);
+  return res.data;
+}
+
+export async function updateGroupProduct(
+  id: string,
+  payload: UpdateGroupProductPayload
+): Promise<GroupProduct> {
+  const res = await axiosInstance.put(`/group-products/${id}`, payload);
+  return res.data;
+}
+
+export async function deleteGroupProduct(id: string) {
+  const res = await axiosInstance.delete(`/group-products/${id}`);
   return res.data;
 }
