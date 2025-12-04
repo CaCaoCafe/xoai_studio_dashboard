@@ -1,6 +1,8 @@
 import { isValidObjectId } from "@/lib/utils";
 import ZaloGrDetail from "./zalo-gr-detail";
 import NotFound from "@/components/not-found";
+import { serverGet } from "@/lib/axios-server";
+import { ZaloGroup } from "@/lib/data/zalo-group";
 
 export const metadata = {
   title: "Chi tiết nhóm khách hàng Zalo",
@@ -21,7 +23,14 @@ export default async function Page({ params, searchParams }: pageProps) {
   if(!isValidObjectId(id)){
     return <NotFound />;
   }
-  return <ZaloGrDetail id={id} page={page} />;
+  
+  try {
+    const zaloGroup = await serverGet<ZaloGroup>(`/zalo-groups/${id}`)
+    return <ZaloGrDetail id={id} page={page} zaloGroup={zaloGroup} />;
+  } catch (error) {
+    console.error("Error fetching Zalo Group:", error);
+    return <NotFound />;
+  }
 }
 
 const getSearchParams = async ({ searchParams }: pageProps) => {

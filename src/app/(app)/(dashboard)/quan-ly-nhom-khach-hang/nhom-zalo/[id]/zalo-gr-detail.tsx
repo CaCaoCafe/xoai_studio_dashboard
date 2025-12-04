@@ -33,10 +33,8 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { zaloGroups } from "@/lib/mock_data/mock_zalo_gr";
 import { zaloCustomers } from "@/lib/mock_data/mock-zalo-customer";
 import { products } from "@/lib/mock_data/mock-product";
-import NotFound from "@/components/not-found";
 import {
   CreateZaloCustomerDialog,
   EditZaloCustomerDialog,
@@ -66,13 +64,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import PaginationControl from "@/components/pagination-control";
+import type { ZaloGroup } from "@/lib/data/zalo-group";
 
 interface ZaloGrDetailProps {
   id: string;
   page: number;
+  zaloGroup: ZaloGroup;
 }
 
-export default function ZaloGrDetail({ id, page }: ZaloGrDetailProps) {
+export default function ZaloGrDetail({ id, page, zaloGroup }: ZaloGrDetailProps) {
   const [tab, setTab] = React.useState("ship-to");
   
   // Ship-to pagination state
@@ -103,10 +103,6 @@ export default function ZaloGrDetail({ id, page }: ZaloGrDetailProps) {
     setProductCurrentPage(1);
   };
 
-  const zaloGr = zaloGroups.find((group) => group.id === id);
-  if (!zaloGr) {
-    return <NotFound />;
-  }
   return (
     <>
       <div className="ml-4 flex items-center gap-2">
@@ -115,7 +111,7 @@ export default function ZaloGrDetail({ id, page }: ZaloGrDetailProps) {
             <MoveLeft className="size-6!" />
           </Link>
         </Button>
-        <h1 className="text-[22px]">Nhóm Zalo: {zaloGr.name}</h1>
+        <h1 className="text-[22px]">Nhóm Zalo: {zaloGroup.zalo_group_name}</h1>
       </div>
 
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex-1">
