@@ -46,6 +46,12 @@ const navigationItems = [
     isExternal: false,
   },
   {
+    href: "/quan-ly-nhom-khach-hang",
+    label: "Quản lý nhóm khách hàng Zalo",
+    type: "link",
+    isExternal: false,
+  },
+  {
     href: "/quan-tri-he-thong/tong-quan",
     label: "Quản trị hệ thống",
     type: "link",
@@ -87,13 +93,13 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       </Link>
 
       {/* Navigation Links */}
-      <div className="hidden lg:flex items-center gap-3">
+      <div className="hidden lg:flex items-center gap-1.5">
         {navigationItems.map((item) => {
           return (
             <Button
               key={item.label}
               asChild
-              className="text-sm w-fit px-2 text-inherit capitalize hover:text-primary"
+              className="text-sm w-fit px-2 text-inherit hover:text-primary"
               variant="link"
             >
               <Link

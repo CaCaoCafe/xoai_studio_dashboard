@@ -969,21 +969,21 @@ export const status = {
   running: {
     msg: "Đang chạy",
     color: "#DFF5DF",
-    textColor: "#0E3E0E"
+    textColor: "#0E3E0E",
   },
   error: {
     msg: "Lỗi",
     color: "#F9DEDC",
-    textColor: "#410E0B"
+    textColor: "#410E0B",
   },
   scanning: {
     msg: "Đang quét dữ liệu",
     color: "#D9E8FF",
-    textColor: "#062245"
+    textColor: "#062245",
   },
   paused: {
     msg: "Tạm dừng",
     color: "#0000001F",
-    textColor: ""
+    textColor: "",
   },
 } as const;
