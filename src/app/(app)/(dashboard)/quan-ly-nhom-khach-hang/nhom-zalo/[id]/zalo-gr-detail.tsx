@@ -65,15 +65,25 @@ import {
 } from "@/components/ui/select";
 import PaginationControl from "@/components/pagination-control";
 import type { ZaloGroup } from "@/lib/data/zalo-group";
+import { useRouter } from "next/navigation";
 
 interface ZaloGrDetailProps {
   id: string;
   page: number;
+  tabName: "ship-to" | "product";
   zaloGroup: ZaloGroup;
 }
 
-export default function ZaloGrDetail({ id, page, zaloGroup }: ZaloGrDetailProps) {
-  const [tab, setTab] = React.useState("ship-to");
+export default function ZaloGrDetail({ id, page, tabName, zaloGroup }: ZaloGrDetailProps) {
+  const router = useRouter();
+  const [tab, setTab] = React.useState<"ship-to" | "product">(tabName);
+  
+  const handleTabChange = (value: string) => {
+    if (value === "ship-to" || value === "product") {
+      setTab(value);
+      router.replace(`/quan-ly-nhom-khach-hang/nhom-zalo/${id}?tab=${value}`);
+    }
+  };
   
   // Ship-to pagination state
   const [currentPage, setCurrentPage] = React.useState(page);
@@ -115,7 +125,7 @@ export default function ZaloGrDetail({ id, page, zaloGroup }: ZaloGrDetailProps)
       </div>
 
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex-1">
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
           <div className="flex flex-col md:flex-row justify-between md:items-center px-4 gap-4">
             <TabsList className="bg-transparent justify-start gap-4 py-0">
               <TabsTrigger
