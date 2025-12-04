@@ -57,12 +57,14 @@ import {
   DeleteZaloGrDialog,
   EditZaloGrDialog,
 } from "./zalo-gr-dialog";
+import { useRouter } from "next/navigation";
 
 interface ZaloGrManagerProps {
   page: number;
 }
 
 export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const totalPages = Math.ceil(zaloGroups.length / rowsPerPage);
@@ -131,52 +133,6 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          {/* <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <ButtonGroup>
-                <Button variant="outline" size="sm">
-                  Ship-to-address ID
-                </Button>
-                <Button size="icon-sm" variant="outline">
-                  <ChevronDown />
-                </Button>
-              </ButtonGroup>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[120px]">
-              <DropdownMenuItem>
-                <ArrowDownAz />
-                Từ A-Z
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <ArrowDownZA />
-                Từ Z-A
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <ButtonGroup>
-                <Button variant="outline" size="sm">
-                  Nhóm Zalo
-                </Button>
-                <Button size="icon-sm" variant="outline">
-                  <ChevronDown />
-                </Button>
-              </ButtonGroup>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-[120px]">
-              <DropdownMenuItem>
-                <ArrowDownAz />
-                Từ A-Z
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <ArrowDownZA />
-                Từ Z-A
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu> */}
         </div>
 
         <InputGroup className="w-auto lg:w-[360px] shadow">
@@ -201,7 +157,12 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
         </TableHeader>
         <TableBody>
           {currentData.map((group, idx) => (
-            <TableRow key={group.id}>
+            <TableRow
+              key={group.id}
+              onClick={() =>
+                router.push(`/quan-ly-nhom-khach-hang/nhom-zalo/${group.id}`)
+              }
+            >
               <TableCell className="text-center">
                 {startIndex + idx + 1}
               </TableCell>
@@ -210,14 +171,6 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
               <TableCell>{group.updatedAt}</TableCell>
               <TableCell className="flex items-center justify-center">
                 <ButtonGroup>
-                  <Button size="icon-sm" variant="ghost" asChild>
-                    <Link
-                      href={`/quan-ly-nhom-khach-hang/nhom-zalo/${group.id}`}
-                      prefetch={false}
-                    >
-                      <EyeIcon className="size-5!" />
-                    </Link>
-                  </Button>
                   <EditZaloGrDialog
                     zaloGr={group}
                     trigger={
