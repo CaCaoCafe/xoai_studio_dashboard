@@ -155,8 +155,8 @@ export default function ProductTab({
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.unit}</TableCell>
           <TableCell>{formatPrice(product.price)}</TableCell>
-          <TableCell className="flex items-center justify-center">
-            <ButtonGroup>
+          <TableCell>
+            <ButtonGroup className="justify-self-center">
               <EditProductDialog
                 product={product}
                 trigger={
@@ -182,7 +182,7 @@ export default function ProductTab({
 
   return (
     <>
-      <div className="p-4 flex items-center flex-col md:flex-row gap-4 justify-between">
+      <div className="p-4 flex items-center flex-col-reverse md:flex-row gap-4 justify-between">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <ButtonGroup>

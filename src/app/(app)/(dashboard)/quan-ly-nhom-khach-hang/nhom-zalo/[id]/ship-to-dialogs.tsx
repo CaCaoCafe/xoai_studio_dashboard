@@ -12,7 +12,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Field, FieldContent, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -33,7 +38,7 @@ import { getErrorMessage } from "@/lib/error-message";
 const createShipToSchema = z.object({
   ship_to_address: z
     .string()
-    .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
+    // .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
     .optional(),
   sap_ship_to_id: z
     .string()
@@ -47,7 +52,7 @@ type CreateShipToFormData = z.infer<typeof createShipToSchema>;
 const updateShipToSchema = z.object({
   ship_to_address: z
     .string()
-    .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
+    // .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
     .optional(),
   sap_ship_to_id: z
     .string()
@@ -128,7 +133,9 @@ export function CreateShipToDialog({
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
             <Field data-invalid={!!errors.ship_to_address} className="gap-2">
-              <FieldLabel htmlFor="create_ship_to_address">Địa chỉ Ship-to</FieldLabel>
+              <FieldLabel htmlFor="create_ship_to_address">
+                Địa chỉ Ship-to
+              </FieldLabel>
               <Input
                 id="create_ship_to_address"
                 placeholder="Nhập địa chỉ Ship-to"
@@ -141,7 +148,9 @@ export function CreateShipToDialog({
             </Field>
 
             <Field data-invalid={!!errors.sap_ship_to_id} className="gap-2">
-              <FieldLabel htmlFor="create_sap_ship_to_id">Ship-to SAP ID</FieldLabel>
+              <FieldLabel htmlFor="create_sap_ship_to_id">
+                Ship-to SAP ID
+              </FieldLabel>
               <Input
                 id="create_sap_ship_to_id"
                 placeholder="Nhập Ship-to SAP ID"
@@ -186,10 +195,7 @@ interface EditShipToDialogProps {
   trigger?: React.ReactNode;
 }
 
-export function EditShipToDialog({
-  shipTo,
-  trigger,
-}: EditShipToDialogProps) {
+export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
 
@@ -248,7 +254,9 @@ export function EditShipToDialog({
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
             <Field data-invalid={!!errors.ship_to_address} className="gap-2">
-              <FieldLabel htmlFor="edit_ship_to_address">Địa chỉ Ship-to</FieldLabel>
+              <FieldLabel htmlFor="edit_ship_to_address">
+                Địa chỉ Ship-to
+              </FieldLabel>
               <Input
                 id="edit_ship_to_address"
                 placeholder="Nhập địa chỉ Ship-to"
@@ -261,7 +269,9 @@ export function EditShipToDialog({
             </Field>
 
             <Field data-invalid={!!errors.sap_ship_to_id} className="gap-2">
-              <FieldLabel htmlFor="edit_sap_ship_to_id">Ship-to SAP ID</FieldLabel>
+              <FieldLabel htmlFor="edit_sap_ship_to_id">
+                Ship-to SAP ID
+              </FieldLabel>
               <Input
                 id="edit_sap_ship_to_id"
                 placeholder="Nhập Ship-to SAP ID"
@@ -459,7 +469,9 @@ export function DeleteZaloCustomerDialog({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle className="text-destructive text-2xl">Thông báo</DialogTitle>
+          <DialogTitle className="text-destructive text-2xl">
+            Thông báo
+          </DialogTitle>
           <DialogDescription>
             Bạn có chắc chắn muốn xóa khách hàng Zalo này không?
           </DialogDescription>

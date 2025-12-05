@@ -141,22 +141,24 @@ export default function ShipToTab({
       return (
         <TableRow key={shipTo.id}>
           <TableCell className="text-center">{rowIndex}</TableCell>
-          <TableCell>{shipTo.ship_to_address || "-"}</TableCell>
+          <TableCell className="whitespace-normal!">
+            {shipTo.ship_to_address || "-"}
+          </TableCell>
           <TableCell>{shipTo.sap_ship_to_id}</TableCell>
-          <TableCell>
+          <TableCell className="whitespace-normal!">
             {format(
               new TZDate(shipTo.created_at + "Z", "Asia/Ho_Chi_Minh"),
               "HH:mm dd/MM/yyyy"
             )}
           </TableCell>
-          <TableCell>
+          <TableCell className="whitespace-normal!">
             {format(
               new TZDate(shipTo.updated_at + "Z", "Asia/Ho_Chi_Minh"),
               "HH:mm dd/MM/yyyy"
             )}
           </TableCell>
-          <TableCell className="flex items-center justify-center">
-            <ButtonGroup>
+          <TableCell>
+            <ButtonGroup className="justify-self-center">
               <EditShipToDialog
                 shipTo={shipTo}
                 trigger={
@@ -182,7 +184,7 @@ export default function ShipToTab({
 
   return (
     <>
-      <div className="p-4 flex items-center flex-col md:flex-row gap-4 justify-between">
+      <div className="p-4 flex items-center flex-col-reverse md:flex-row gap-4 justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -288,7 +290,9 @@ export default function ShipToTab({
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="text-center w-14">STT</TableHead>
-            <TableHead>Địa chỉ Ship-to</TableHead>
+            <TableHead className="min-w-[330px] md:w-[50%]">
+              Địa chỉ Ship-to
+            </TableHead>
             <TableHead>Ship-to SAP ID</TableHead>
             <TableHead>Ngày tạo</TableHead>
             <TableHead>Ngày cập nhật</TableHead>
