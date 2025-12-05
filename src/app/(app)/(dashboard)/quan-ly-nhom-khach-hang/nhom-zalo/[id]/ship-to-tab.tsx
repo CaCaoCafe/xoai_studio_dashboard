@@ -1,0 +1,330 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  ArrowDownAz,
+  ArrowDownZA,
+  CalendarArrowDown,
+  CalendarArrowUp,
+  ChevronDown,
+  ImportIcon,
+  PencilLineIcon,
+  Plus,
+  Trash2Icon,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ButtonGroup } from "@/components/ui/button-group";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import PaginationControl from "@/components/pagination-control";
+import { useState } from "react";
+import {
+  CreateShipToDialog,
+  EditShipToDialog,
+  DeleteShipToDialog,
+} from "./ship-to-dialogs";
+import useSWR from "swr";
+import {
+  getGroupShipToList,
+  type GroupShipTo,
+} from "@/lib/data/group-ship-tos";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/error-message";
+import { Icons } from "@/components/icons";
+import { cn } from "@/lib/utils";
+import { useDebounceValue } from "usehooks-ts";
+import { TZDate } from "@date-fns/tz";
+import { format } from "date-fns";
+
+interface ShipToTabProps {
+  zaloGroupId: string;
+  searchQuery?: string;
+}
+
+export default function ShipToTab({
+  zaloGroupId,
+  searchQuery = "",
+}: ShipToTabProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+
+  const { data, error, isLoading } = useSWR(
+    ["group-ship-tos", zaloGroupId, currentPage, rowsPerPage, debouncedSearch],
+    ([, groupId, page, size]) => getGroupShipToList(groupId, page, size),
+    {
+      shouldRetryOnError: false,
+    }
+  );
+
+  // Calculate pagination
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? rowsPerPage;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
+
+  // Handle rows per page change
+  const handleRowsPerPageChange = (value: string) => {
+    setRowsPerPage(Number(value));
+    setCurrentPage(1);
+  };
+
+  const renderTableBody = () => {
+    if (isLoading) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center py-6 text-muted-foreground hover:bg-background"
+          >
+            <div className="flex items-center justify-center gap-2 w-full">
+              <Spinner />
+              Đang tải dữ liệu...
+            </div>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (error) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center py-6 text-red-500 hover:bg-background"
+          >
+            {getErrorMessage(
+              (error as any)?.response?.data?.detail ||
+                "Có lỗi xảy ra, vui lòng thử lại."
+            )}
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (data?.items?.length === 0) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center p-4 hover:bg-background"
+          >
+            <div className="flex flex-col items-center gap-4 text-muted-foreground">
+              <Icons.empty />
+              <span>Không có dữ liệu</span>
+            </div>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    return data?.items?.map((shipTo, idx) => {
+      const rowIndex = startIndex + idx + 1;
+      return (
+        <TableRow key={shipTo.id}>
+          <TableCell className="text-center">{rowIndex}</TableCell>
+          <TableCell>{shipTo.ship_to_address || "-"}</TableCell>
+          <TableCell>{shipTo.sap_ship_to_id}</TableCell>
+          <TableCell>
+            {format(
+              new TZDate(shipTo.created_at + "Z", "Asia/Ho_Chi_Minh"),
+              "HH:mm dd/MM/yyyy"
+            )}
+          </TableCell>
+          <TableCell>
+            {format(
+              new TZDate(shipTo.updated_at + "Z", "Asia/Ho_Chi_Minh"),
+              "HH:mm dd/MM/yyyy"
+            )}
+          </TableCell>
+          <TableCell className="flex items-center justify-center">
+            <ButtonGroup>
+              <EditShipToDialog
+                shipTo={shipTo}
+                trigger={
+                  <Button size="icon-sm" variant="ghost">
+                    <PencilLineIcon />
+                  </Button>
+                }
+              />
+              <DeleteShipToDialog
+                id={shipTo.id}
+                trigger={
+                  <Button size="icon-sm" variant="ghost">
+                    <Trash2Icon className="text-destructive" />
+                  </Button>
+                }
+              />
+            </ButtonGroup>
+          </TableCell>
+        </TableRow>
+      );
+    });
+  };
+
+  return (
+    <>
+      <div className="p-4 flex items-center flex-col md:flex-row gap-4 justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <ButtonGroup>
+                <Button variant="outline" size="sm">
+                  Địa chỉ Ship-to
+                </Button>
+                <Button size="icon-sm" variant="outline">
+                  <ChevronDown />
+                </Button>
+              </ButtonGroup>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[120px]">
+              <DropdownMenuItem>
+                <ArrowDownAz />
+                Từ A-Z
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <ArrowDownZA />
+                Từ Z-A
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <ButtonGroup>
+                <Button variant="outline" size="sm">
+                  Ngày tạo
+                </Button>
+                <Button size="icon-sm" variant="outline">
+                  <ChevronDown />
+                </Button>
+              </ButtonGroup>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-0">
+              <DropdownMenuItem>
+                <CalendarArrowDown />
+                Mới nhất
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <CalendarArrowUp />
+                Cũ nhất
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <ButtonGroup>
+                <Button variant="outline" size="sm">
+                  Ngày cập nhật
+                </Button>
+                <Button size="icon-sm" variant="outline">
+                  <ChevronDown />
+                </Button>
+              </ButtonGroup>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-0">
+              <DropdownMenuItem>
+                <CalendarArrowDown />
+                Mới nhất
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <CalendarArrowUp />
+                Cũ nhất
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            className="text-primary border-[#0000003B]"
+            variant="outline"
+            size="sm"
+          >
+            <ImportIcon />
+            Nhập tệp tin Ship-to
+          </Button>
+          <CreateShipToDialog
+            zaloGroupId={zaloGroupId}
+            trigger={
+              <Button className="bg-[#B54F2C]" size="sm">
+                <Plus />
+                Tạo Ship-to
+              </Button>
+            }
+          />
+        </div>
+      </div>
+
+      {/* Ship-to Table */}
+      <Table
+        className={cn(
+          isLoading ||
+            error ||
+            (data?.items?.length ?? 0) === 0 ||
+            (data?.items?.length ?? 0) >= 10
+            ? "h-full"
+            : ""
+        )}
+      >
+        <TableHeader className="bg-sidebar">
+          <TableRow>
+            <TableHead className="text-center w-14">STT</TableHead>
+            <TableHead>Địa chỉ Ship-to</TableHead>
+            <TableHead>Ship-to SAP ID</TableHead>
+            <TableHead>Ngày tạo</TableHead>
+            <TableHead>Ngày cập nhật</TableHead>
+            <TableHead className="w-[160px] text-center">Hành động</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{renderTableBody()}</TableBody>
+      </Table>
+
+      <div className="mt-4 flex flex-wrap gap-4 items-center justify-between px-4">
+        <ButtonGroup>
+          <Button variant="ghost" className="border-y border-l">
+            Hiển thị:
+          </Button>
+          <Select
+            value={rowsPerPage.toString()}
+            onValueChange={handleRowsPerPageChange}
+          >
+            <SelectTrigger className="px-2">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="10">10 dòng dữ liệu</SelectItem>
+              <SelectItem value="20">20 dòng dữ liệu</SelectItem>
+              <SelectItem value="50">50 dòng dữ liệu</SelectItem>
+              <SelectItem value="100">100 dòng dữ liệu</SelectItem>
+            </SelectContent>
+          </Select>
+        </ButtonGroup>
+
+        <PaginationControl
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      </div>
+    </>
+  );
+}
