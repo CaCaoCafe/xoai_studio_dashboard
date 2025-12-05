@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { decodeJwtPayload } from "@/lib/jwt";
 import { cookies } from "next/headers";
-import { CoQuan } from "@/lib/data/co-quan";
 
 type Me = {
   email: string;
@@ -10,7 +9,6 @@ type Me = {
   chuc_vu: string | null;
   gioi_tinh: string | null;
   co_quan_id: string | null;
-  co_quan: CoQuan | null;
   id: string;
   hoat_dong: boolean;
   ten_khong_dau: string | null;
@@ -83,7 +81,6 @@ export async function POST(req: Request) {
         name: user.ten,
         chucVu: user.chuc_vu,
         gioiTinh: user.gioi_tinh,
-        coQuanId: user.co_quan_id,
         hoatDong: user.hoat_dong,
         tenKhongDau: user.ten_khong_dau,
         createdAt: user.thoi_gian_tao,

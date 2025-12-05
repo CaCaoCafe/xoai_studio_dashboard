@@ -11,6 +11,7 @@ const errorMessages: Record<string, string> = {
   "NHOM_HO_SO_NOT_FOUND": "Nhóm hồ sơ không tồn tại.",
   "CANNOT_DELETE_DEFAULT_AGENT": "Không thể xóa tác nhân mặc định.",
   "EMAIL_DOMAIN_NOT_ALLOWED": "Tên miền email không hỗ trợ",
+  "INTERNAL_SERVER_ERROR": "Có lỗi xảy ra, vui lòng thử lại sau.",
 };
 
 interface ValidationError {

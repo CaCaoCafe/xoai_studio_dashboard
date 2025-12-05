@@ -1,4 +1,8 @@
+import { isValidObjectId } from "@/lib/utils";
 import ZaloGrDetail from "./zalo-gr-detail";
+import NotFound from "@/components/not-found";
+import { serverGet } from "@/lib/axios-server";
+import { ZaloGroup } from "@/lib/data/zalo-group";
 
 export const metadata = {
   title: "Chi tiết nhóm khách hàng Zalo",
@@ -14,14 +18,29 @@ interface pageProps {
 }
 
 export default async function Page({ params, searchParams }: pageProps) {
-  const { page } = await getSearchParams({ params, searchParams });
+  const { page, tab } = await getSearchParams(searchParams);
   const { id } = await params;
-  return <ZaloGrDetail id={id} page={page} />;
+  if (!isValidObjectId(id)) {
+    return <NotFound />;
+  }
+
+  try {
+    const zaloGroup = await serverGet<ZaloGroup>(`/zalo-groups/${id}`);
+    return (
+      <ZaloGrDetail id={id} page={page} tabName={tab} zaloGroup={zaloGroup} />
+    );
+  } catch (error) {
+    console.error("Error fetching Zalo Group:", error);
+    return <NotFound />;
+  }
 }
 
-const getSearchParams = async ({ searchParams }: pageProps) => {
+const getSearchParams = async (searchParams: pageProps["searchParams"]) => {
   const params = await searchParams;
   const page = params["trang"] ? parseInt(params["trang"]) : 1;
+  const tabParam = params["tab"];
+  const tab: "ship-to" | "product" =
+    tabParam === "ship-to" || tabParam === "product" ? tabParam : "ship-to";
 
-  return { page };
+  return { page, tab };
 };

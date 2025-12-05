@@ -1,0 +1,283 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  ArrowDownAz,
+  ArrowDownZA,
+  ChevronDown,
+  ImportIcon,
+  PencilLineIcon,
+  Plus,
+  Trash2Icon,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ButtonGroup } from "@/components/ui/button-group";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import PaginationControl from "@/components/pagination-control";
+import { useState } from "react";
+import {
+  CreateProductDialog,
+  EditProductDialog,
+  DeleteProductDialog,
+} from "./product-dialogs";
+import useSWR from "swr";
+import {
+  getGroupProductList,
+  type GroupProduct,
+} from "@/lib/data/group-products";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/error-message";
+import { Icons } from "@/components/icons";
+import { cn } from "@/lib/utils";
+import { useDebounceValue } from "usehooks-ts";
+import { useRouter } from "@bprogress/next";
+
+interface ProductTabProps {
+  zaloGroupId: string;
+  searchQuery?: string;
+}
+
+export default function ProductTab({
+  zaloGroupId,
+  searchQuery = "",
+}: ProductTabProps) {
+  const router = useRouter();
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+
+  const { data, error, isLoading } = useSWR(
+    ["group-products", zaloGroupId, currentPage, rowsPerPage, debouncedSearch],
+    ([, groupId, page, size, q]) =>
+      getGroupProductList(groupId, page, size, q || undefined),
+    {
+      shouldRetryOnError: false,
+    }
+  );
+
+  // Calculate pagination
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? rowsPerPage;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
+
+  // Handle rows per page change
+  const handleRowsPerPageChange = (value: string) => {
+    setRowsPerPage(Number(value));
+    setCurrentPage(1);
+  };
+
+  //   const handlePageChange = (newPage: number) => {
+  //     setCurrentPage(newPage);
+  //     router.push(
+  //       `/quan-ly-nhom-khach-hang/nhom-zalo/${zaloGroupId}?tab=product&trang=${newPage}`
+  //     );
+  //   };
+
+  const formatPrice = (price: string) => {
+    return Number(price).toLocaleString("en-US");
+  };
+
+  const renderTableBody = () => {
+    if (isLoading) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center py-6 text-muted-foreground hover:bg-background"
+          >
+            <div className="flex items-center justify-center gap-2 w-full">
+              <Spinner />
+              Đang tải dữ liệu...
+            </div>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (error) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center py-6 text-red-500 hover:bg-background"
+          >
+            {getErrorMessage(
+              (error as any)?.response?.data?.detail ||
+                "Có lỗi xảy ra, vui lòng thử lại."
+            )}
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (data?.items?.length === 0) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center p-4 hover:bg-background"
+          >
+            <div className="flex flex-col items-center gap-4 text-muted-foreground">
+              <Icons.empty />
+              <span>Không có dữ liệu</span>
+            </div>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    return data?.items?.map((product, idx) => {
+      const rowIndex = startIndex + idx + 1;
+      return (
+        <TableRow key={product.id}>
+          <TableCell className="text-center">{rowIndex}</TableCell>
+          <TableCell>{product.product_name}</TableCell>
+          <TableCell>{product.product_sap_id}</TableCell>
+          <TableCell>{product.unit}</TableCell>
+          <TableCell>{formatPrice(product.price)}</TableCell>
+          <TableCell>
+            <ButtonGroup className="justify-self-center">
+              <EditProductDialog
+                product={product}
+                trigger={
+                  <Button size="icon-sm" variant="ghost">
+                    <PencilLineIcon />
+                  </Button>
+                }
+              />
+              <DeleteProductDialog
+                id={product.id}
+                trigger={
+                  <Button size="icon-sm" variant="ghost">
+                    <Trash2Icon className="text-destructive" />
+                  </Button>
+                }
+              />
+            </ButtonGroup>
+          </TableCell>
+        </TableRow>
+      );
+    });
+  };
+
+  return (
+    <>
+      <div className="p-4 flex items-center flex-col-reverse md:flex-row gap-4 justify-between">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <ButtonGroup>
+              <Button variant="outline" size="sm">
+                Tên sản phẩm
+              </Button>
+              <Button size="icon-sm" variant="outline">
+                <ChevronDown />
+              </Button>
+            </ButtonGroup>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-[120px]">
+            <DropdownMenuItem>
+              <ArrowDownAz />
+              Từ A-Z
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <ArrowDownZA />
+              Từ Z-A
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            className="text-primary border-[#0000003B]"
+            variant="outline"
+            size="sm"
+          >
+            <ImportIcon />
+            Nhập danh sách sản phẩm
+          </Button>
+          <CreateProductDialog
+            zaloGroupId={zaloGroupId}
+            trigger={
+              <Button className="bg-[#B54F2C]" size="sm">
+                <Plus />
+                Tạo sản phẩm
+              </Button>
+            }
+          />
+        </div>
+      </div>
+
+      {/* Product Table */}
+      <Table
+        className={cn(
+          isLoading ||
+            error ||
+            (data?.items?.length ?? 0) === 0 ||
+            (data?.items?.length ?? 0) >= 10
+            ? "h-full"
+            : ""
+        )}
+      >
+        <TableHeader className="bg-sidebar">
+          <TableRow>
+            <TableHead className="text-center w-14">STT</TableHead>
+            <TableHead>Tên Sản phẩm</TableHead>
+            <TableHead>Sản phẩm SAP ID</TableHead>
+            <TableHead>Đơn vị</TableHead>
+            <TableHead>Giá tiền (VND)</TableHead>
+            <TableHead className="w-[160px] text-center">Hành động</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>{renderTableBody()}</TableBody>
+      </Table>
+
+      <div className="mt-4 flex flex-wrap gap-4 items-center justify-between px-4">
+        <ButtonGroup>
+          <Button variant="ghost" className="border-y border-l">
+            Hiển thị:
+          </Button>
+          <Select
+            value={rowsPerPage.toString()}
+            onValueChange={handleRowsPerPageChange}
+          >
+            <SelectTrigger className="px-2">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="10">10 dòng dữ liệu</SelectItem>
+              <SelectItem value="20">20 dòng dữ liệu</SelectItem>
+              <SelectItem value="50">50 dòng dữ liệu</SelectItem>
+              <SelectItem value="100">100 dòng dữ liệu</SelectItem>
+            </SelectContent>
+          </Select>
+        </ButtonGroup>
+
+        <PaginationControl
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
+      </div>
+    </>
+  );
+}
