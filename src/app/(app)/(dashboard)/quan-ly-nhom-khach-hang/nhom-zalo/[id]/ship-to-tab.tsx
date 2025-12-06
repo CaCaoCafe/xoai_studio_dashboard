@@ -92,7 +92,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -108,7 +108,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -124,7 +124,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -141,10 +141,11 @@ export default function ShipToTab({
       return (
         <TableRow key={shipTo.id}>
           <TableCell className="text-center">{rowIndex}</TableCell>
+          <TableCell className="whitespace-normal!">{shipTo.ship_to_sap_name}</TableCell>
           <TableCell className="whitespace-normal!">
             {shipTo.ship_to_address || "-"}
           </TableCell>
-          <TableCell>{shipTo.sap_ship_to_id}</TableCell>
+          <TableCell>{shipTo.ship_to_sap_id}</TableCell>
           <TableCell className="whitespace-normal!">
             {format(
               new TZDate(shipTo.created_at + "Z", "Asia/Ho_Chi_Minh"),
@@ -290,7 +291,8 @@ export default function ShipToTab({
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="text-center w-14">STT</TableHead>
-            <TableHead className="min-w-[330px] md:w-[50%]">
+            <TableHead className="min-w-[200px] lg:w-[17%]">Tên Ship-to</TableHead>
+            <TableHead className="min-w-[300px] lg:w-[35%]">
               Địa chỉ Ship-to
             </TableHead>
             <TableHead>Ship-to SAP ID</TableHead>

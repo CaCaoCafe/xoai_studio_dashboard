@@ -2,9 +2,12 @@ import axiosInstance from "../axios";
 
 export type GroupShipTo = {
   id: string;
-  sap_ship_to_id: string;
+  ship_to_sap_id: string;
+  ship_to_sap_name: string;
   zalo_group_id: string;
   ship_to_address: string | null;
+
+  is_active: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -17,13 +20,15 @@ export type GroupShipToListResponse = {
 };
 
 export type CreateGroupShipToPayload = {
-  sap_ship_to_id: string; // max 100 chars
+  ship_to_sap_id: string; // max 100 chars
+  ship_to_sap_name: string; // max 100 chars
   zalo_group_id: string; // zalo group id
   ship_to_address?: string;
 };
 
 export type UpdateGroupShipToPayload = {
-  sap_ship_to_id?: string; // max 100 chars
+  ship_to_sap_id?: string; // max 100 chars
+  ship_to_sap_name?: string; // max 100 chars
   ship_to_address?: string;
 };
 

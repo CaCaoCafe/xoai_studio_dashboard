@@ -36,11 +36,15 @@ import { getErrorMessage } from "@/lib/error-message";
 
 // Validation schema for create
 const createShipToSchema = z.object({
+  ship_to_sap_name: z
+    .string()
+    .min(1, "Vui lòng nhập tên Ship-to")
+    .max(100, "Tên Ship-to tối đa 100 ký tự"),
   ship_to_address: z
     .string()
-    // .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
+    .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
     .optional(),
-  sap_ship_to_id: z
+  ship_to_sap_id: z
     .string()
     .min(1, "Vui lòng nhập Ship-to SAP ID")
     .max(100, "Ship-to SAP ID tối đa 100 ký tự"),
@@ -50,11 +54,15 @@ type CreateShipToFormData = z.infer<typeof createShipToSchema>;
 
 // Validation schema for update
 const updateShipToSchema = z.object({
+  ship_to_sap_name: z
+    .string()
+    .min(1, "Vui lòng nhập tên Ship-to")
+    .max(100, "Tên Ship-to tối đa 100 ký tự"),
   ship_to_address: z
     .string()
-    // .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
+    .max(255, "Địa chỉ Ship-to tối đa 255 ký tự")
     .optional(),
-  sap_ship_to_id: z
+  ship_to_sap_id: z
     .string()
     .min(1, "Vui lòng nhập Ship-to SAP ID")
     .max(100, "Ship-to SAP ID tối đa 100 ký tự"),
@@ -82,8 +90,9 @@ export function CreateShipToDialog({
   } = useForm<CreateShipToFormData>({
     resolver: zodResolver(createShipToSchema),
     defaultValues: {
+      ship_to_sap_name: "",
       ship_to_address: "",
-      sap_ship_to_id: "",
+      ship_to_sap_id: "",
     },
   });
 
@@ -91,7 +100,8 @@ export function CreateShipToDialog({
     try {
       await createGroupShipTo({
         zalo_group_id: zaloGroupId,
-        sap_ship_to_id: data.sap_ship_to_id,
+        ship_to_sap_id: data.ship_to_sap_id,
+        ship_to_sap_name: data.ship_to_sap_name,
         ship_to_address: data.ship_to_address || undefined,
       });
       toast.success("Tạo Ship-to thành công!");
@@ -132,6 +142,21 @@ export function CreateShipToDialog({
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
+            <Field data-invalid={!!errors.ship_to_sap_name} className="gap-2">
+              <FieldLabel htmlFor="create_ship_to_sap_name">
+                Tên Ship-to
+              </FieldLabel>
+              <Input
+                id="create_ship_to_sap_name"
+                placeholder="Nhập tên Ship-to"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.ship_to_sap_name}
+                {...register("ship_to_sap_name")}
+              />
+              <FieldError errors={[errors.ship_to_sap_name]} />
+            </Field>
+
             <Field data-invalid={!!errors.ship_to_address} className="gap-2">
               <FieldLabel htmlFor="create_ship_to_address">
                 Địa chỉ Ship-to
@@ -147,19 +172,19 @@ export function CreateShipToDialog({
               <FieldError errors={[errors.ship_to_address]} />
             </Field>
 
-            <Field data-invalid={!!errors.sap_ship_to_id} className="gap-2">
-              <FieldLabel htmlFor="create_sap_ship_to_id">
+            <Field data-invalid={!!errors.ship_to_sap_id} className="gap-2">
+              <FieldLabel htmlFor="create_ship_to_sap_id">
                 Ship-to SAP ID
               </FieldLabel>
               <Input
-                id="create_sap_ship_to_id"
+                id="create_ship_to_sap_id"
                 placeholder="Nhập Ship-to SAP ID"
                 className="h-10"
                 disabled={isSubmitting}
-                aria-invalid={!!errors.sap_ship_to_id}
-                {...register("sap_ship_to_id")}
+                aria-invalid={!!errors.ship_to_sap_id}
+                {...register("ship_to_sap_id")}
               />
-              <FieldError errors={[errors.sap_ship_to_id]} />
+              <FieldError errors={[errors.ship_to_sap_id]} />
             </Field>
           </div>
 
@@ -207,16 +232,18 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
   } = useForm<UpdateShipToFormData>({
     resolver: zodResolver(updateShipToSchema),
     defaultValues: {
+      ship_to_sap_name: shipTo.ship_to_sap_name || "",
       ship_to_address: shipTo.ship_to_address || "",
-      sap_ship_to_id: shipTo.sap_ship_to_id,
+      ship_to_sap_id: shipTo.ship_to_sap_id,
     },
   });
 
   const onSubmit = async (data: UpdateShipToFormData) => {
     try {
       await updateGroupShipTo(shipTo.id, {
+        ship_to_sap_name: data.ship_to_sap_name,
         ship_to_address: data.ship_to_address || undefined,
-        sap_ship_to_id: data.sap_ship_to_id,
+        ship_to_sap_id: data.ship_to_sap_id,
       });
       toast.success("Cập nhật Ship-to thành công!");
       setOpen(false);
@@ -235,8 +262,9 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
     setOpen(isOpen);
     if (isOpen) {
       reset({
+        ship_to_sap_name: shipTo.ship_to_sap_name || "",
         ship_to_address: shipTo.ship_to_address || "",
-        sap_ship_to_id: shipTo.sap_ship_to_id,
+        ship_to_sap_id: shipTo.ship_to_sap_id,
       });
     }
   };
@@ -253,6 +281,21 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
+            <Field data-invalid={!!errors.ship_to_sap_name} className="gap-2">
+              <FieldLabel htmlFor="edit_ship_to_sap_name">
+                Tên Ship-to
+              </FieldLabel>
+              <Input
+                id="edit_ship_to_sap_name"
+                placeholder="Nhập tên Ship-to"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.ship_to_sap_name}
+                {...register("ship_to_sap_name")}
+              />
+              <FieldError errors={[errors.ship_to_sap_name]} />
+            </Field>
+
             <Field data-invalid={!!errors.ship_to_address} className="gap-2">
               <FieldLabel htmlFor="edit_ship_to_address">
                 Địa chỉ Ship-to
@@ -268,19 +311,19 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
               <FieldError errors={[errors.ship_to_address]} />
             </Field>
 
-            <Field data-invalid={!!errors.sap_ship_to_id} className="gap-2">
-              <FieldLabel htmlFor="edit_sap_ship_to_id">
+            <Field data-invalid={!!errors.ship_to_sap_id} className="gap-2">
+              <FieldLabel htmlFor="edit_ship_to_sap_id">
                 Ship-to SAP ID
               </FieldLabel>
               <Input
-                id="edit_sap_ship_to_id"
+                id="edit_ship_to_sap_id"
                 placeholder="Nhập Ship-to SAP ID"
                 className="h-10"
                 disabled={isSubmitting}
-                aria-invalid={!!errors.sap_ship_to_id}
-                {...register("sap_ship_to_id")}
+                aria-invalid={!!errors.ship_to_sap_id}
+                {...register("ship_to_sap_id")}
               />
-              <FieldError errors={[errors.sap_ship_to_id]} />
+              <FieldError errors={[errors.ship_to_sap_id]} />
             </Field>
           </div>
 
