@@ -47,7 +47,7 @@ const navigationItems = [
   },
   {
     href: "/quan-ly-nhom-khach-hang",
-    label: "Quản lý nhóm khách hàng Zalo",
+    label: "Quản lý nhóm khách hàng",
     type: "link",
     isExternal: false,
   },

@@ -40,13 +40,13 @@ import {
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
 import {
-  CreateZaloGrDialog,
-  DeleteZaloGrDialog,
-  EditZaloGrDialog,
-} from "./zalo-gr-dialog";
+  CreateClientGrDialog,
+  DeleteClientGrDialog,
+  EditClientGrDialog,
+} from "./client-gr-dialog";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
-import { getZaloGroupList } from "@/lib/data/zalo-group";
+import { getClientGroupList } from "@/lib/data/client-group";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
 import { format } from "date-fns";
@@ -54,11 +54,11 @@ import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
 import { TZDate } from "@date-fns/tz";
 
-interface ZaloGrManagerProps {
+interface ClientGrManagerProps {
   page: number;
 }
 
-export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
+export default function ClientGrManager({ page }: ClientGrManagerProps) {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -66,8 +66,8 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
 
   const { data, error, isLoading } = useSWR(
-    ["zalo-groups", currentPage, rowsPerPage, debouncedSearch],
-    ([, page, size, q]) => getZaloGroupList(page, size, q || undefined),
+    ["client-groups", currentPage, rowsPerPage, debouncedSearch],
+    ([, page, size, q]) => getClientGroupList(page, size, q || undefined),
     {
       shouldRetryOnError: false,
     }
@@ -146,11 +146,11 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
           key={group.id}
           className="hover:cursor-pointer"
           onClick={() => {
-            router.push(`/quan-ly-nhom-khach-hang/nhom-zalo/${group.id}`);
+            router.push(`/quan-ly-nhom-khach-hang/nhom-kh/${group.id}`);
           }}
         >
           <TableCell className="text-center">{rowIndex}</TableCell>
-          <TableCell>{group.zalo_group_name}</TableCell>
+          <TableCell>{group.client_group_name}</TableCell>
           <TableCell>
             {format(
               new TZDate(group.created_at + "Z", "Asia/Ho_Chi_Minh"),
@@ -168,15 +168,15 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
             onClick={(e) => e.stopPropagation()}
           >
             <ButtonGroup>
-              <EditZaloGrDialog
-                zaloGr={group}
+              <EditClientGrDialog
+                clientGr={group}
                 trigger={
                   <Button size="icon-sm" variant="ghost">
                     <PencilLineIcon />
                   </Button>
                 }
               />
-              <DeleteZaloGrDialog
+              <DeleteClientGrDialog
                 id={group.id}
                 trigger={
                   <Button size="icon-sm" variant="ghost">
@@ -195,7 +195,7 @@ export default function ZaloGrManager({ page }: ZaloGrManagerProps) {
     <div className="flex flex-col py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex-1">
       <div className="px-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-[22px]">Quản lý nhóm khách hàng Zalo</h1>
-        <CreateZaloGrDialog />
+        <CreateClientGrDialog />
       </div>
 
       <div className="p-4 flex flex-col md:flex-row md:items-center gap-2 w-full">

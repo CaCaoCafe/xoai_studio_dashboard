@@ -4,7 +4,7 @@ export type GroupShipTo = {
   id: string;
   ship_to_sap_id: string;
   ship_to_sap_name: string;
-  zalo_group_id: string;
+  client_group_id: string;
   ship_to_address: string | null;
 
   is_active: boolean;
@@ -22,7 +22,7 @@ export type GroupShipToListResponse = {
 export type CreateGroupShipToPayload = {
   ship_to_sap_id: string; // max 100 chars
   ship_to_sap_name: string; // max 100 chars
-  zalo_group_id: string; // zalo group id
+  client_group_id: string; // zalo group id
   ship_to_address?: string;
 };
 
@@ -33,13 +33,13 @@ export type UpdateGroupShipToPayload = {
 };
 
 export async function getGroupShipToList(
-  zalo_group_id: string,
+  client_group_id: string,
   page: number = 1,
   size: number = 10
 ): Promise<GroupShipToListResponse> {
   const res = await axiosInstance.get(`/group-ship-tos`, {
     params: {
-      zalo_group_id,
+      client_group_id,
       page,
       size,
     },

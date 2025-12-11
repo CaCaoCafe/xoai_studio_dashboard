@@ -1,4 +1,4 @@
-import ZaloGrManager from "./zalo-gr-manager";
+import ClientGrManager from "./client-gr-manager";
 
 export const metadata = {
   title: "Quản lý nhóm khách hàng Zalo",
@@ -12,7 +12,7 @@ interface pageProps {
 
 export default async function Page({ searchParams }: pageProps) {
   const { page } = await getSearchParams({ searchParams });
-  return <ZaloGrManager page={page} />;
+  return <ClientGrManager page={page} />;
 }
 
 const getSearchParams = async ({ searchParams }: pageProps) => {

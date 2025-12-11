@@ -14,11 +14,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
-  ZaloGroup,
-  createZaloGroup,
-  updateZaloGroup,
-  deleteZaloGroup,
-} from "@/lib/data/zalo-group";
+  ClientGroup,
+  createClientGroup,
+  updateClientGroup,
+  deleteClientGroup,
+} from "@/lib/data/client-group";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -29,20 +29,20 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-const zaloGrSchema = z.object({
-  zalo_group_name: z
+const clientGrSchema = z.object({
+  client_group_name: z
     .string()
     .min(1, "Vui lòng nhập tên nhóm Zalo")
     .max(100, "Tên nhóm Zalo tối đa 100 ký tự"),
 });
 
-type ZaloGrFormData = z.infer<typeof zaloGrSchema>;
+type ClientGrFormData = z.infer<typeof clientGrSchema>;
 
-interface CreateZaloGrDialogProps {
+interface CreateClientGrDialogProps {
   trigger?: React.ReactNode;
 }
 
-export function CreateZaloGrDialog({ trigger }: CreateZaloGrDialogProps) {
+export function CreateClientGrDialog({ trigger }: CreateClientGrDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
 
@@ -51,20 +51,20 @@ export function CreateZaloGrDialog({ trigger }: CreateZaloGrDialogProps) {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<ZaloGrFormData>({
-    resolver: zodResolver(zaloGrSchema),
+  } = useForm<ClientGrFormData>({
+    resolver: zodResolver(clientGrSchema),
     defaultValues: {
-      zalo_group_name: "",
+      client_group_name: "",
     },
   });
 
-  const onSubmit = async (data: ZaloGrFormData) => {
+  const onSubmit = async (data: ClientGrFormData) => {
     try {
-      await createZaloGroup({ zalo_group_name: data.zalo_group_name });
+      await createClientGroup({ client_group_name: data.client_group_name });
       toast.success("Tạo nhóm Zalo thành công!");
       setOpen(false);
       reset();
-      mutate((key) => Array.isArray(key) && key[0] === "zalo-groups");
+      mutate((key) => Array.isArray(key) && key[0] === "client-groups");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
@@ -98,17 +98,17 @@ export function CreateZaloGrDialog({ trigger }: CreateZaloGrDialogProps) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Field data-invalid={!!errors.zalo_group_name}>
-            <FieldLabel htmlFor="zalo_group_name">Tên nhóm Zalo</FieldLabel>
+          <Field data-invalid={!!errors.client_group_name}>
+            <FieldLabel htmlFor="client_group_name">Tên nhóm Zalo</FieldLabel>
             <Input
-              id="zalo_group_name"
+              id="client_group_name"
               placeholder="Nhập tên nhóm Zalo"
               className="h-10"
               disabled={isSubmitting}
-              aria-invalid={!!errors.zalo_group_name}
-              {...register("zalo_group_name")}
+              aria-invalid={!!errors.client_group_name}
+              {...register("client_group_name")}
             />
-            <FieldError errors={[errors.zalo_group_name]} />
+            <FieldError errors={[errors.client_group_name]} />
           </Field>
 
           <DialogFooter className="mt-4">
@@ -138,12 +138,12 @@ export function CreateZaloGrDialog({ trigger }: CreateZaloGrDialogProps) {
   );
 }
 
-interface EditZaloGrDialogProps {
-  zaloGr: ZaloGroup;
+interface EditClientGrDialogProps {
+  clientGr: ClientGroup;
   trigger?: React.ReactNode;
 }
 
-export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
+export function EditClientGrDialog({ clientGr, trigger }: EditClientGrDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
 
@@ -152,26 +152,26 @@ export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm<ZaloGrFormData>({
-    resolver: zodResolver(zaloGrSchema),
+  } = useForm<ClientGrFormData>({
+    resolver: zodResolver(clientGrSchema),
     defaultValues: {
-      zalo_group_name: zaloGr.zalo_group_name,
+      client_group_name: clientGr.client_group_name,
     },
   });
 
-  const onSubmit = async (data: ZaloGrFormData) => {
+  const onSubmit = async (data: ClientGrFormData) => {
     if (!isDirty) {
       setOpen(false);
       return;
     }
 
     try {
-      await updateZaloGroup(zaloGr.id, {
-        zalo_group_name: data.zalo_group_name,
+      await updateClientGroup(clientGr.id, {
+        client_group_name: data.client_group_name,
       });
       toast.success("Cập nhật nhóm Zalo thành công!");
       setOpen(false);
-      mutate((key) => Array.isArray(key) && key[0] === "zalo-groups");
+      mutate((key) => Array.isArray(key) && key[0] === "client-groups");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
@@ -187,7 +187,7 @@ export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
       open={open}
       onOpenChange={(isOpen) => {
         setOpen(isOpen);
-        if (!isOpen) reset({ zalo_group_name: zaloGr.zalo_group_name });
+        if (!isOpen) reset({ client_group_name: clientGr.client_group_name });
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
@@ -199,17 +199,17 @@ export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <Field data-invalid={!!errors.zalo_group_name}>
-            <FieldLabel htmlFor="edit_zalo_group_name">Tên nhóm Zalo</FieldLabel>
+          <Field data-invalid={!!errors.client_group_name}>
+            <FieldLabel htmlFor="edit_client_group_name">Tên nhóm Zalo</FieldLabel>
             <Input
-              id="edit_zalo_group_name"
+              id="edit_client_group_name"
               placeholder="Nhập tên nhóm Zalo"
               className="h-10"
               disabled={isSubmitting}
-              aria-invalid={!!errors.zalo_group_name}
-              {...register("zalo_group_name")}
+              aria-invalid={!!errors.client_group_name}
+              {...register("client_group_name")}
             />
-            <FieldError errors={[errors.zalo_group_name]} />
+            <FieldError errors={[errors.client_group_name]} />
           </Field>
 
           <DialogFooter className="mt-4">
@@ -239,12 +239,12 @@ export function EditZaloGrDialog({ zaloGr, trigger }: EditZaloGrDialogProps) {
   );
 }
 
-interface DeleteZaloGrDialogProps {
+interface DeleteClientGrDialogProps {
   id: string;
   trigger?: React.ReactNode;
 }
 
-export function DeleteZaloGrDialog({ id, trigger }: DeleteZaloGrDialogProps) {
+export function DeleteClientGrDialog({ id, trigger }: DeleteClientGrDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -252,10 +252,10 @@ export function DeleteZaloGrDialog({ id, trigger }: DeleteZaloGrDialogProps) {
   const handleDelete = async () => {
     setIsDeleting(true);
     try {
-      await deleteZaloGroup(id);
+      await deleteClientGroup(id);
       toast.success("Xóa nhóm Zalo thành công!");
       setOpen(false);
-      mutate((key) => Array.isArray(key) && key[0] === "zalo-groups");
+      mutate((key) => Array.isArray(key) && key[0] === "client-groups");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
