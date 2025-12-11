@@ -2,7 +2,7 @@ import axiosInstance from "../axios";
 
 export type GroupProduct = {
   id: string;
-  zalo_group_id: string;
+  client_group_id: string;
   product_name: string;
   product_sap_id: string;
   unit: string;
@@ -20,7 +20,7 @@ export type GroupProductListResponse = {
 };
 
 export type CreateGroupProductPayload = {
-  zalo_group_id: string;
+  client_group_id: string;
   product_name: string; // max 100 chars
   product_sap_id: string; // max 100 chars
   price: string; // max 100 chars only numbers accepted
@@ -37,14 +37,14 @@ export type UpdateGroupProductPayload = {
 };
 
 export async function getGroupProductList(
-  zalo_group_id: string,
+  client_group_id: string,
   page: number = 1,
   size: number = 10,
   q?: string
 ): Promise<GroupProductListResponse> {
   const res = await axiosInstance.get(`/group-products`, {
     params: {
-      zalo_group_id,
+      client_group_id,
       page,
       size,
       q,

@@ -16,17 +16,17 @@ import ShipToTab from "./ship-to-tab";
 import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import React from "react";
-import type { ZaloGroup } from "@/lib/data/zalo-group";
+import type { ClientGroup } from "@/lib/data/client-group";
 import { useRouter } from "next/navigation";
 
-interface ZaloGrDetailProps {
+interface ClientGrDetailProps {
   id: string;
   page: number;
   tabName: "ship-to" | "product";
-  zaloGroup: ZaloGroup;
+  clientGroup: ClientGroup;
 }
 
-export default function ZaloGrDetail({ id, page, tabName, zaloGroup }: ZaloGrDetailProps) {
+export default function ClientGrDetail({ id, page, tabName, clientGroup }: ClientGrDetailProps) {
   const router = useRouter();
   const [tab, setTab] = React.useState<"ship-to" | "product">(tabName);
   // Search state
@@ -36,7 +36,7 @@ export default function ZaloGrDetail({ id, page, tabName, zaloGroup }: ZaloGrDet
     if (value === "ship-to" || value === "product") {
       setTab(value);
       setSearchQuery("");
-      router.replace(`/quan-ly-nhom-khach-hang/nhom-zalo/${id}?tab=${value}`);
+      router.replace(`/quan-ly-nhom-khach-hang/nhom-kh/${id}?tab=${value}`);
     }
   };
   
@@ -50,7 +50,7 @@ export default function ZaloGrDetail({ id, page, tabName, zaloGroup }: ZaloGrDet
             <MoveLeft className="size-6!" />
           </Link>
         </Button>
-        <h1 className="text-[22px]">Nhóm Zalo: {zaloGroup.zalo_group_name}</h1>
+        <h1 className="text-[22px]">Nhóm Zalo: {clientGroup.client_group_name}</h1>
       </div>
 
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex flex-col flex-1">
@@ -86,11 +86,11 @@ export default function ZaloGrDetail({ id, page, tabName, zaloGroup }: ZaloGrDet
           </div>
 
           <TabsContent value="ship-to" className="flex flex-col">
-            <ShipToTab zaloGroupId={id} searchQuery={searchQuery} />
+            <ShipToTab clientGroupId={id} searchQuery={searchQuery} />
           </TabsContent>
 
           <TabsContent value="product" className="flex flex-col">
-            <ProductTab zaloGroupId={id} searchQuery={searchQuery} />
+            <ProductTab clientGroupId={id} searchQuery={searchQuery} />
           </TabsContent>
         </Tabs>
       </div>

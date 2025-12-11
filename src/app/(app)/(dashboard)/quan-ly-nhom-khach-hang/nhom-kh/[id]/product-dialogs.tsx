@@ -86,12 +86,12 @@ const updateProductSchema = z.object({
 type UpdateProductFormData = z.infer<typeof updateProductSchema>;
 
 interface CreateProductDialogProps {
-  zaloGroupId: string;
+  clientGroupId: string;
   trigger?: React.ReactNode;
 }
 
 export function CreateProductDialog({
-  zaloGroupId,
+  clientGroupId,
   trigger,
 }: CreateProductDialogProps) {
   const { mutate } = useSWRConfig();
@@ -131,7 +131,7 @@ export function CreateProductDialog({
   const onSubmit = async (data: CreateProductFormData) => {
     try {
       await createGroupProduct({
-        zalo_group_id: zaloGroupId,
+        client_group_id: clientGroupId,
         product_name: data.product_name,
         product_sap_id: data.product_sap_id,
         unit: data.unit || undefined,

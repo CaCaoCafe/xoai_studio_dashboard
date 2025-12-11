@@ -52,12 +52,12 @@ import { useDebounceValue } from "usehooks-ts";
 import { useRouter } from "@bprogress/next";
 
 interface ProductTabProps {
-  zaloGroupId: string;
+  clientGroupId: string;
   searchQuery?: string;
 }
 
 export default function ProductTab({
-  zaloGroupId,
+  clientGroupId,
   searchQuery = "",
 }: ProductTabProps) {
   const router = useRouter();
@@ -66,7 +66,7 @@ export default function ProductTab({
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
 
   const { data, error, isLoading } = useSWR(
-    ["group-products", zaloGroupId, currentPage, rowsPerPage, debouncedSearch],
+    ["group-products", clientGroupId, currentPage, rowsPerPage, debouncedSearch],
     ([, groupId, page, size, q]) =>
       getGroupProductList(groupId, page, size, q || undefined),
     {
@@ -89,7 +89,7 @@ export default function ProductTab({
   //   const handlePageChange = (newPage: number) => {
   //     setCurrentPage(newPage);
   //     router.push(
-  //       `/quan-ly-nhom-khach-hang/nhom-zalo/${zaloGroupId}?tab=product&trang=${newPage}`
+  //       `/quan-ly-nhom-khach-hang/nhom-kh/${clientGroupId}?tab=product&trang=${newPage}`
   //     );
   //   };
 
@@ -216,7 +216,7 @@ export default function ProductTab({
             Nhập danh sách sản phẩm
           </Button>
           <CreateProductDialog
-            zaloGroupId={zaloGroupId}
+            clientGroupId={clientGroupId}
             trigger={
               <Button className="bg-[#B54F2C]" size="sm">
                 <Plus />

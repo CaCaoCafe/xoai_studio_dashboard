@@ -71,12 +71,12 @@ const updateShipToSchema = z.object({
 type UpdateShipToFormData = z.infer<typeof updateShipToSchema>;
 
 interface CreateShipToDialogProps {
-  zaloGroupId: string;
+  clientGroupId: string;
   trigger?: React.ReactNode;
 }
 
 export function CreateShipToDialog({
-  zaloGroupId,
+  clientGroupId,
   trigger,
 }: CreateShipToDialogProps) {
   const { mutate } = useSWRConfig();
@@ -99,7 +99,7 @@ export function CreateShipToDialog({
   const onSubmit = async (data: CreateShipToFormData) => {
     try {
       await createGroupShipTo({
-        zalo_group_id: zaloGroupId,
+        client_group_id: clientGroupId,
         ship_to_sap_id: data.ship_to_sap_id,
         ship_to_sap_name: data.ship_to_sap_name,
         ship_to_address: data.ship_to_address || undefined,
@@ -415,116 +415,6 @@ export function DeleteShipToDialog({ id, trigger }: DeleteShipToDialogProps) {
               "Xóa Ship-to"
             )}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// Legacy interfaces and components for backward compatibility
-interface ZaloCustomer {
-  id: string;
-  zaloName: string;
-  shipToAddress: string;
-  shipToSapId: string;
-}
-
-interface EditZaloCustomerDialogProps {
-  customer: ZaloCustomer;
-  trigger?: React.ReactNode;
-}
-
-export function EditZaloCustomerDialog({
-  customer,
-  trigger,
-}: EditZaloCustomerDialogProps) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-xl">
-            Chỉnh sửa thông tin khách hàng
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="flex flex-col gap-4">
-          <Field>
-            <FieldLabel>Tên Zalo</FieldLabel>
-            <FieldContent>
-              <Input
-                placeholder="Nhập tên Zalo"
-                className="h-10"
-                defaultValue={customer.zaloName}
-              />
-            </FieldContent>
-          </Field>
-
-          <Field>
-            <FieldLabel>Địa chỉ Ship-to</FieldLabel>
-            <FieldContent>
-              <Input
-                placeholder="Nhập địa chỉ Ship-to"
-                className="h-10"
-                defaultValue={customer.shipToAddress}
-              />
-            </FieldContent>
-          </Field>
-
-          <Field>
-            <FieldLabel>Ship-to SAP ID</FieldLabel>
-            <FieldContent>
-              <Input
-                placeholder="Nhập Ship-to SAP ID"
-                className="h-10"
-                defaultValue={customer.shipToSapId}
-              />
-            </FieldContent>
-          </Field>
-        </div>
-
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="outline">Hủy bỏ</Button>
-          </DialogClose>
-          <Button className="bg-[#B54F2C]">Lưu chỉnh sửa</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-interface DeleteZaloCustomerDialogProps {
-  id: string;
-  trigger?: React.ReactNode;
-}
-
-export function DeleteZaloCustomerDialog({
-  id,
-  trigger,
-}: DeleteZaloCustomerDialogProps) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-[480px]">
-        <DialogHeader>
-          <DialogTitle className="text-destructive text-2xl">
-            Thông báo
-          </DialogTitle>
-          <DialogDescription>
-            Bạn có chắc chắn muốn xóa khách hàng Zalo này không?
-          </DialogDescription>
-        </DialogHeader>
-
-        <DialogFooter className="pt-2">
-          <DialogClose asChild>
-            <Button variant="outline">Hủy</Button>
-          </DialogClose>
-          <Button variant="destructive">Xóa khách hàng</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

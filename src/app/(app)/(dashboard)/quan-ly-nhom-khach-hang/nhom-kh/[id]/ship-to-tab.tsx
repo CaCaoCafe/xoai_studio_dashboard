@@ -55,12 +55,12 @@ import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 
 interface ShipToTabProps {
-  zaloGroupId: string;
+  clientGroupId: string;
   searchQuery?: string;
 }
 
 export default function ShipToTab({
-  zaloGroupId,
+  clientGroupId,
   searchQuery = "",
 }: ShipToTabProps) {
   const [currentPage, setCurrentPage] = useState(1);
@@ -68,7 +68,7 @@ export default function ShipToTab({
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
 
   const { data, error, isLoading } = useSWR(
-    ["group-ship-tos", zaloGroupId, currentPage, rowsPerPage, debouncedSearch],
+    ["group-ship-tos", clientGroupId, currentPage, rowsPerPage, debouncedSearch],
     ([, groupId, page, size]) => getGroupShipToList(groupId, page, size),
     {
       shouldRetryOnError: false,
@@ -266,7 +266,7 @@ export default function ShipToTab({
             Nhập tệp tin Ship-to
           </Button>
           <CreateShipToDialog
-            zaloGroupId={zaloGroupId}
+            clientGroupId={clientGroupId}
             trigger={
               <Button className="bg-[#B54F2C]" size="sm">
                 <Plus />
