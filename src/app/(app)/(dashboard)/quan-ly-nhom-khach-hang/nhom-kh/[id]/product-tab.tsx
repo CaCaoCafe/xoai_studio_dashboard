@@ -42,7 +42,7 @@ import {
 import useSWR from "swr";
 import {
   getGroupProductList,
-  type GroupProduct,
+  searchGroupProductList,
 } from "@/lib/data/group-products";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
@@ -60,15 +60,24 @@ export default function ProductTab({
   clientGroupId,
   searchQuery = "",
 }: ProductTabProps) {
-  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
 
   const { data, error, isLoading } = useSWR(
-    ["group-products", clientGroupId, currentPage, rowsPerPage, debouncedSearch],
-    ([, groupId, page, size, q]) =>
-      getGroupProductList(groupId, page, size, q || undefined),
+    [
+      "group-products",
+      clientGroupId,
+      currentPage,
+      rowsPerPage,
+      debouncedSearch,
+    ],
+    ([, groupId, page, size, q]) => {
+      if (q) {
+        return searchGroupProductList(groupId, page, size, q);
+      }
+      return getGroupProductList(groupId, page, size);
+    },
     {
       shouldRetryOnError: false,
     }

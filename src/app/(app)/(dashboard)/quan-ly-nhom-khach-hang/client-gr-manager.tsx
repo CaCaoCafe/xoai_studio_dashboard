@@ -46,7 +46,7 @@ import {
 } from "./client-gr-dialog";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
-import { getClientGroupList } from "@/lib/data/client-group";
+import { getClientGroupList, searchClientGroups } from "@/lib/data/client-group";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
 import { format } from "date-fns";
@@ -67,7 +67,12 @@ export default function ClientGrManager({ page }: ClientGrManagerProps) {
 
   const { data, error, isLoading } = useSWR(
     ["client-groups", currentPage, rowsPerPage, debouncedSearch],
-    ([, page, size, q]) => getClientGroupList(page, size, q || undefined),
+    ([, page, size, q]) => {
+      if (q) {
+        return searchClientGroups(page, size, q);
+      }
+      return getClientGroupList(page, size);
+    },
     {
       shouldRetryOnError: false,
     }

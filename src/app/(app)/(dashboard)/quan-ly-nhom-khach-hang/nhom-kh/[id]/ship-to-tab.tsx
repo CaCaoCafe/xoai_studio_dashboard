@@ -44,7 +44,7 @@ import {
 import useSWR from "swr";
 import {
   getGroupShipToList,
-  type GroupShipTo,
+  searchGroupShipToList,
 } from "@/lib/data/group-ship-tos";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
@@ -68,8 +68,19 @@ export default function ShipToTab({
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
 
   const { data, error, isLoading } = useSWR(
-    ["group-ship-tos", clientGroupId, currentPage, rowsPerPage, debouncedSearch],
-    ([, groupId, page, size]) => getGroupShipToList(groupId, page, size),
+    [
+      "group-ship-tos",
+      clientGroupId,
+      currentPage,
+      rowsPerPage,
+      debouncedSearch,
+    ],
+    ([, groupId, page, size, q]) => {
+      if (q) {
+        return searchGroupShipToList(groupId, page, size, q);
+      }
+      return getGroupShipToList(groupId, page, size);
+    },
     {
       shouldRetryOnError: false,
     }
@@ -141,7 +152,9 @@ export default function ShipToTab({
       return (
         <TableRow key={shipTo.id}>
           <TableCell className="text-center">{rowIndex}</TableCell>
-          <TableCell className="whitespace-normal!">{shipTo.ship_to_sap_name}</TableCell>
+          <TableCell className="whitespace-normal!">
+            {shipTo.ship_to_sap_name}
+          </TableCell>
           <TableCell className="whitespace-normal!">
             {shipTo.ship_to_address || "-"}
           </TableCell>
@@ -291,7 +304,9 @@ export default function ShipToTab({
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="text-center w-14">STT</TableHead>
-            <TableHead className="min-w-[200px] lg:w-[17%]">Tên Ship-to</TableHead>
+            <TableHead className="min-w-[200px] lg:w-[17%]">
+              Tên Ship-to
+            </TableHead>
             <TableHead className="min-w-[300px] lg:w-[35%]">
               Địa chỉ Ship-to
             </TableHead>
