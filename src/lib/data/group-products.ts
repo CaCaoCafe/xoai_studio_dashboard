@@ -53,6 +53,23 @@ export async function getGroupProductList(
   return res.data;
 }
 
+export async function searchGroupProductList(
+  client_group_id: string,
+  page: number = 1,
+  size: number = 10,
+  q: string
+): Promise<GroupProductListResponse> {
+  const res = await axiosInstance.get(`/group-products`, {
+    params: {
+      client_group_id,
+      page,
+      size,
+      q,
+    },
+  });
+  return res.data;
+}
+
 export async function createGroupProduct(
   payload: CreateGroupProductPayload
 ): Promise<GroupProduct> {

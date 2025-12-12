@@ -45,6 +45,21 @@ export async function getClientGroupById(id: string): Promise<ClientGroup> {
   return res.data;
 }
 
+export async function searchClientGroups(
+  page: number = 1,
+  size: number = 10,
+  q: string
+): Promise<ClientGroupListResponse> {
+  const res = await axiosInstance.get(`/client-groups/search`, {
+    params: {
+      page,
+      size,
+      q,
+    },
+  });
+  return res.data;
+}
+
 export async function createClientGroup(
   payload: ClientGroupCreatePayload
 ): Promise<ClientGroup> {
