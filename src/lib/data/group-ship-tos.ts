@@ -7,7 +7,7 @@ export type GroupShipTo = {
   client_group_id: string;
   ship_to_address: string | null;
   
-  delivery_days: number[] | null; // 0 (everyday) or  2-7 (monday-saturday)
+  delivery_days: number[] | null; // 2-7 (monday-saturday)
   delivery_start_hour: number | null;
   delivery_end_hour: number | null;
 

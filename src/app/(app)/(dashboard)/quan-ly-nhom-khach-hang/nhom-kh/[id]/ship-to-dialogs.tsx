@@ -71,6 +71,9 @@ const createShipToSchema = z.object({
     .string()
     .min(1, "Vui lòng nhập Ship-to SAP ID")
     .max(100, "Ship-to SAP ID tối đa 100 ký tự"),
+  delivery_days: z.array(z.number()).optional(),
+  delivery_start_hour: z.number().min(0).max(23).optional(),
+  delivery_end_hour: z.number().min(0).max(23).optional(),
 });
 
 type CreateShipToFormData = z.infer<typeof createShipToSchema>;
@@ -89,6 +92,9 @@ const updateShipToSchema = z.object({
     .string()
     .min(1, "Vui lòng nhập Ship-to SAP ID")
     .max(100, "Ship-to SAP ID tối đa 100 ký tự"),
+  delivery_days: z.array(z.number()).optional(),
+  delivery_start_hour: z.number().min(0).max(23).optional(),
+  delivery_end_hour: z.number().min(0).max(23).optional(),
 });
 
 type UpdateShipToFormData = z.infer<typeof updateShipToSchema>;
@@ -101,7 +107,6 @@ const tags = [
   { id: "3", label: "Thứ 3" },
   { id: "7", label: "Thứ 7" },
   { id: "4", label: "Thứ 4" },
-  // { id: "8", label: "Chủ nhật" },
 ];
 
 interface CreateShipToDialogProps {
@@ -121,6 +126,8 @@ export function CreateShipToDialog({
   const [toHour, setToHour] = useState<string>("");
   const [fromHourOpen, setFromHourOpen] = useState(false);
   const [toHourOpen, setToHourOpen] = useState(false);
+  // const [hourError, setHourError] = useState<string>("");
+  const [hourError, setHourError] = useState<string>("");
 
   const hours = Array.from({ length: 24 }, (_, i) =>
     i.toString().padStart(2, "0")
@@ -129,16 +136,22 @@ export function CreateShipToDialog({
     if (!selected.includes(value)) {
       return;
     }
-    console.log(`removed: ${value}`);
-    setSelected((prev) => prev.filter((v) => v !== value));
+    if (value === "0") {
+      setSelected([]);
+    } else {
+      setSelected((prev) => prev.filter((v) => v !== value && v !== "0"));
+    }
   };
   const handleSelect = (value: string) => {
     if (selected.includes(value)) {
       handleRemove(value);
       return;
     }
-    console.log(`selected: ${value}`);
-    setSelected((prev) => [...prev, value]);
+    if (value === "0") {
+      setSelected(["0", "2", "3", "4", "5", "6", "7"]);
+    } else {
+      setSelected((prev) => [...prev, value]);
+    }
   };
 
   const {
@@ -157,15 +170,41 @@ export function CreateShipToDialog({
 
   const onSubmit = async (data: CreateShipToFormData) => {
     try {
+      let delivery_days: number[] | undefined = undefined;
+      if (selected.length > 0) {
+        if (selected.includes("0")) {
+          delivery_days = [2, 3, 4, 5, 6, 7];
+        } else {
+          delivery_days = selected.map(Number);
+        }
+      }
+      const delivery_start_hour = fromHour ? parseInt(fromHour, 10) : undefined;
+      const delivery_end_hour = toHour ? parseInt(toHour, 10) : undefined;
+
+      // Validate hours
+      if (delivery_start_hour !== undefined && delivery_end_hour !== undefined) {
+        if (delivery_start_hour >= delivery_end_hour) {
+          setHourError("Từ giờ phải nhỏ hơn đến giờ");
+          return;
+        }
+      }
+      setHourError("");
+
       await createGroupShipTo({
         client_group_id: clientGroupId,
         ship_to_sap_id: data.ship_to_sap_id,
         ship_to_sap_name: data.ship_to_sap_name,
         ship_to_address: data.ship_to_address || undefined,
+        delivery_days,
+        delivery_start_hour,
+        delivery_end_hour,
       });
       toast.success("Tạo Ship-to thành công!");
       setOpen(false);
       reset();
+      setSelected([]);
+      setFromHour("");
+      setToHour("");
       mutate((key) => Array.isArray(key) && key[0] === "group-ship-tos");
     } catch (error: any) {
       toast.error(
@@ -183,6 +222,10 @@ export function CreateShipToDialog({
         setOpen(isOpen);
         if (!isOpen) {
           reset();
+          setSelected([]);
+          setFromHour("");
+          setToHour("");
+          setHourError("");
         }
       }}
     >
@@ -431,6 +474,10 @@ export function CreateShipToDialog({
                 </Popover>
               </Field>
             </div>
+
+            {hourError && (
+              <FieldError errors={[{ message: hourError }]} />
+            )}
           </div>
 
           <DialogFooter className="mt-4">
@@ -469,6 +516,51 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
 
+  const [selected, setSelected] = useState<string[]>(
+    shipTo.delivery_days?.map(String) || []
+  );
+  const [fromHour, setFromHour] = useState<string>(
+    shipTo.delivery_start_hour !== null &&
+      shipTo.delivery_start_hour !== undefined
+      ? shipTo.delivery_start_hour.toString().padStart(2, "0")
+      : ""
+  );
+  const [toHour, setToHour] = useState<string>(
+    shipTo.delivery_end_hour !== null && shipTo.delivery_end_hour !== undefined
+      ? shipTo.delivery_end_hour.toString().padStart(2, "0")
+      : ""
+  );
+  const [fromHourOpen, setFromHourOpen] = useState(false);
+  const [toHourOpen, setToHourOpen] = useState(false);
+  const [hourError, setHourError] = useState<string>("");
+
+  const hours = Array.from({ length: 24 }, (_, i) =>
+    i.toString().padStart(2, "0")
+  );
+
+  const handleRemove = (value: string) => {
+    if (!selected.includes(value)) {
+      return;
+    }
+    if (value === "0") {
+      setSelected([]);
+    } else {
+      setSelected((prev) => prev.filter((v) => v !== value && v !== "0"));
+    }
+  };
+
+  const handleSelect = (value: string) => {
+    if (selected.includes(value)) {
+      handleRemove(value);
+      return;
+    }
+    if (value === "0") {
+      setSelected(["0", "2", "3", "4", "5", "6", "7"]);
+    } else {
+      setSelected((prev) => [...prev, value]);
+    }
+  };
+
   const {
     register,
     handleSubmit,
@@ -485,10 +577,33 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
 
   const onSubmit = async (data: UpdateShipToFormData) => {
     try {
+      let delivery_days: number[] | undefined = undefined;
+      if (selected.length > 0) {
+        if (selected.includes("0")) {
+          delivery_days = [2, 3, 4, 5, 6, 7];
+        } else {
+          delivery_days = selected.map(Number);
+        }
+      }
+      const delivery_start_hour = fromHour ? parseInt(fromHour, 10) : undefined;
+      const delivery_end_hour = toHour ? parseInt(toHour, 10) : undefined;
+
+      // Validate hours
+      if (delivery_start_hour !== undefined && delivery_end_hour !== undefined) {
+        if (delivery_start_hour >= delivery_end_hour) {
+          setHourError("Từ giờ phải nhỏ hơn đến giờ");
+          return;
+        }
+      }
+      setHourError("");
+
       await updateGroupShipTo(shipTo.id, {
         ship_to_sap_name: data.ship_to_sap_name,
         ship_to_address: data.ship_to_address || undefined,
         ship_to_sap_id: data.ship_to_sap_id,
+        delivery_days,
+        delivery_start_hour,
+        delivery_end_hour,
       });
       toast.success("Cập nhật Ship-to thành công!");
       setOpen(false);
@@ -511,13 +626,38 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
         ship_to_address: shipTo.ship_to_address || "",
         ship_to_sap_id: shipTo.ship_to_sap_id,
       });
+
+      const deliveryDays = shipTo.delivery_days || [];
+      const allWeekdays = [2, 3, 4, 5, 6, 7];
+      const hasAllWeekdays = allWeekdays.every((day) =>
+        deliveryDays.includes(day)
+      );
+
+      if (hasAllWeekdays && deliveryDays.length === 6) {
+        setSelected(["0", "2", "3", "4", "5", "6", "7"]);
+      } else {
+        setSelected(deliveryDays.map(String));
+      }
+
+      setFromHour(
+        shipTo.delivery_start_hour !== null &&
+          shipTo.delivery_start_hour !== undefined
+          ? shipTo.delivery_start_hour.toString().padStart(2, "0")
+          : ""
+      );
+      setToHour(
+        shipTo.delivery_end_hour !== null &&
+          shipTo.delivery_end_hour !== undefined
+          ? shipTo.delivery_end_hour.toString().padStart(2, "0")
+          : ""
+      );
     }
   };
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
+      <DialogContent showCloseButton={false} className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl">
             Chỉnh sửa thông tin Ship-to
@@ -541,35 +681,230 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
               <FieldError errors={[errors.ship_to_sap_name]} />
             </Field>
 
-            <Field data-invalid={!!errors.ship_to_address} className="gap-2">
-              <FieldLabel htmlFor="edit_ship_to_address">
-                Địa chỉ Ship-to
-              </FieldLabel>
-              <Input
-                id="edit_ship_to_address"
-                placeholder="Nhập địa chỉ Ship-to"
-                className="h-10"
-                disabled={isSubmitting}
-                aria-invalid={!!errors.ship_to_address}
-                {...register("ship_to_address")}
-              />
-              <FieldError errors={[errors.ship_to_address]} />
-            </Field>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Field data-invalid={!!errors.ship_to_address} className="gap-2 col-span-1 md:col-span-2">
+                <FieldLabel htmlFor="edit_ship_to_address">
+                  Địa chỉ Ship-to
+                </FieldLabel>
+                <Input
+                  id="edit_ship_to_address"
+                  placeholder="Nhập địa chỉ Ship-to"
+                  className="h-10"
+                  disabled={isSubmitting}
+                  aria-invalid={!!errors.ship_to_address}
+                  {...register("ship_to_address")}
+                />
+                <FieldError errors={[errors.ship_to_address]} />
+              </Field>
 
-            <Field data-invalid={!!errors.ship_to_sap_id} className="gap-2">
-              <FieldLabel htmlFor="edit_ship_to_sap_id">
-                Ship-to SAP ID
-              </FieldLabel>
-              <Input
-                id="edit_ship_to_sap_id"
-                placeholder="Nhập Ship-to SAP ID"
-                className="h-10"
-                disabled={isSubmitting}
-                aria-invalid={!!errors.ship_to_sap_id}
-                {...register("ship_to_sap_id")}
-              />
-              <FieldError errors={[errors.ship_to_sap_id]} />
-            </Field>
+              <Field data-invalid={!!errors.ship_to_sap_id} className="gap-2">
+                <FieldLabel htmlFor="edit_ship_to_sap_id">
+                  Ship-to SAP ID
+                </FieldLabel>
+                <Input
+                  id="edit_ship_to_sap_id"
+                  placeholder="Nhập Ship-to SAP ID"
+                  className="h-10"
+                  disabled={isSubmitting}
+                  aria-invalid={!!errors.ship_to_sap_id}
+                  {...register("ship_to_sap_id")}
+                />
+                <FieldError errors={[errors.ship_to_sap_id]} />
+              </Field>
+            </div>
+
+            <Label>Lịch trình giao hàng</Label>
+
+            <Tags
+              className="w-full"
+              showSearch={false}
+              placeholder="Ngày giao hàng"
+            >
+              <TagsTrigger>
+                {selected.map((tag) => (
+                  <TagsValue
+                    key={tag}
+                    onRemove={() => handleRemove(tag)}
+                    variant="secondary"
+                    className="bg-[#E0E0E0] dark:bg-secondary rounded"
+                  >
+                    {tags.find((t) => t.id === tag)?.label}
+                  </TagsValue>
+                ))}
+              </TagsTrigger>
+              <TagsContent>
+                <TagsInput placeholder="Ngày giao hàng" />
+                <TagsList>
+                  <TagsEmpty />
+                  <TagsGroup>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {tags.map((tag) => (
+                        <TagsItem
+                          key={tag.id}
+                          onSelect={handleSelect}
+                          value={tag.id}
+                          className="justify-start gap-2 [&_svg:not([class*='text-'])]:text-primary-foreground"
+                        >
+                          <Checkbox checked={selected.includes(tag.id)} />
+                          {tag.label}
+                        </TagsItem>
+                      ))}
+                    </div>
+                  </TagsGroup>
+                </TagsList>
+              </TagsContent>
+            </Tags>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field className="gap-2">
+                <FieldLabel htmlFor="">Từ giờ</FieldLabel>
+                <Popover
+                  open={fromHourOpen}
+                  onOpenChange={setFromHourOpen}
+                  modal
+                >
+                  <PopoverTrigger asChild>
+                    <InputGroup className="h-10 cursor-pointer">
+                      <InputGroupInput
+                        placeholder="hh"
+                        className="h-10 cursor-pointer"
+                        value={fromHour}
+                        readOnly
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <Clock4Icon />
+                      </InputGroupAddon>
+                    </InputGroup>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[200px] p-0" align="start">
+                    <div className="flex flex-col">
+                      <div className="text-center py-2 text-sm text-muted-foreground border-b">
+                        Từ Giờ
+                      </div>
+                      <div className="h-[200px] overflow-auto">
+                        <div className="py-2 pl-2 pr-1 grid grid-cols-1 gap-1">
+                          {hours.map((hour) => (
+                            <Button
+                              key={hour}
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className={`justify-start ${
+                                fromHour === hour
+                                  ? "bg-[#E67E50] text-white hover:bg-[#D66E40] hover:text-white"
+                                  : ""
+                              }`}
+                              onClick={() => setFromHour(hour)}
+                            >
+                              {hour}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 p-2 border-t">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="flex-1 text-[#E67E50]"
+                          onClick={() => {
+                            const now = new Date();
+                            setFromHour(
+                              now.getHours().toString().padStart(2, "0")
+                            );
+                          }}
+                        >
+                          Giờ hiện tại
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="flex-1 bg-[#E67E50] hover:bg-[#D66E40]"
+                          onClick={() => setFromHourOpen(false)}
+                        >
+                          Chọn
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </Field>
+
+              <Field className="gap-2">
+                <FieldLabel htmlFor="">Đến giờ</FieldLabel>
+                <Popover open={toHourOpen} onOpenChange={setToHourOpen} modal>
+                  <PopoverTrigger asChild>
+                    <InputGroup className="h-10 cursor-pointer">
+                      <InputGroupInput
+                        placeholder="hh"
+                        className="h-10 cursor-pointer"
+                        value={toHour}
+                        readOnly
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <Clock4Icon />
+                      </InputGroupAddon>
+                    </InputGroup>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[200px] p-0" align="start">
+                    <div className="flex flex-col">
+                      <div className="text-center py-2 text-sm text-muted-foreground border-b">
+                        Đến Giờ
+                      </div>
+
+                      <div className="h-[200px] overflow-auto">
+                        <div className="py-2 pl-2 pr-1 grid grid-cols-1 gap-1">
+                          {hours.map((hour) => (
+                            <Button
+                              key={hour}
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className={`justify-start ${
+                                toHour === hour
+                                  ? "bg-[#E67E50] text-white hover:bg-[#D66E40] hover:text-white"
+                                  : ""
+                              }`}
+                              onClick={() => setToHour(hour)}
+                            >
+                              {hour}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 p-2 border-t">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="flex-1 text-[#E67E50]"
+                          onClick={() => {
+                            const now = new Date();
+                            setToHour(
+                              now.getHours().toString().padStart(2, "0")
+                            );
+                          }}
+                        >
+                          Giờ hiện tại
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="flex-1 bg-[#E67E50] hover:bg-[#D66E40]"
+                          onClick={() => setToHourOpen(false)}
+                        >
+                          Chọn
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </Field>
+            </div>
+
+            {hourError && (
+              <FieldError errors={[{ message: hourError }]} />
+            )}
           </div>
 
           <DialogFooter className="mt-4">
