@@ -6,6 +6,10 @@ export type GroupShipTo = {
   ship_to_sap_name: string;
   client_group_id: string;
   ship_to_address: string | null;
+  
+  delivery_days: number[] | null; // 0 (everyday) or  2-7 (monday-saturday)
+  delivery_start_hour: number | null;
+  delivery_end_hour: number | null;
 
   is_active: boolean;
   created_at: string;
@@ -24,12 +28,20 @@ export type CreateGroupShipToPayload = {
   ship_to_sap_name: string; // max 100 chars
   client_group_id: string; // zalo group id
   ship_to_address?: string;
+
+  delivery_days?: number[];
+  delivery_start_hour?: number;
+  delivery_end_hour?: number;
 };
 
 export type UpdateGroupShipToPayload = {
   ship_to_sap_id?: string; // max 100 chars
   ship_to_sap_name?: string; // max 100 chars
   ship_to_address?: string;
+
+  delivery_days?: number[];
+  delivery_start_hour?: number;
+  delivery_end_hour?: number;
 };
 
 export async function getGroupShipToList(

@@ -18,7 +18,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
-import { Plus } from "lucide-react";
+import { CheckIcon, Clock4Icon, Plus } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,6 +33,29 @@ import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
+import { Label } from "@/components/ui/label";
+import {
+  Tags,
+  TagsContent,
+  TagsEmpty,
+  TagsGroup,
+  TagsInput,
+  TagsItem,
+  TagsList,
+  TagsTrigger,
+  TagsValue,
+} from "@/components/kibo-ui/tags";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 // Validation schema for create
 const createShipToSchema = z.object({
@@ -70,6 +93,17 @@ const updateShipToSchema = z.object({
 
 type UpdateShipToFormData = z.infer<typeof updateShipToSchema>;
 
+const tags = [
+  { id: "0", label: "Hàng ngày" },
+  { id: "5", label: "Thứ 5" },
+  { id: "2", label: "Thứ 2" },
+  { id: "6", label: "Thứ 6" },
+  { id: "3", label: "Thứ 3" },
+  { id: "7", label: "Thứ 7" },
+  { id: "4", label: "Thứ 4" },
+  // { id: "8", label: "Chủ nhật" },
+];
+
 interface CreateShipToDialogProps {
   clientGroupId: string;
   trigger?: React.ReactNode;
@@ -81,6 +115,31 @@ export function CreateShipToDialog({
 }: CreateShipToDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
+
+  const [selected, setSelected] = useState<string[]>([]);
+  const [fromHour, setFromHour] = useState<string>("");
+  const [toHour, setToHour] = useState<string>("");
+  const [fromHourOpen, setFromHourOpen] = useState(false);
+  const [toHourOpen, setToHourOpen] = useState(false);
+
+  const hours = Array.from({ length: 24 }, (_, i) =>
+    i.toString().padStart(2, "0")
+  );
+  const handleRemove = (value: string) => {
+    if (!selected.includes(value)) {
+      return;
+    }
+    console.log(`removed: ${value}`);
+    setSelected((prev) => prev.filter((v) => v !== value));
+  };
+  const handleSelect = (value: string) => {
+    if (selected.includes(value)) {
+      handleRemove(value);
+      return;
+    }
+    console.log(`selected: ${value}`);
+    setSelected((prev) => [...prev, value]);
+  };
 
   const {
     register,
@@ -135,7 +194,7 @@ export function CreateShipToDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
+      <DialogContent showCloseButton={false} className="md:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl">Tạo Ship-to mới</DialogTitle>
         </DialogHeader>
@@ -157,35 +216,221 @@ export function CreateShipToDialog({
               <FieldError errors={[errors.ship_to_sap_name]} />
             </Field>
 
-            <Field data-invalid={!!errors.ship_to_address} className="gap-2">
-              <FieldLabel htmlFor="create_ship_to_address">
-                Địa chỉ Ship-to
-              </FieldLabel>
-              <Input
-                id="create_ship_to_address"
-                placeholder="Nhập địa chỉ Ship-to"
-                className="h-10"
-                disabled={isSubmitting}
-                aria-invalid={!!errors.ship_to_address}
-                {...register("ship_to_address")}
-              />
-              <FieldError errors={[errors.ship_to_address]} />
-            </Field>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Field
+                data-invalid={!!errors.ship_to_address}
+                className="gap-2 col-span-1 md:col-span-2"
+              >
+                <FieldLabel htmlFor="create_ship_to_address">
+                  Địa chỉ Ship-to
+                </FieldLabel>
+                <Input
+                  id="create_ship_to_address"
+                  placeholder="Nhập địa chỉ Ship-to"
+                  className="h-10"
+                  disabled={isSubmitting}
+                  aria-invalid={!!errors.ship_to_address}
+                  {...register("ship_to_address")}
+                />
+                <FieldError errors={[errors.ship_to_address]} />
+              </Field>
 
-            <Field data-invalid={!!errors.ship_to_sap_id} className="gap-2">
-              <FieldLabel htmlFor="create_ship_to_sap_id">
-                Ship-to SAP ID
-              </FieldLabel>
-              <Input
-                id="create_ship_to_sap_id"
-                placeholder="Nhập Ship-to SAP ID"
-                className="h-10"
-                disabled={isSubmitting}
-                aria-invalid={!!errors.ship_to_sap_id}
-                {...register("ship_to_sap_id")}
-              />
-              <FieldError errors={[errors.ship_to_sap_id]} />
-            </Field>
+              <Field data-invalid={!!errors.ship_to_sap_id} className="gap-2">
+                <FieldLabel htmlFor="create_ship_to_sap_id">
+                  Ship-to SAP ID
+                </FieldLabel>
+                <Input
+                  id="create_ship_to_sap_id"
+                  placeholder="Nhập Ship-to SAP ID"
+                  className="h-10"
+                  disabled={isSubmitting}
+                  aria-invalid={!!errors.ship_to_sap_id}
+                  {...register("ship_to_sap_id")}
+                />
+                <FieldError errors={[errors.ship_to_sap_id]} />
+              </Field>
+            </div>
+
+            <Label>Lịch trình giao hàng</Label>
+
+            <Tags
+              className="w-full"
+              showSearch={false}
+              placeholder="Ngày giao hàng"
+            >
+              <TagsTrigger>
+                {selected.map((tag) => (
+                  <TagsValue
+                    key={tag}
+                    onRemove={() => handleRemove(tag)}
+                    variant="secondary"
+                    className="bg-[#E0E0E0] dark:bg-secondary rounded"
+                  >
+                    {tags.find((t) => t.id === tag)?.label}
+                  </TagsValue>
+                ))}
+              </TagsTrigger>
+              <TagsContent>
+                <TagsInput placeholder="Ngày giao hàng" />
+                <TagsList>
+                  <TagsEmpty />
+                  <TagsGroup>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      {tags.map((tag) => (
+                        <TagsItem
+                          key={tag.id}
+                          onSelect={handleSelect}
+                          value={tag.id}
+                          className="justify-start gap-2 [&_svg:not([class*='text-'])]:text-primary-foreground"
+                        >
+                          <Checkbox checked={selected.includes(tag.id)} />
+                          {tag.label}
+                        </TagsItem>
+                      ))}
+                    </div>
+                  </TagsGroup>
+                </TagsList>
+              </TagsContent>
+            </Tags>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Field className="gap-2">
+                <FieldLabel htmlFor="">Từ giờ</FieldLabel>
+                <Popover
+                  open={fromHourOpen}
+                  onOpenChange={setFromHourOpen}
+                  modal
+                >
+                  <PopoverTrigger asChild>
+                    <InputGroup className="h-10 cursor-pointer">
+                      <InputGroupInput
+                        placeholder="hh"
+                        className="h-10 cursor-pointer"
+                        value={fromHour}
+                        readOnly
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <Clock4Icon />
+                      </InputGroupAddon>
+                    </InputGroup>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[200px] p-0" align="start">
+                    <div className="flex flex-col">
+                      <div className="text-center py-2 text-sm text-muted-foreground border-b">
+                        Từ Giờ
+                      </div>
+                      <div className="h-[200px] overflow-auto">
+                        <div className="py-2 pl-2 pr-1 grid grid-cols-1 gap-1">
+                          {hours.map((hour) => (
+                            <Button
+                              key={hour}
+                              type="button"
+                              onClick={() => setFromHour(hour)}
+                              variant={
+                                fromHour === hour ? "default" : "secondary"
+                              }
+                            >
+                              {hour}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 p-2 border-t">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="flex-1 text-[#E67E50]"
+                          onClick={() => {
+                            const now = new Date();
+                            setFromHour(
+                              now.getHours().toString().padStart(2, "0")
+                            );
+                          }}
+                        >
+                          Giờ hiện tại
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="flex-1 bg-[#E67E50] hover:bg-[#D66E40]"
+                          onClick={() => setFromHourOpen(false)}
+                        >
+                          Chọn
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </Field>
+
+              <Field className="gap-2">
+                <FieldLabel htmlFor="">Đến giờ</FieldLabel>
+                <Popover open={toHourOpen} onOpenChange={setToHourOpen} modal>
+                  <PopoverTrigger asChild>
+                    <InputGroup className="h-10 cursor-pointer">
+                      <InputGroupInput
+                        placeholder="hh"
+                        className="h-10 cursor-pointer"
+                        value={toHour}
+                        readOnly
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <Clock4Icon />
+                      </InputGroupAddon>
+                    </InputGroup>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[200px] p-0" align="start">
+                    <div className="flex flex-col">
+                      <div className="text-center py-2 text-sm text-muted-foreground border-b">
+                        Đến Giờ
+                      </div>
+
+                      <div className="h-[200px] overflow-auto">
+                        <div className="py-2 pl-2 pr-1 grid grid-cols-1 gap-1">
+                          {hours.map((hour) => (
+                            <Button
+                              key={hour}
+                              type="button"
+                              onClick={() => setToHour(hour)}
+                              variant={
+                                toHour === hour ? "default" : "secondary"
+                              }
+                            >
+                              {hour}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex gap-2 p-2 border-t">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="flex-1 text-[#E67E50]"
+                          onClick={() => {
+                            const now = new Date();
+                            setToHour(
+                              now.getHours().toString().padStart(2, "0")
+                            );
+                          }}
+                        >
+                          Giờ hiện tại
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="flex-1 bg-[#E67E50] hover:bg-[#D66E40]"
+                          onClick={() => setToHourOpen(false)}
+                        >
+                          Chọn
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </Field>
+            </div>
           </div>
 
           <DialogFooter className="mt-4">
