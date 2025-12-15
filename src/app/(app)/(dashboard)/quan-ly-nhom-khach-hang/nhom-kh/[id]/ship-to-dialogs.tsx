@@ -126,7 +126,6 @@ export function CreateShipToDialog({
   const [toHour, setToHour] = useState<string>("");
   const [fromHourOpen, setFromHourOpen] = useState(false);
   const [toHourOpen, setToHourOpen] = useState(false);
-  // const [hourError, setHourError] = useState<string>("");
   const [hourError, setHourError] = useState<string>("");
 
   const hours = Array.from({ length: 24 }, (_, i) =>
