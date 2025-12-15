@@ -40,6 +40,12 @@ const navigationItems = [
     isExternal: false,
   },
   {
+    href: "/theo-doi-don-hang",
+    label: "Theo dõi đơn hàng",
+    type: "link",
+    isExternal: false,
+  },
+  {
     href: "/bao-cao",
     label: "Báo cáo",
     type: "link",
