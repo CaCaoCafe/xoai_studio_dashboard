@@ -20,7 +20,7 @@ export default function DashboardProvider({
         } as React.CSSProperties
       }
     >
-      {pathName.startsWith("/giam-sat-agent") && (
+      {pathName.startsWith("/theo-doi-agent") && (
         <AgentMonitorSidebar variant="inset" />
       )}
 

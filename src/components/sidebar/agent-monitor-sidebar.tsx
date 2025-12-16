@@ -1,29 +1,50 @@
 "use client";
 
-import * as React from "react";
-import { BugIcon, HistoryIcon } from "lucide-react";
+import { type Icon } from "@tabler/icons-react";
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "../ui/collapsible";
+import ArrowRightIcon from "@mui/icons-material/ArrowRight";
+import { BotIcon, Monitor } from "lucide-react";
+import Link from "next/link";
 
-const data = [
+const items = [
   {
-    title: "Nhật ký làm việc của Agent",
-    url: "/giam-sat-agent/nhat-ky-lam-viec",
-    icon: HistoryIcon,
+    title: "Giám sát Agent",
+    url: "/theo-doi-agent/trang-thai-agent",
+    icon: Monitor,
+    subItems: [
+      {
+        title: "Nhật ký làm việc của Agent",
+        url: "/theo-doi-agent/nhat-ky-lam-viec",
+      },
+      {
+        title: "Thống kê lỗi",
+        url: "/theo-doi-agent/thong-ke-loi",
+      },
+    ],
   },
   {
-    title: "Thống kê lỗi",
-    url: "/giam-sat-agent/thong-ke-loi",
-    icon: BugIcon,
+    title: "Trạng thái của Agent",
+    url: "/theo-doi-agent/trang-thai-agent",
+    icon: BotIcon,
   },
 ];
 
@@ -37,22 +58,60 @@ export function AgentMonitorSidebar({
         <SidebarGroup>
           <SidebarGroupContent className="flex flex-col gap-2">
             <SidebarMenu>
-              {data.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    tooltip={item.title}
+              {items.map((item) =>
+                !item.subItems ? (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      tooltip={item.title}
+                      asChild
+                      className={cn(
+                        pathname.startsWith(item.url) && "bg-sidebar-accent"
+                      )}
+                    >
+                      <Link href={item.url}>
+                        {item.icon && <item.icon />}
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ) : (
+                  <Collapsible
+                    key={item.title}
                     asChild
-                    className={cn(
-                      pathname.startsWith(item.url) && "bg-sidebar-accent"
-                    )}
+                    defaultOpen={true}
+                    className="group/collapsible"
                   >
-                    <a href={item.url}>
-                      {item.icon && <item.icon />}
-                      <span>{item.title}</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+                    <SidebarMenuItem>
+                      <CollapsibleTrigger asChild>
+                        <SidebarMenuButton tooltip={item.title}>
+                          {item.icon && <item.icon />}
+                          <span>{item.title}</span>
+                          <ArrowRightIcon className="size-5! ml-auto transition-transform! duration-200! group-data-[state=open]/collapsible:rotate-90" />
+                        </SidebarMenuButton>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {item.subItems?.map((subItem) => (
+                            <SidebarMenuSubItem key={subItem.title}>
+                              <SidebarMenuSubButton
+                                asChild
+                                className={cn(
+                                  pathname.startsWith(subItem.url) &&
+                                    "bg-sidebar-accent"
+                                )}
+                              >
+                                <Link href={subItem.url}>
+                                  <span>{subItem.title}</span>
+                                </Link>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
+                )
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

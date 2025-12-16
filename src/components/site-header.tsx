@@ -28,14 +28,14 @@ const navigationItems = [
     isExternal: false,
   },
   {
-    href: "/giam-sat-agent",
-    label: "Giám sát Agent",
+    href: "/theo-doi-agent/nhat-ky-lam-viec",
+    label: "Theo dõi Agent",
     type: "link",
     isExternal: false,
   },
   {
-    href: "/trang-thai-agent",
-    label: "Trạng thái của Agent",
+    href: "/theo-doi-don-hang",
+    label: "Theo dõi đơn hàng",
     type: "link",
     isExternal: false,
   },

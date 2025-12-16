@@ -19,31 +19,40 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ChevronDown } from "lucide-react";
+import { AlertCircle, CheckCircle2, ChevronDown, LogOut } from "lucide-react";
 import { useState } from "react";
 import PaginationControl from "@/components/pagination-control";
 import { ButtonGroup } from "@/components/ui/button-group";
-import { activityLogs } from "@/lib/mock_data/mock_agent_logs";
+import { errorLogs } from "@/lib/mock_data/mock_agent_logs";
 import Link from "next/link";
 
-interface AgentLogsProps {
+interface ErrorsLogsProps {
   page: number;
 }
 
-export default function AgentLogs({ page }: AgentLogsProps) {
+export default function ErrorsLogs({ page }: ErrorsLogsProps) {
   const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const totalPages = Math.ceil(activityLogs.length / rowsPerPage);
+  const totalPages = Math.ceil(errorLogs.length / rowsPerPage);
 
-  // Calculate the data to display on current page
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = startIndex + rowsPerPage;
-  const currentData = activityLogs.slice(startIndex, endIndex);
+  const currentData = errorLogs.slice(startIndex, endIndex);
 
-  // Handle rows per page change
   const handleRowsPerPageChange = (value: string) => {
     setRowsPerPage(Number(value));
-    setCurrentPage(1); // Reset to first page when changing rows per page
+    setCurrentPage(1);
+  };
+
+  const getZaloBadgeIcon = (statusCode: string) => {
+    switch (statusCode) {
+      case "zalo-alive":
+        return <CheckCircle2 className="size-4! text-green-500" />;
+      case "zalo-logout":
+        return <LogOut className="size-4! text-destructive" />;
+      default:
+        return <AlertCircle className="size-4! text-yellow-600" />;
+    }
   };
 
   return (
@@ -53,9 +62,7 @@ export default function AgentLogs({ page }: AgentLogsProps) {
           <div className="flex flex-wrap gap-2 w-full items-center justify-between">
             <div className="flex items-center gap-2">
               <SidebarTrigger />
-              <h1 className="text-xl font-medium">
-                Nhật ký làm việc của Agent
-              </h1>
+              <h1 className="text-xl font-medium">Thống kê lỗi</h1>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -74,7 +81,7 @@ export default function AgentLogs({ page }: AgentLogsProps) {
 
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm">
-              Mã đơn hàng <ChevronDown />
+              Mã lỗi <ChevronDown />
             </Button>
             <Button variant="outline" size="sm">
               Nhóm Zalo <ChevronDown />
@@ -87,38 +94,42 @@ export default function AgentLogs({ page }: AgentLogsProps) {
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="text-center">STT</TableHead>
-            <TableHead>Mã nhật ký</TableHead>
+            <TableHead>Mã lỗi</TableHead>
             <TableHead>Tên khách hàng</TableHead>
             <TableHead>Nhóm Zalo</TableHead>
-            <TableHead>Ngày tạo</TableHead>
-            <TableHead>Mã đơn hàng</TableHead>
-            <TableHead className="min-w-[200px]">Nội dung yêu cầu</TableHead>
-            <TableHead className="min-w-[300px]">Nội dung phản hồi</TableHead>
+            <TableHead>Thời gian khởi chạy</TableHead>
+            <TableHead>Thời gian hoạt động</TableHead>
+            <TableHead>Lỗi gần nhất</TableHead>
+            <TableHead>Kết nối Zalo</TableHead>
             <TableHead className="sticky z-20 right-0 bg-sidebar">
               Hành động
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {currentData.map((log, idx) => (
-            <TableRow key={log.id}>
+          {currentData.map((error, idx) => (
+            <TableRow key={error.id}>
               <TableCell className="text-center">
                 {startIndex + idx + 1}
               </TableCell>
-              <TableCell>{log.id}</TableCell>
-              <TableCell>{log.customerName}</TableCell>
-              <TableCell>{log.zaloGroup}</TableCell>
-              <TableCell>{log.date}</TableCell>
-              <TableCell>{log.orderId}</TableCell>
+              <TableCell>{error.errorCode}</TableCell>
+              <TableCell>{error.customerName}</TableCell>
+              <TableCell>{error.zaloGroup}</TableCell>
+              <TableCell>{error.startTime}</TableCell>
+              <TableCell>{error.duration}</TableCell>
               <TableCell>
                 <div className="max-w-[200px] whitespace-normal">
-                  {log.requestContent}
+                  {error.nearestError}
                 </div>
               </TableCell>
               <TableCell>
-                <div className="max-w-[300px] whitespace-normal">
-                  {log.responseContent}
-                </div>
+                <Badge
+                  variant="secondary"
+                  className="bg-transparent text-sm font-normal px-0"
+                >
+                  {getZaloBadgeIcon(error.zaloStatusCode)}
+                  {error.zaloConnectionStatus}
+                </Badge>
               </TableCell>
               <TableCell className="sticky z-20 right-0 bg-background">
                 <Button
@@ -126,7 +137,7 @@ export default function AgentLogs({ page }: AgentLogsProps) {
                   variant="link"
                   className="text-primary text-sm p-0"
                 >
-                  <Link href={`/giam-sat-agent/nhat-ky-lam-viec/${log.id}`}>
+                  <Link href={`/theo-doi-agent/thong-ke-loi/${error.id}`}>
                     Xem chi tiết
                   </Link>
                 </Button>
