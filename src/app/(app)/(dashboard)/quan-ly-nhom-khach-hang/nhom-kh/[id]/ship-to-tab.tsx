@@ -103,7 +103,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={8}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -119,7 +119,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={8}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -135,7 +135,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={8}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -159,6 +159,51 @@ export default function ShipToTab({
             {shipTo.ship_to_address || "-"}
           </TableCell>
           <TableCell>{shipTo.ship_to_sap_id}</TableCell>
+          <TableCell className="whitespace-normal!">
+            {(() => {
+              const hasHours = 
+                shipTo.delivery_start_hour !== null && 
+                shipTo.delivery_start_hour !== undefined &&
+                shipTo.delivery_end_hour !== null && 
+                shipTo.delivery_end_hour !== undefined;
+              const hasDays = shipTo.delivery_days && shipTo.delivery_days.length > 0;
+              
+              if (!hasHours && !hasDays) return "-";
+              
+              const dayMap: Record<number, string> = {
+                2: "T2",
+                3: "T3",
+                4: "T4",
+                5: "T5",
+                6: "T6",
+                7: "T7",
+                1: "CN",
+              };
+              
+              const hoursText = hasHours
+                ? `${shipTo.delivery_start_hour} giờ - ${shipTo.delivery_end_hour} giờ`
+                : "";
+              
+              // Check if all weekdays (2-7) are present
+              const allWeekdays = [2, 3, 4, 5, 6, 7];
+              const hasAllWeekdays = hasDays && 
+                allWeekdays.every(day => shipTo.delivery_days!.includes(day)) &&
+                shipTo.delivery_days!.length === 6;
+              
+              const daysText = hasDays
+                ? hasAllWeekdays 
+                  ? "Hàng ngày"
+                  : shipTo.delivery_days!.map(day => dayMap[day] || "").filter(Boolean).join(", ")
+                : "";
+              
+              return (
+                <div className="flex flex-col">
+                  {hoursText && <div>{hoursText}</div>}
+                  {daysText && <div>{daysText}</div>}
+                </div>
+              );
+            })()}
+          </TableCell>
           <TableCell className="whitespace-normal!">
             {format(
               new TZDate(shipTo.created_at + "Z", "Asia/Ho_Chi_Minh"),
@@ -307,10 +352,11 @@ export default function ShipToTab({
             <TableHead className="min-w-[200px] lg:w-[17%]">
               Tên Ship-to
             </TableHead>
-            <TableHead className="min-w-[300px] lg:w-[35%]">
+            <TableHead className="min-w-[300px] lg:w-[30%]">
               Địa chỉ Ship-to
             </TableHead>
-            <TableHead>Ship-to SAP ID</TableHead>
+            <TableHead className="min-w-[150px]">Ship-to SAP ID</TableHead>
+            <TableHead className="min-w-[200px]">Lịch trình giao hàng</TableHead>
             <TableHead>Ngày tạo</TableHead>
             <TableHead>Ngày cập nhật</TableHead>
             <TableHead className="w-[160px] text-center">Hành động</TableHead>
