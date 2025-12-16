@@ -137,7 +137,7 @@ export default function ErrorsLogs({ page }: ErrorsLogsProps) {
                   variant="link"
                   className="text-primary text-sm p-0"
                 >
-                  <Link href={`/giam-sat-agent/thong-ke-loi/${error.id}`}>
+                  <Link href={`/theo-doi-agent/thong-ke-loi/${error.id}`}>
                     Xem chi tiết
                   </Link>
                 </Button>

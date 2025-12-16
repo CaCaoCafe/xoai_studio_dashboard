@@ -126,7 +126,7 @@ export default function AgentLogs({ page }: AgentLogsProps) {
                   variant="link"
                   className="text-primary text-sm p-0"
                 >
-                  <Link href={`/giam-sat-agent/nhat-ky-lam-viec/${log.id}`}>
+                  <Link href={`/theo-doi-agent/nhat-ky-lam-viec/${log.id}`}>
                     Xem chi tiết
                   </Link>
                 </Button>
