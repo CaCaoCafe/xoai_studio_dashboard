@@ -64,7 +64,7 @@ export default function OrderList({ page }: OrderListProps) {
         </Button>
       </div>
 
-      <Table>
+      <Table className="h-full">
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="text-center w-14">STT</TableHead>
