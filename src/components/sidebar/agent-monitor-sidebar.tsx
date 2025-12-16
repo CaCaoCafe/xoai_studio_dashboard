@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BugIcon, HistoryIcon } from "lucide-react";
+import { BotIcon, BugIcon, HistoryIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -17,14 +17,19 @@ import { cn } from "@/lib/utils";
 const data = [
   {
     title: "Nhật ký làm việc của Agent",
-    url: "/giam-sat-agent/nhat-ky-lam-viec",
+    url: "/theo-doi-agent/nhat-ky-lam-viec",
     icon: HistoryIcon,
   },
   {
     title: "Thống kê lỗi",
-    url: "/giam-sat-agent/thong-ke-loi",
+    url: "/theo-doi-agent/thong-ke-loi",
     icon: BugIcon,
   },
+  {
+    title: "Trạng thái của Agent",
+    url: "/theo-doi-agent/trang-thai-agent",
+    icon: BotIcon,
+  }
 ];
 
 export function AgentMonitorSidebar({
