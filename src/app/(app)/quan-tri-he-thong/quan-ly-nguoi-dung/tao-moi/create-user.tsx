@@ -5,14 +5,6 @@ import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { MoveLeft } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-// import { CoQuanSelector } from "@/components/selectors/co-quan-selector";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -47,11 +39,8 @@ const CreateUserSchema = z.object({
     }),
   ten: z
     .string()
-    .min(1, "Vui lòng nhập họ và tên")
-    .max(100, "Họ và tên tối đa 100 ký tự"),
-  gioi_tinh: z.string().optional(),
-  co_quan_id: z.string().optional(),
-  chuc_vu: z.string().max(100, "Chức vụ tối đa 100 ký tự").optional(),
+    .min(1, "Vui lòng nhập tên")
+    .max(100, "Tên tối đa 100 ký tự"),
 });
 
 type FormValues = z.infer<typeof CreateUserSchema>;
@@ -63,9 +52,6 @@ export default function CreateUserPage() {
       email: "",
       password: "",
       ten: "",
-      gioi_tinh: "",
-      co_quan_id: "",
-      chuc_vu: "",
     },
   });
 
@@ -77,11 +63,6 @@ export default function CreateUserPage() {
       email: values.email,
       password: values.password,
       ten: values.ten,
-      // optional only if user selected
-      ...(!!values.gioi_tinh ? { gioi_tinh: values.gioi_tinh } : {}),
-
-      // ...(!!values.co_quan_id ? { co_quan_id: values.co_quan_id } : {}),
-      ...(!!values.chuc_vu ? { chuc_vu: values.chuc_vu } : {}),
     };
     setSubmitting(true);
     try {
@@ -206,48 +187,6 @@ export default function CreateUserPage() {
                     <FormControl>
                       <Input
                         placeholder="Họ và tên"
-                        className="md:h-12 border-[#0000003B]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="gioi_tinh"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Giới tính</FormLabel>
-                    <FormControl>
-                      <Select
-                        onValueChange={field.onChange}
-                        value={field.value}
-                      >
-                        <SelectTrigger className="w-full md:h-12! border-[#0000003B]">
-                          <SelectValue placeholder="Giới tính" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Nam">Nam</SelectItem>
-                          <SelectItem value="Nữ">Nữ</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="chuc_vu"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Chức vụ</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Chức vụ"
                         className="md:h-12 border-[#0000003B]"
                         {...field}
                       />

@@ -8,14 +8,9 @@ import { getErrorMessage } from "@/lib/error-message";
 import { Loader, MoveLeft } from "lucide-react";
 import useSWR from "swr";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Form,
   FormField,
@@ -28,17 +23,19 @@ import { useState, useEffect } from "react";
 import {
   updateUser,
   CapNhatNguoiDungPayload,
-  NguoiDung,
 } from "@/lib/data/nguoi-dung";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "next/navigation";
 
-type FormValues = {
-  ten: string;
-  gioi_tinh: string;
-  chuc_vu: string;
-};
+const UserEditorSchema = z.object({
+  ten: z
+    .string()
+    .min(1, "Vui lòng nhập tên")
+    .max(100, "Tên tối đa 100 ký tự"),
+});
+
+type FormValues = z.infer<typeof UserEditorSchema>;
 
 interface UserEditorProps {
   id: string;
@@ -56,10 +53,9 @@ export default function UserEditor({ id }: UserEditorProps) {
   );
 
   const form = useForm<FormValues>({
+    resolver: zodResolver(UserEditorSchema),
     defaultValues: {
       ten: "",
-      gioi_tinh: "",
-      chuc_vu: "",
     },
   });
 
@@ -69,8 +65,6 @@ export default function UserEditor({ id }: UserEditorProps) {
     if (data) {
       form.reset({
         ten: data.ten || "",
-        gioi_tinh: data.gioi_tinh || "",
-        chuc_vu: data.chuc_vu || "",
       });
     }
   }, [data, form]);
@@ -78,8 +72,6 @@ export default function UserEditor({ id }: UserEditorProps) {
   const onSubmit = async (values: FormValues) => {
     const payload: CapNhatNguoiDungPayload = {
       ten: values.ten,
-      ...(!!values.gioi_tinh ? { gioi_tinh: values.gioi_tinh } : {}),
-      ...(!!values.chuc_vu ? { chuc_vu: values.chuc_vu } : {}),
     };
     setSubmitting(true);
     try {
@@ -166,56 +158,12 @@ export default function UserEditor({ id }: UserEditorProps) {
               <FormField
                 control={form.control}
                 name="ten"
-                rules={{ required: "Vui lòng nhập họ và tên" }}
                 render={({ field }) => (
                   <FormItem className="gap-1">
-                    <FormLabel>Họ và tên</FormLabel>
+                    <FormLabel>Tên</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Họ và tên"
-                        className="md:h-12 border-[#0000003B]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="gioi_tinh"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Giới tính</FormLabel>
-                    <Select
-                      key={data?.gioi_tinh}
-                      onValueChange={field.onChange}
-                      defaultValue={data?.gioi_tinh || undefined}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="w-full md:h-12! border-[#0000003B]">
-                          <SelectValue placeholder="Giới tính" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="Nam">Nam</SelectItem>
-                        <SelectItem value="Nữ">Nữ</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="chuc_vu"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Chức vụ</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Chức vụ"
+                        placeholder="Tên"
                         className="md:h-12 border-[#0000003B]"
                         {...field}
                       />
