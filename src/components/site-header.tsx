@@ -52,7 +52,7 @@ const navigationItems = [
     isExternal: false,
   },
   {
-    href: "/quan-tri-he-thong/tong-quan",
+    href: "/quan-tri-he-thong/quan-ly-nguoi-dung",
     label: "Quản trị hệ thống",
     type: "link",
     isExternal: false,
