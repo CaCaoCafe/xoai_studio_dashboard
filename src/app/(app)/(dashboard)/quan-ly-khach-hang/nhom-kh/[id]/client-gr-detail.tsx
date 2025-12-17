@@ -36,7 +36,7 @@ export default function ClientGrDetail({ id, page, tabName, clientGroup }: Clien
     if (value === "ship-to" || value === "product") {
       setTab(value);
       setSearchQuery("");
-      router.replace(`/quan-ly-nhom-khach-hang/nhom-kh/${id}?tab=${value}`);
+      router.replace(`/quan-ly-khach-hang/nhom-kh/${id}?tab=${value}`);
     }
   };
   
@@ -46,11 +46,11 @@ export default function ClientGrDetail({ id, page, tabName, clientGroup }: Clien
     <>
       <div className="ml-4 flex items-center gap-2">
         <Button asChild variant="ghost" className="" size="icon">
-          <Link href="/quan-ly-nhom-khach-hang/">
+          <Link href="/quan-ly-khach-hang/">
             <MoveLeft className="size-6!" />
           </Link>
         </Button>
-        <h1 className="text-[22px]">Nhóm Zalo: {clientGroup.client_group_name}</h1>
+        <h1 className="text-[22px]">Nhóm: {clientGroup.client_group_name}</h1>
       </div>
 
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex flex-col flex-1">
