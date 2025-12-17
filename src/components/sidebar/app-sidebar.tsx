@@ -12,11 +12,11 @@ import { Sidebar, SidebarContent } from "../ui/sidebar";
 
 const data = {
   usersManager: [
-    {
-      title: "Tổng quan",
-      url: "/quan-tri-he-thong/tong-quan",
-      icon: IconLayoutDashboard,
-    },
+    // {
+    //   title: "Tổng quan",
+    //   url: "/quan-tri-he-thong/tong-quan",
+    //   icon: IconLayoutDashboard,
+    // },
     {
       title: "Quản lý người dùng",
       url: "/quan-tri-he-thong/quan-ly-nguoi-dung",

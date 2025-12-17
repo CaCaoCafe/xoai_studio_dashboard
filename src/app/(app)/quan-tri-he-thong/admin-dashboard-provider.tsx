@@ -17,7 +17,7 @@ export default function AdminDashboardProvider({
           "--header-height": "calc(var(--spacing) * 12)",
         } as React.CSSProperties
       }
-      defaultOpen={!pathname.includes("tong-quan")}
+      defaultOpen={true}
     >
       {children}
     </SidebarProvider>
