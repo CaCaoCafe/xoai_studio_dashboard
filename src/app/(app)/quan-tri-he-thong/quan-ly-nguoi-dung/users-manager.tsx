@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/table";
 import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import useSWR from "swr";
-import { getAllUsers } from "@/lib/data/nguoi-dung";
+import { deleteUser, getAllUsers } from "@/lib/data/nguoi-dung";
 import { useRouter } from "next/navigation";
 import { getErrorMessage } from "@/lib/error-message";
 import Link from "next/link";
@@ -22,6 +22,17 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { Spinner } from "@/components/ui/spinner";
+import { useAuth } from "../../auth-provider";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface UsersManagerPageProps {
   page: number;
@@ -30,7 +41,11 @@ interface UsersManagerPageProps {
 export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const PAGE_SIZE = 10;
   const router = useRouter();
+  const { user: authUser } = useAuth();
   const [currentPage, setCurrentPage] = useState(page);
+  const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const { data, error, isLoading } = useSWR(
     ["nguoi-dung", currentPage, PAGE_SIZE],
@@ -49,6 +64,29 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
     router.push(`/quan-tri-he-thong/quan-ly-nguoi-dung?trang=${newPage}`);
+  };
+
+  const handleDelete = async (userId: string) => {
+    if (!data || !selectedUserId || !authUser) return;
+
+    if (authUser?.id === userId) return toast.error("Không thể xóa chính bạn.");
+
+    setDeleting(true);
+    toast.promise(deleteUser(userId), {
+      loading: "Đang xử lý...",
+      success: () => {
+        setDeleting(false);
+        setIsConfirmDeleteOpen(false);
+        return "Xóa người dùng thành công";
+      },
+      error: (e) => {
+        setDeleting(false);
+        const message = getErrorMessage(
+          e?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
+        );
+        return message;
+      },
+    });
   };
 
   return (
@@ -83,8 +121,8 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
             <TableHead>Tên</TableHead>
             <TableHead>Email</TableHead>
             <TableHead>Tác nhân</TableHead>
-            <TableHead>Chức vụ</TableHead>
             <TableHead>Thời điểm tạo tài khoản</TableHead>
+            <TableHead className="w-14"></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -131,7 +169,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
               return (
                 <TableRow
                   key={nguoi.id}
-                  className="hover:bg-muted/50"
+                  className="hover:bg-muted/50 hover:cursor-pointer"
                   onClick={() => {
                     router.push(
                       `/quan-tri-he-thong/quan-ly-nguoi-dung/${nguoi.id}`
@@ -155,9 +193,22 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
                         : "-"}
                     </div>
                   </TableCell>
-                  <TableCell>{nguoi.chuc_vu || "-"}</TableCell>
                   <TableCell>
                     {format(new Date(nguoi.thoi_gian_tao), "dd/MM/yyyy") || "-"}
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="ghost"
+                      className=""
+                      size="icon"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedUserId(nguoi.id);
+                        setIsConfirmDeleteOpen(true);
+                      }}
+                    >
+                      <Trash2 className="text-destructive" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               );
@@ -175,6 +226,42 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
           />
         )}
       </div>
+
+      {/* Delete User Dialog */}
+      <Dialog
+        open={isConfirmDeleteOpen}
+        onOpenChange={(open) => setIsConfirmDeleteOpen(open)}
+      >
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-primary text-2xl">
+              Thông báo
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa người dùng này không?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="pt-2">
+            <DialogClose asChild>
+              <Button variant="outline" disabled={deleting}>Hủy</Button>
+            </DialogClose>
+            <Button 
+              onClick={() => selectedUserId && handleDelete(selectedUserId)} 
+              disabled={deleting || !selectedUserId}
+            >
+              {deleting ? (
+                <>
+                  <Spinner />
+                  Đang xử lý...
+                </>
+              ) : (
+                <>Xóa người dùng</>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
