@@ -98,7 +98,7 @@ export default function ProductTab({
   //   const handlePageChange = (newPage: number) => {
   //     setCurrentPage(newPage);
   //     router.push(
-  //       `/quan-ly-nhom-khach-hang/nhom-kh/${clientGroupId}?tab=product&trang=${newPage}`
+  //       `/quan-ly-khach-hang/nhom-kh/${clientGroupId}?tab=product&trang=${newPage}`
   //     );
   //   };
 

@@ -80,7 +80,7 @@ export default function OrderList({ page }: OrderListProps) {
             return (
               <TableRow
                 key={order.id}
-                onClick={() => router.push(`/theo-doi-don-hang/${order.id}`)}
+                onClick={() => router.push(`/quan-ly-don-hang/${order.id}`)}
                 className="cursor-pointer"
               >
                 <TableCell className="text-center">{stt}</TableCell>

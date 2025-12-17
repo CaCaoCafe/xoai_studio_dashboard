@@ -92,7 +92,7 @@ export default function ClientGrManager({ page }: ClientGrManagerProps) {
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    router.push(`/quan-ly-nhom-khach-hang?trang=${newPage}`);
+    router.push(`/quan-ly-khach-hang?trang=${newPage}`);
   };
 
   const renderTableBody = () => {
@@ -151,7 +151,7 @@ export default function ClientGrManager({ page }: ClientGrManagerProps) {
           key={group.id}
           className="hover:cursor-pointer"
           onClick={() => {
-            router.push(`/quan-ly-nhom-khach-hang/nhom-kh/${group.id}`);
+            router.push(`/quan-ly-khach-hang/nhom-kh/${group.id}`);
           }}
         >
           <TableCell className="text-center">{rowIndex}</TableCell>
