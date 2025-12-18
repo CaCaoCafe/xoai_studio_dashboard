@@ -11,7 +11,8 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { useState, useMemo } from "react";
 import useSWR from "swr";
-import { getOrderById } from "@/lib/data/order";
+import { getOrderById, updateOrderById } from "@/lib/data/order";
+import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
 import { TZDate } from "@date-fns/tz";
@@ -58,7 +59,7 @@ interface OrderFormData {
   orderDeliveryLocation: string;
   status: string;
   totalAmount: string;
-  createdAt: Date;
+  deliveryDate: Date;
 }
 
 export default function OrderDetail({ id }: OrderDetailProps) {
@@ -66,6 +67,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     data: order,
     error,
     isLoading,
+    mutate,
   } = useSWR(["order", id], ([, orderId]) => getOrderById(orderId), {
     shouldRetryOnError: false,
   });
@@ -73,18 +75,21 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
-  const [createdDate, setCreatedDate] = useState<Date | undefined>(undefined);
+  const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
   const [status, setStatus] = useState<Order["status"]>("pending");
   const [items, setItems] = useState<OrderItem[]>([]);
   const [totalAmount, setTotalAmount] = useState<string>("0");
+  const [isSaving, setIsSaving] = useState(false);
 
-  const { register, reset, setValue } = useForm<OrderFormData>();
+  const { register, reset, setValue, getValues } = useForm<OrderFormData>();
 
   // Update form when order data is loaded
   useMemo(() => {
     if (order) {
-      const dateObj = new TZDate(order.created_at + "Z", "Asia/Ho_Chi_Minh");
-      setCreatedDate(dateObj);
+      const dateObj = order.delivery_date
+        ? new TZDate(order.delivery_date + "Z", "Asia/Ho_Chi_Minh")
+        : undefined;
+      setDeliveryDate(dateObj);
       setStatus(order.status);
       setItems(order.items || []);
       setTotalAmount(order.total_amount);
@@ -92,7 +97,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         orderDeliveryLocation: order.delivery_location || "",
         status: order.status,
         totalAmount: order.total_amount,
-        createdAt: dateObj,
+        deliveryDate: dateObj as Date,
       });
     }
   }, [order, reset]);
@@ -140,6 +145,32 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return new Intl.NumberFormat("en-US").format(amount);
   };
 
+  const handleSave = async () => {
+    if (!order) return;
+    console.log("date", deliveryDate?.toISOString());
+    try {
+      setIsSaving(true);
+      const formValues = getValues();
+
+      await updateOrderById(order.id, {
+        delivery_location: formValues.orderDeliveryLocation,
+        status: status,
+        delivery_date: deliveryDate?.toISOString(),
+        total_amount: totalAmount,
+      });
+      await mutate();
+      toast.success("Cập nhật đơn hàng thành công!");
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail || "Có lỗi xảy ra khi cập nhật đơn hàng."
+        )
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex items-center justify-center">
@@ -179,7 +210,10 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </Button>
           <h1 className="text-[22px]">{order.delivery_location || "-"}</h1>
         </div>
-        <Button>Lưu chỉnh sửa</Button>
+        <Button onClick={handleSave} disabled={isSaving}>
+          {isSaving && <Spinner />}
+          {isSaving ? "Đang xử lý..." : "Lưu chỉnh sửa"}
+        </Button>
       </div>
 
       {/* form */}
@@ -226,14 +260,14 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </Field>
 
           <Field className="gap-1">
-            <FieldLabel>Ngày tạo</FieldLabel>
+            <FieldLabel>Ngày giao hàng</FieldLabel>
             <DatePicker
               placeholder="Chọn ngày"
-              value={createdDate}
+              value={deliveryDate}
               onChange={(date) => {
-                setCreatedDate(date);
+                setDeliveryDate(date);
                 if (date) {
-                  setValue("createdAt", date);
+                  setValue("deliveryDate", date);
                 }
               }}
               className="h-10"

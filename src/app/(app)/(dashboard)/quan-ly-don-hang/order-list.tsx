@@ -74,7 +74,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={5}
+            colSpan={6}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -90,7 +90,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={5}
+            colSpan={6}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -106,7 +106,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={5}
+            colSpan={6}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -134,8 +134,14 @@ export default function OrderList({ page }: OrderListProps) {
           <TableCell>{formatCurrency(order.total_amount)}</TableCell>
           <TableCell>
             {format(
+              new TZDate(order.delivery_date + "Z", "Asia/Ho_Chi_Minh"),
+              "dd/MM/yyyy"
+            )}
+          </TableCell>
+          <TableCell>
+            {format(
               new TZDate(order.created_at + "Z", "Asia/Ho_Chi_Minh"),
-              "HH:mm dd/MM/yyyy"
+              "dd/MM/yyyy"
             )}
           </TableCell>
         </TableRow>
@@ -169,6 +175,7 @@ export default function OrderList({ page }: OrderListProps) {
             <TableHead>Đơn hàng</TableHead>
             <TableHead>Trạng thái</TableHead>
             <TableHead>Tổng tiền</TableHead>
+            <TableHead>Ngày giao hàng</TableHead> 
             <TableHead>Ngày tạo</TableHead> 
           </TableRow>
         </TableHeader>

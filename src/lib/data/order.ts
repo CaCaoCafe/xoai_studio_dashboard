@@ -36,6 +36,15 @@ export type OrderListResponse = {
   size: number;
 };
 
+export type UpdateOrderPayload = {
+  delivery_date?: string; // e.g. "2025-12-18T09:36:54.909Z"
+  status?: "pending" | "confirmed" | "shipped" | "cancelled";
+  delivery_location?: string; // max 255 chars
+  total_amount?: string;
+  group_ship_to_id?: string;
+  items?: Pick<OrderItem, "group_product_id" | "product_name" | "quantity" | "price" | "unit">[];
+};
+
 export async function getOrderList(
   page: number = 1,
   size: number = 10,
@@ -55,5 +64,13 @@ export async function getOrderList(
 
 export async function getOrderById(orderId: string): Promise<Order> {
   const res = await axiosInstance.get(`/orders/${orderId}`);
+  return res.data;
+}
+
+export async function updateOrderById(
+  orderId: string,
+  payload: UpdateOrderPayload
+): Promise<Order> {
+  const res = await axiosInstance.put(`/orders/${orderId}`, payload);
   return res.data;
 }
