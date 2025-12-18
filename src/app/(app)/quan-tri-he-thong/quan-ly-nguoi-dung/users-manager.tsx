@@ -47,7 +47,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     ["nguoi-dung", currentPage, PAGE_SIZE],
     ([, page, size]) => getAllUsers(page, size),
     {
@@ -77,6 +77,7 @@ export default function UsersManagerPage({ page }: UsersManagerPageProps) {
       success: () => {
         setDeleting(false);
         setIsConfirmDeleteOpen(false);
+        mutate();
         return "Xóa người dùng thành công";
       },
       error: (e) => {

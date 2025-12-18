@@ -31,6 +31,7 @@ export type TaoNguoiDungPayload = {
   email: string;
   password: string;
   ten: string;
+  tac_nhan_ids?: string[];
 };
 
 export type CapNhatNguoiDungPayload = {
