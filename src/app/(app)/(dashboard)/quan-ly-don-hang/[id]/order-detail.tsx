@@ -45,9 +45,9 @@ import {
 
 const statusLabels: Record<OrderStatus, string> = {
   pending: "Đang giao dịch",
-  shipping: "Đang vận chuyển",
-  completed: "Đã hoàn thành",
-  canceled: "Đã hủy",
+  shipped: "Đang vận chuyển",
+  confirmed: "Đã hoàn thành",
+  cancelled: "Đã hủy",
 };
 
 interface OrderDetailProps {
@@ -120,7 +120,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       </div>
 
       {/* form */}
-      <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-b-xl">
         <div className="grid grid-cols-1 gap-4">
           <Field>
             <FieldLabel>Tên sản phẩm</FieldLabel>

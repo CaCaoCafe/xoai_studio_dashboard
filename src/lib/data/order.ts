@@ -1,0 +1,59 @@
+import axiosInstance from "../axios";
+
+export type OrderItem = {
+  id: string;
+  order_id: string;
+  group_product_id: string;
+
+  product_name: string; //max 100 chars
+  quantity: string;
+  price: string;
+  unit: string;
+};
+
+export type Order = {
+  id: string;
+  client_id: string;
+  client_group_id: string;
+  group_ship_to_id: string;
+
+  total_amount: string;
+  status: "pending" | "confirmed" | "shipped" | "cancelled"; // default: "pending"
+  delivery_date: string | null; // ISO date string or null
+  delivery_location: string | null;
+
+  is_active: boolean;
+  items: OrderItem[] | null;
+
+  created_at: string; // ISO date string
+  updated_at: string; // ISO date string
+};
+
+export type OrderListResponse = {
+  items: Order[];
+  total: number;
+  page: number;
+  size: number;
+};
+
+export async function getOrderList(
+  page: number = 1,
+  size: number = 10,
+  client_id?: string,
+  status?: string
+): Promise<OrderListResponse> {
+  const res = await axiosInstance.get(`/orders`, {
+    params: {
+      page,
+      size,
+      status,
+      client_id,
+    },
+  });
+  return res.data;
+}
+
+export async function getOrderById(orderId: string): Promise<Order> {
+  const res = await axiosInstance.get(`/orders/${orderId}`);
+  return res.data;
+}
