@@ -85,6 +85,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
   const [status, setStatus] = useState<Order["status"]>("pending");
   const [items, setItems] = useState<OrderItem[]>([]);
+  const [originalItems, setOriginalItems] = useState<OrderItem[]>([]);
   const [totalAmount, setTotalAmount] = useState<string>("0");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -94,7 +95,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     setValue,
     getValues,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<OrderFormData>({
     resolver: zodResolver(orderFormSchema),
   });
@@ -108,6 +109,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       setDeliveryDate(dateObj);
       setStatus(order.status);
       setItems(order.items || []);
+      setOriginalItems(order.items || []);
       setTotalAmount(order.total_amount);
       reset({
         orderDeliveryLocation: order.delivery_location || "",
@@ -161,6 +163,65 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return new Intl.NumberFormat("en-US").format(amount);
   };
 
+  const hasUnsavedChanges = () => {
+    // Check form fields
+    if (isDirty) return true;
+
+    // Check if items have changed
+    if (items.length !== originalItems.length) return true;
+
+    const itemsChanged = items.some((item, index) => {
+      const original = originalItems.find((o) => o.id === item.id);
+      if (!original) return true;
+      return item.quantity !== original.quantity;
+    });
+
+    return itemsChanged;
+  };
+
+  const handleDeleteProduct = async (itemId: string) => {
+    if (!order) return;
+
+    try {
+      setIsSaving(true);
+
+      const updatedItems = items.filter((item) => item.id !== itemId);
+
+      // Recalculate total
+      const total = updatedItems.reduce((sum, item) => {
+        const quantity = parseFloat(item.quantity) || 0;
+        const price = parseFloat(item.price) || 0;
+        return sum + quantity * price;
+      }, 0);
+      const newTotal = Math.round(total).toString();
+
+      const itemsToUpdate = updatedItems.map((item) => ({
+        id: item.id,
+        group_product_id: item.group_product_id,
+        product_name: item.product_name,
+        quantity: item.quantity,
+        price: item.price,
+        unit: item.unit,
+      }));
+
+      await updateOrderById(order.id, {
+        items: itemsToUpdate,
+        total_amount: newTotal,
+      });
+
+      await mutate();
+      toast.success("Đã xóa sản phẩm thành công!");
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail || "Có lỗi xảy ra khi xóa sản phẩm."
+        )
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const onSubmit = async (data: OrderFormData) => {
     if (!order) return;
 
@@ -185,6 +246,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         items: updatedItems,
       });
       await mutate();
+      setOriginalItems(items);
       toast.success("Cập nhật đơn hàng thành công!");
     } catch (error: any) {
       toast.error(
@@ -383,7 +445,13 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                       {formatCurrency(parseFloat(item.price))}
                     </TableCell>
                     <TableCell>
-                      <DeleteProductDialog />
+                      <DeleteProductDialog
+                        itemId={item.id}
+                        itemName={item.product_name}
+                        onDelete={handleDeleteProduct}
+                        hasUnsavedChanges={hasUnsavedChanges()}
+                        isDeleting={isSaving}
+                      />
                     </TableCell>
                   </TableRow>
                 );
@@ -424,29 +492,68 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   );
 }
 
-function DeleteProductDialog() {
+function DeleteProductDialog({
+  itemId,
+  itemName,
+  onDelete,
+  hasUnsavedChanges,
+  isDeleting,
+}: {
+  itemId: string;
+  itemName: string;
+  onDelete: (itemId: string) => Promise<void>;
+  hasUnsavedChanges: boolean;
+  isDeleting: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const handleTriggerClick = () => {
+    if (hasUnsavedChanges) {
+      toast.warning("Vui lòng lưu các thay đổi trước khi xóa sản phẩm!");
+      return;
+    }
+    setOpen(true);
+  };
+
+  const handleDelete = async () => {
+    await onDelete(itemId);
+    setOpen(false);
+  };
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button size="icon" variant="ghost">
-          <Trash2 className="text-destructive" />
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button
+        size="icon"
+        variant="ghost"
+        disabled={isDeleting}
+        onClick={handleTriggerClick}
+      >
+        <Trash2 className="text-destructive" />
+      </Button>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle className="text-destructive text-2xl">
             Thông báo
           </DialogTitle>
           <DialogDescription>
-            Bạn có chắc chắn muốn xóa sản phẩm này không?
+            Bạn có chắc chắn muốn xóa sản phẩm "{itemName}" không?
           </DialogDescription>
         </DialogHeader>
 
         <DialogFooter className="pt-2">
           <DialogClose asChild>
-            <Button variant="outline">Hủy</Button>
+            <Button variant="outline" disabled={isDeleting}>
+              Hủy
+            </Button>
           </DialogClose>
-          <Button variant="destructive">Xóa sản phẩm</Button>
+          <Button
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={isDeleting}
+          >
+            {isDeleting && <Spinner />}
+            {isDeleting ? "Đang xóa..." : "Xóa sản phẩm"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
