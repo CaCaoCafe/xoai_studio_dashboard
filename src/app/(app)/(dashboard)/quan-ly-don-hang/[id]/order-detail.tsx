@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { DatePicker } from "@/components/ui/date-picker";
-import { type Order } from "@/lib/data/order";
+import { type Order, type OrderItem } from "@/lib/data/order";
 import { ChevronLeft, SearchIcon, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -75,6 +75,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [createdDate, setCreatedDate] = useState<Date | undefined>(undefined);
   const [status, setStatus] = useState<Order["status"]>("pending");
+  const [items, setItems] = useState<OrderItem[]>([]);
+  const [totalAmount, setTotalAmount] = useState<string>("0");
 
   const { register, reset, setValue } = useForm<OrderFormData>();
 
@@ -84,6 +86,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       const dateObj = new TZDate(order.created_at + "Z", "Asia/Ho_Chi_Minh");
       setCreatedDate(dateObj);
       setStatus(order.status);
+      setItems(order.items || []);
+      setTotalAmount(order.total_amount);
       reset({
         orderDeliveryLocation: order.delivery_location || "",
         status: order.status,
@@ -94,13 +98,13 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   }, [order, reset]);
 
   const filteredItems = useMemo(() => {
-    if (!order?.items) return [];
-    return order.items.filter(
+    if (!items.length) return [];
+    return items.filter(
       (item) =>
         item.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         item.id.includes(searchQuery)
     );
-  }, [order?.items, searchQuery]);
+  }, [items, searchQuery]);
 
   const totalPages = Math.ceil(filteredItems.length / rowsPerPage);
 
@@ -112,6 +116,24 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const handleRowsPerPageChange = (value: string) => {
     setRowsPerPage(Number(value));
     setCurrentPage(1);
+  };
+
+  const handleQuantityChange = (itemId: string, newQuantity: string) => {
+    const updatedItems = items.map((item) =>
+      item.id === itemId ? { ...item, quantity: newQuantity } : item
+    );
+    setItems(updatedItems);
+
+    // Calculate new total amount
+    const total = updatedItems.reduce((sum, item) => {
+      const quantity = parseFloat(item.quantity) || 0;
+      const price = parseFloat(item.price) || 0;
+      return sum + quantity * price;
+    }, 0);
+
+    const totalStr = Math.round(total).toString();
+    setTotalAmount(totalStr);
+    setValue("totalAmount", totalStr);
   };
 
   const formatCurrency = (amount: number) => {
@@ -197,8 +219,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           <Field className="gap-1">
             <FieldLabel>Tổng tiền</FieldLabel>
             <Input
-              {...register("totalAmount")}
-              type="number"
+              value={formatCurrency(Number(totalAmount))}
               disabled
               className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
             />
@@ -279,8 +300,13 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                     <TableCell>{item.product_name}</TableCell>
                     <TableCell>
                       <Input
+                        type="number"
+                        min={1}
                         value={item.quantity}
-                        className="shadow-none rounded"
+                        onChange={(e) =>
+                          handleQuantityChange(item.id, e.target.value)
+                        }
+                        className="shadow-none rounded h-9"
                       />
                     </TableCell>
                     <TableCell className="capitalize">{item.unit}</TableCell>
@@ -309,7 +335,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <SelectTrigger className="px-2">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent align="end">
                 <SelectItem value="10">10 dòng dữ liệu</SelectItem>
                 <SelectItem value="20">20 dòng dữ liệu</SelectItem>
                 <SelectItem value="50">50 dòng dữ liệu</SelectItem>

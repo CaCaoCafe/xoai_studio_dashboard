@@ -187,7 +187,7 @@ export default function OrderList({ page }: OrderListProps) {
             <SelectTrigger className="px-2">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent align="end">
               <SelectItem value="10">10 dòng dữ liệu</SelectItem>
               <SelectItem value="20">20 dòng dữ liệu</SelectItem>
               <SelectItem value="50">50 dòng dữ liệu</SelectItem>
