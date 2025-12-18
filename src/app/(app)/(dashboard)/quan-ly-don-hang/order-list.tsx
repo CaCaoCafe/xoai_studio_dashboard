@@ -19,10 +19,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import PaginationControl from "@/components/pagination-control";
-import { orders } from "@/lib/mock_data/mock-orders";
 import OrderBadge from "./order-badge";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useRouter } from "@bprogress/next";
+import useSWR from "swr";
+import { getOrderList } from "@/lib/data/order";
+import { Spinner } from "@/components/ui/spinner";
+import { Icons } from "@/components/icons";
+import { getErrorMessage } from "@/lib/error-message";
+import { format } from "date-fns";
+import { TZDate } from "@date-fns/tz";
+import { cn } from "@/lib/utils";
 
 interface OrderListProps {
   page: number;
@@ -33,27 +40,115 @@ export default function OrderList({ page }: OrderListProps) {
   const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
+  const { data, error, isLoading } = useSWR(
+    ["orders", currentPage, rowsPerPage],
+    ([, page, size]) => getOrderList(page, size),
+    {
+      shouldRetryOnError: false,
+    }
+  );
+
+  // Calculate pagination
+  const totalItems = data?.total ?? 0;
+  const size = data?.size ?? rowsPerPage;
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
+  const startIndex = (currentPage - 1) * size;
+
   const handleRowsPerPageChange = (value: string) => {
     setRowsPerPage(Number(value));
     setCurrentPage(1);
   };
 
-  const totalPages = Math.ceil(orders.length / rowsPerPage);
-
-  const paginatedOrders = useMemo(() => {
-    const startIndex = (currentPage - 1) * rowsPerPage;
-    const endIndex = startIndex + rowsPerPage;
-    return orders.slice(startIndex, endIndex);
-  }, [currentPage, rowsPerPage]);
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US").format(amount);
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    router.push(`/quan-ly-don-hang?trang=${newPage}`);
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("vi-VN");
+  const formatCurrency = (amount: number | string) => {
+    const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
+    return new Intl.NumberFormat("en-US").format(numAmount);
   };
+
+  const renderTableBody = () => {
+    if (isLoading) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center py-6 text-muted-foreground hover:bg-background"
+          >
+            <div className="flex items-center justify-center gap-2 w-full">
+              <Spinner />
+              Đang tải dữ liệu...
+            </div>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (error) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center py-6 text-red-500 hover:bg-background"
+          >
+            {getErrorMessage(
+              (error as any)?.response?.data?.detail ||
+                "Có lỗi xảy ra, vui lòng thử lại."
+            )}
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    if (data?.items?.length === 0) {
+      return (
+        <TableRow className="hover:bg-background">
+          <TableCell
+            colSpan={6}
+            className="text-center p-4 hover:bg-background"
+          >
+            <div className="flex flex-col items-center gap-4 text-muted-foreground">
+              <Icons.empty />
+              <span>Không có dữ liệu</span>
+            </div>
+          </TableCell>
+        </TableRow>
+      );
+    }
+
+    return data?.items?.map((order, idx) => {
+      const rowIndex = startIndex + idx + 1;
+      return (
+        <TableRow
+          key={order.id}
+          onClick={() => router.push(`/quan-ly-don-hang/${order.id}`)}
+          className="cursor-pointer hover:cursor-pointer"
+        >
+          <TableCell className="text-center">{rowIndex}</TableCell>
+          <TableCell>{order.delivery_location || "-"}</TableCell>
+          <TableCell>
+            <OrderBadge variant={order.status} />
+          </TableCell>
+          <TableCell>{formatCurrency(order.total_amount)}</TableCell>
+          <TableCell>
+            {format(
+              new TZDate(order.delivery_date + "Z", "Asia/Ho_Chi_Minh"),
+              "dd/MM/yyyy"
+            )}
+          </TableCell>
+          <TableCell>
+            {format(
+              new TZDate(order.created_at + "Z", "Asia/Ho_Chi_Minh"),
+              "dd/MM/yyyy"
+            )}
+          </TableCell>
+        </TableRow>
+      );
+    });
+  };
+
   return (
     <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex flex-col">
       <div className="flex items-center justify-between gap-2 p-4">
@@ -64,36 +159,27 @@ export default function OrderList({ page }: OrderListProps) {
         </Button>
       </div>
 
-      <Table className="h-full">
+      <Table
+        className={cn(
+          isLoading ||
+            error ||
+            (data?.items?.length ?? 0) === 0 ||
+            (data?.items?.length ?? 0) >= 10
+            ? "h-full"
+            : ""
+        )}
+      >
         <TableHeader className="bg-sidebar">
           <TableRow>
             <TableHead className="text-center w-14">STT</TableHead>
             <TableHead>Đơn hàng</TableHead>
             <TableHead>Trạng thái</TableHead>
             <TableHead>Tổng tiền</TableHead>
-            <TableHead>Ngày tạo</TableHead>
+            <TableHead>Ngày giao hàng</TableHead> 
+            <TableHead>Ngày tạo</TableHead> 
           </TableRow>
         </TableHeader>
-        <TableBody>
-          {paginatedOrders.map((order, index) => {
-            const stt = (currentPage - 1) * rowsPerPage + index + 1;
-            return (
-              <TableRow
-                key={order.id}
-                onClick={() => router.push(`/quan-ly-don-hang/${order.id}`)}
-                className="cursor-pointer"
-              >
-                <TableCell className="text-center">{stt}</TableCell>
-                <TableCell>{order.orderName}</TableCell>
-                <TableCell>
-                  <OrderBadge variant={order.status} />
-                </TableCell>
-                <TableCell>{formatCurrency(order.totalAmount)}</TableCell>
-                <TableCell>{formatDate(order.createdAt)}</TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
+        <TableBody>{renderTableBody()}</TableBody>
       </Table>
 
       <div className="flex flex-wrap gap-4 items-center justify-between p-4">
@@ -108,7 +194,7 @@ export default function OrderList({ page }: OrderListProps) {
             <SelectTrigger className="px-2">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent align="end">
               <SelectItem value="10">10 dòng dữ liệu</SelectItem>
               <SelectItem value="20">20 dòng dữ liệu</SelectItem>
               <SelectItem value="50">50 dòng dữ liệu</SelectItem>
@@ -120,7 +206,7 @@ export default function OrderList({ page }: OrderListProps) {
         <PaginationControl
           currentPage={currentPage}
           totalPages={totalPages}
-          onPageChange={setCurrentPage}
+          onPageChange={handlePageChange}
         />
       </div>
     </div>

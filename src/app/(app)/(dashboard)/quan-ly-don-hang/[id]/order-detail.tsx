@@ -4,12 +4,20 @@ import NotFound from "@/components/not-found";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { orders, type OrderStatus } from "@/lib/mock_data/mock-orders";
-import { orderItems } from "@/lib/mock_data/mock-order-items";
+import { DatePicker } from "@/components/ui/date-picker";
+import { type Order, type OrderItem } from "@/lib/data/order";
 import { ChevronLeft, SearchIcon, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { useState, useMemo } from "react";
+import useSWR from "swr";
+import { getOrderById, updateOrderById } from "@/lib/data/order";
+import { toast } from "sonner";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/error-message";
+import { TZDate } from "@date-fns/tz";
 import {
   Table,
   TableBody,
@@ -42,49 +50,84 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-
-const statusLabels: Record<OrderStatus, string> = {
-  pending: "Đang giao dịch",
-  shipping: "Đang vận chuyển",
-  completed: "Đã hoàn thành",
-  canceled: "Đã hủy",
-};
+import { cn } from "@/lib/utils";
+import { Icons } from "@/components/icons";
 
 interface OrderDetailProps {
   id: string;
 }
 
-interface OrderFormData {
-  orderName: string;
-  status: string;
-  totalAmount: number;
-  createdAt: string;
-}
+const orderFormSchema = z.object({
+  orderDeliveryLocation: z
+    .string()
+    .min(1, "Địa chỉ không được bỏ trống")
+    .max(255, "Địa chỉ tối đa 255 ký tự"),
+  status: z.string(),
+  totalAmount: z.string(),
+  deliveryDate: z.date().optional(),
+});
+
+type OrderFormData = z.infer<typeof orderFormSchema>;
 
 export default function OrderDetail({ id }: OrderDetailProps) {
-  const order = orders.find((order) => order.id === id);
+  const {
+    data: order,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR(["order", id], ([, orderId]) => getOrderById(orderId), {
+    shouldRetryOnError: false,
+  });
+
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
+  const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
+  const [status, setStatus] = useState<Order["status"]>("pending");
+  const [items, setItems] = useState<OrderItem[]>([]);
+  const [originalItems, setOriginalItems] = useState<OrderItem[]>([]);
+  const [totalAmount, setTotalAmount] = useState<string>("0");
+  const [isSaving, setIsSaving] = useState(false);
 
-  const { register } = useForm<OrderFormData>({
-    defaultValues: order
-      ? {
-          orderName: order.orderName,
-          status: order.status,
-          totalAmount: order.totalAmount,
-          createdAt: order.createdAt,
-        }
-      : undefined,
+  const {
+    register,
+    reset,
+    setValue,
+    getValues,
+    handleSubmit,
+    formState: { errors, isDirty },
+  } = useForm<OrderFormData>({
+    resolver: zodResolver(orderFormSchema),
   });
 
+  // Update form when order data is loaded
+  useMemo(() => {
+    if (order) {
+      const dateObj = order.delivery_date
+        ? new TZDate(order.delivery_date + "Z", "Asia/Ho_Chi_Minh")
+        : undefined;
+      setDeliveryDate(dateObj);
+      setStatus(order.status);
+      setItems(order.items || []);
+      setOriginalItems(order.items || []);
+      setTotalAmount(order.total_amount);
+      reset({
+        orderDeliveryLocation: order.delivery_location || "",
+        status: order.status,
+        totalAmount: order.total_amount,
+        deliveryDate: dateObj as Date,
+      });
+    }
+  }, [order, reset]);
+
   const filteredItems = useMemo(() => {
-    return orderItems.filter(
+    if (!items.length) return [];
+    return items.filter(
       (item) =>
-        item.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.sapId.includes(searchQuery)
+        item.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.id.includes(searchQuery)
     );
-  }, [searchQuery]);
+  }, [items, searchQuery]);
 
   const totalPages = Math.ceil(filteredItems.length / rowsPerPage);
 
@@ -98,13 +141,161 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     setCurrentPage(1);
   };
 
+  const handleQuantityChange = (itemId: string, newQuantity: string) => {
+    const updatedItems = items.map((item) =>
+      item.id === itemId ? { ...item, quantity: newQuantity } : item
+    );
+    setItems(updatedItems);
+
+    // Calculate new total amount
+    const total = updatedItems.reduce((sum, item) => {
+      const quantity = parseFloat(item.quantity) || 0;
+      const price = parseFloat(item.price) || 0;
+      return sum + quantity * price;
+    }, 0);
+
+    const totalStr = Math.round(total).toString();
+    setTotalAmount(totalStr);
+    setValue("totalAmount", totalStr);
+  };
+
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US").format(amount);
   };
 
+  const hasUnsavedChanges = (excludeItemId?: string) => {
+    // Check form fields
+    if (isDirty) return true;
+
+    // Filter out the item we want to exclude from change detection
+    const itemsToCheck = excludeItemId
+      ? items.filter((item) => item.id !== excludeItemId)
+      : items;
+    const originalToCheck = excludeItemId
+      ? originalItems.filter((item) => item.id !== excludeItemId)
+      : originalItems;
+
+    // Check if items have changed (excluding the one being deleted)
+    if (itemsToCheck.length !== originalToCheck.length) return true;
+
+    const itemsChanged = itemsToCheck.some((item) => {
+      const original = originalToCheck.find((o) => o.id === item.id);
+      if (!original) return true;
+      return item.quantity !== original.quantity;
+    });
+
+    return itemsChanged;
+  };
+
+  const handleDeleteProduct = async (itemId: string) => {
+    if (!order) return;
+
+    try {
+      setIsSaving(true);
+
+      const updatedItems = items.filter((item) => item.id !== itemId);
+
+      // Recalculate total
+      const total = updatedItems.reduce((sum, item) => {
+        const quantity = parseFloat(item.quantity) || 0;
+        const price = parseFloat(item.price) || 0;
+        return sum + quantity * price;
+      }, 0);
+      const newTotal = Math.round(total).toString();
+
+      const itemsToUpdate = updatedItems.map((item) => ({
+        id: item.id,
+        group_product_id: item.group_product_id,
+        product_name: item.product_name,
+        quantity: item.quantity,
+        price: item.price,
+        unit: item.unit,
+      }));
+
+      await updateOrderById(order.id, {
+        items: itemsToUpdate,
+        total_amount: newTotal,
+      });
+
+      await mutate();
+      toast.success("Xóa sản phẩm thành công!");
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
+        )
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const onSubmit = async (data: OrderFormData) => {
+    if (!order) return;
+
+    try {
+      setIsSaving(true);
+
+      // Map items to include only necessary fields
+      const updatedItems = items.map((item) => ({
+        id: item.id,
+        group_product_id: item.group_product_id,
+        product_name: item.product_name,
+        quantity: item.quantity,
+        price: item.price,
+        unit: item.unit,
+      }));
+
+      await updateOrderById(order.id, {
+        delivery_location: data.orderDeliveryLocation,
+        status: status,
+        delivery_date: deliveryDate?.toISOString(),
+        total_amount: totalAmount,
+        items: updatedItems,
+      });
+      await mutate();
+      setOriginalItems(items);
+      toast.success("Cập nhật đơn hàng thành công!");
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail ||
+            "Có lỗi xảy ra, vui lòng thử lại sau."
+        )
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex items-center justify-center">
+        <div className="flex items-center gap-2">
+          <Spinner />
+          Đang tải dữ liệu...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex items-center justify-center">
+        <div className="text-red-500">
+          {getErrorMessage(
+            (error as any)?.response?.data?.detail ||
+              "Có lỗi xảy ra, vui lòng thử lại."
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (!order) {
     return <NotFound />;
   }
+
   return (
     <div className="md:ml-4 md:rounded-xl mb-4 flex-1 flex flex-col">
       <div className="w-full p-4 bg-background rounded-t-xl flex items-center justify-between gap-2">
@@ -114,50 +305,77 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <ChevronLeft className="size-6" />
             </Link>
           </Button>
-          <h1 className="text-[22px]">{order.orderName}</h1>
+          <h1 className="text-[22px]">{order.delivery_location || "-"}</h1>
         </div>
-        <Button>Lưu chỉnh sửa</Button>
+        <Button onClick={handleSubmit(onSubmit)} disabled={isSaving}>
+          {isSaving && <Spinner />}
+          {isSaving ? "Đang xử lý..." : "Lưu chỉnh sửa"}
+        </Button>
       </div>
 
       {/* form */}
-      <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-b-xl">
         <div className="grid grid-cols-1 gap-4">
-          <Field>
-            <FieldLabel>Tên sản phẩm</FieldLabel>
+          <Field className="gap-1">
+            <FieldLabel>Địa chỉ</FieldLabel>
             <Input
-              {...register("orderName")}
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
+              {...register("orderDeliveryLocation")}
+              className={cn(
+                "h-10 disabled:bg-[#0000000D] border-[#0000001A]",
+                errors.orderDeliveryLocation && "border-destructive"
+              )}
             />
+            {errors.orderDeliveryLocation && (
+              <p className="text-sm text-destructive">
+                {errors.orderDeliveryLocation.message}
+              </p>
+            )}
           </Field>
 
-          <Field>
+          <Field className="gap-1">
             <FieldLabel>Trạng thái</FieldLabel>
-            <Input
-              value={statusLabels[order.status]}
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
-              disabled
-              readOnly
-            />
+            <Select
+              value={status}
+              onValueChange={(value: Order["status"]) => {
+                setStatus(value);
+                setValue("status", value);
+              }}
+            >
+              <SelectTrigger className="h-10!">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Đang giao dịch</SelectItem>
+                <SelectItem value="shipped">Đang vận chuyển</SelectItem>
+                <SelectItem value="confirmed">Đã hoàn thành</SelectItem>
+                <SelectItem value="cancelled">Đã hủy</SelectItem>
+              </SelectContent>
+            </Select>
           </Field>
         </div>
 
         <div className="grid grid-cols-1 gap-4">
-          <Field>
+          <Field className="gap-1">
             <FieldLabel>Tổng tiền</FieldLabel>
             <Input
-              {...register("totalAmount")}
-              type="number"
+              value={formatCurrency(Number(totalAmount))}
               disabled
               className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
             />
           </Field>
 
-          <Field>
-            <FieldLabel>Ngày tạo</FieldLabel>
-            <Input
-              {...register("createdAt")}
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
-              disabled
+          <Field className="gap-1">
+            <FieldLabel>Ngày giao hàng</FieldLabel>
+            <DatePicker
+              placeholder="Chọn ngày"
+              value={deliveryDate}
+              onChange={(date) => {
+                setDeliveryDate(date);
+                if (date) {
+                  setValue("deliveryDate", date);
+                }
+              }}
+              className="h-10"
             />
           </Field>
         </div>
@@ -181,35 +399,72 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             </InputGroupAddon>
           </InputGroup>
         </div>
-        <Table className="h-full">
+        <Table
+          className={cn(
+            (paginatedItems.length >= 10 || paginatedItems.length === 0) &&
+              "h-full"
+          )}
+        >
           <TableHeader className="bg-sidebar">
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
-              <TableHead>SAP ID</TableHead>
+              {/* <TableHead>SAP ID</TableHead> */}
               <TableHead>Tên sản phẩm</TableHead>
-              <TableHead>Số lượng</TableHead>
+              <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
               <TableHead>Đơn vị</TableHead>
               <TableHead>Giá</TableHead>
               <TableHead className="w-14"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedItems.map((item, index) => {
-              const stt = (currentPage - 1) * rowsPerPage + index + 1;
-              return (
-                <TableRow key={item.id}>
-                  <TableCell className="text-center">{stt}</TableCell>
-                  <TableCell>{item.sapId}</TableCell>
-                  <TableCell>{item.productName}</TableCell>
-                  <TableCell>{item.quantity}</TableCell>
-                  <TableCell className="capitalize">{item.unit}</TableCell>
-                  <TableCell>{formatCurrency(item.price)}</TableCell>
-                  <TableCell>
-                    <DeleteProductDialog />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
+            {paginatedItems.length === 0 ? (
+              <TableRow className="hover:bg-background">
+                <TableCell
+                  colSpan={6}
+                  className="text-center py-6 text-muted-foreground hover:bg-background"
+                >
+                  <div className="flex flex-col items-center gap-4 text-muted-foreground">
+                    <Icons.empty />
+                    <span>Không có dữ liệu</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              paginatedItems.map((item, index) => {
+                const stt = (currentPage - 1) * rowsPerPage + index + 1;
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className="text-center">{stt}</TableCell>
+                    {/* <TableCell>{item.id}</TableCell> */}
+                    <TableCell>{item.product_name}</TableCell>
+                    <TableCell>
+                      <Input
+                        type="number"
+                        min={1}
+                        value={item.quantity}
+                        onChange={(e) =>
+                          handleQuantityChange(item.id, e.target.value)
+                        }
+                        className="shadow-none rounded h-9"
+                      />
+                    </TableCell>
+                    <TableCell className="capitalize">{item.unit}</TableCell>
+                    <TableCell>
+                      {formatCurrency(parseFloat(item.price))}
+                    </TableCell>
+                    <TableCell>
+                      <DeleteProductDialog
+                        itemId={item.id}
+                        itemName={item.product_name}
+                        onDelete={handleDeleteProduct}
+                        hasUnsavedChanges={hasUnsavedChanges(item.id)}
+                        isDeleting={isSaving}
+                      />
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
           </TableBody>
         </Table>
 
@@ -225,7 +480,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <SelectTrigger className="px-2">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent align="end">
                 <SelectItem value="10">10 dòng dữ liệu</SelectItem>
                 <SelectItem value="20">20 dòng dữ liệu</SelectItem>
                 <SelectItem value="50">50 dòng dữ liệu</SelectItem>
@@ -245,29 +500,68 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   );
 }
 
-function DeleteProductDialog() {
+function DeleteProductDialog({
+  itemId,
+  itemName,
+  onDelete,
+  hasUnsavedChanges,
+  isDeleting,
+}: {
+  itemId: string;
+  itemName: string;
+  onDelete: (itemId: string) => Promise<void>;
+  hasUnsavedChanges: boolean;
+  isDeleting: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const handleTriggerClick = () => {
+    if (hasUnsavedChanges) {
+      toast.warning("Vui lòng lưu các thay đổi trước khi xóa sản phẩm!");
+      return;
+    }
+    setOpen(true);
+  };
+
+  const handleDelete = async () => {
+    await onDelete(itemId);
+    setOpen(false);
+  };
+
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button size="icon" variant="ghost">
-          <Trash2 className="text-destructive" />
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <Button
+        size="icon"
+        variant="ghost"
+        disabled={isDeleting}
+        onClick={handleTriggerClick}
+      >
+        <Trash2 className="text-destructive" />
+      </Button>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle className="text-destructive text-2xl">
             Thông báo
           </DialogTitle>
           <DialogDescription>
-            Bạn có chắc chắn muốn xóa sản phẩm này không?
+            Bạn có chắc chắn muốn xóa sản phẩm "{itemName}" không?
           </DialogDescription>
         </DialogHeader>
 
         <DialogFooter className="pt-2">
           <DialogClose asChild>
-            <Button variant="outline">Hủy</Button>
+            <Button variant="outline" disabled={isDeleting}>
+              Hủy
+            </Button>
           </DialogClose>
-          <Button variant="destructive">Xóa sản phẩm</Button>
+          <Button
+            variant="destructive"
+            onClick={handleDelete}
+            disabled={isDeleting}
+          >
+            {isDeleting && <Spinner />}
+            {isDeleting ? "Đang xóa..." : "Xóa sản phẩm"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

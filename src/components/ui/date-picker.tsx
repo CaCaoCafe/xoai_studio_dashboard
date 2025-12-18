@@ -52,7 +52,7 @@ export function DatePicker({
           <CalendarIcon />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0">
+      <PopoverContent className="w-auto p-0" align="end">
         <Calendar mode="single" selected={current} onSelect={handleSelect} locale={vi}/>
       </PopoverContent>
     </Popover>
