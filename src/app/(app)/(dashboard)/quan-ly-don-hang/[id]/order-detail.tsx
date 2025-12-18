@@ -9,6 +9,8 @@ import { type Order, type OrderItem } from "@/lib/data/order";
 import { ChevronLeft, SearchIcon, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { useState, useMemo } from "react";
 import useSWR from "swr";
 import { getOrderById, updateOrderById } from "@/lib/data/order";
@@ -55,12 +57,17 @@ interface OrderDetailProps {
   id: string;
 }
 
-interface OrderFormData {
-  orderDeliveryLocation: string;
-  status: string;
-  totalAmount: string;
-  deliveryDate: Date;
-}
+const orderFormSchema = z.object({
+  orderDeliveryLocation: z
+    .string()
+    .min(1, "Địa chỉ không được bỏ trống")
+    .max(255, "Địa chỉ tối đa 255 ký tự"),
+  status: z.string(),
+  totalAmount: z.string(),
+  deliveryDate: z.date().optional(),
+});
+
+type OrderFormData = z.infer<typeof orderFormSchema>;
 
 export default function OrderDetail({ id }: OrderDetailProps) {
   const {
@@ -81,7 +88,16 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [totalAmount, setTotalAmount] = useState<string>("0");
   const [isSaving, setIsSaving] = useState(false);
 
-  const { register, reset, setValue, getValues } = useForm<OrderFormData>();
+  const {
+    register,
+    reset,
+    setValue,
+    getValues,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<OrderFormData>({
+    resolver: zodResolver(orderFormSchema),
+  });
 
   // Update form when order data is loaded
   useMemo(() => {
@@ -145,25 +161,36 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return new Intl.NumberFormat("en-US").format(amount);
   };
 
-  const handleSave = async () => {
+  const onSubmit = async (data: OrderFormData) => {
     if (!order) return;
-    console.log("date", deliveryDate?.toISOString());
+
     try {
       setIsSaving(true);
-      const formValues = getValues();
+
+      // Map items to include only necessary fields
+      const updatedItems = items.map((item) => ({
+        id: item.id,
+        group_product_id: item.group_product_id,
+        product_name: item.product_name,
+        quantity: item.quantity,
+        price: item.price,
+        unit: item.unit,
+      }));
 
       await updateOrderById(order.id, {
-        delivery_location: formValues.orderDeliveryLocation,
+        delivery_location: data.orderDeliveryLocation,
         status: status,
         delivery_date: deliveryDate?.toISOString(),
         total_amount: totalAmount,
+        items: updatedItems,
       });
       await mutate();
       toast.success("Cập nhật đơn hàng thành công!");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
-          error?.response?.data?.detail || "Có lỗi xảy ra khi cập nhật đơn hàng."
+          error?.response?.data?.detail ||
+            "Có lỗi xảy ra, vui lòng thử lại sau."
         )
       );
     } finally {
@@ -210,7 +237,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </Button>
           <h1 className="text-[22px]">{order.delivery_location || "-"}</h1>
         </div>
-        <Button onClick={handleSave} disabled={isSaving}>
+        <Button onClick={handleSubmit(onSubmit)} disabled={isSaving}>
           {isSaving && <Spinner />}
           {isSaving ? "Đang xử lý..." : "Lưu chỉnh sửa"}
         </Button>
@@ -223,8 +250,16 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             <FieldLabel>Địa chỉ</FieldLabel>
             <Input
               {...register("orderDeliveryLocation")}
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
+              className={cn(
+                "h-10 disabled:bg-[#0000000D] border-[#0000001A]",
+                errors.orderDeliveryLocation && "border-destructive"
+              )}
             />
+            {errors.orderDeliveryLocation && (
+              <p className="text-sm text-destructive">
+                {errors.orderDeliveryLocation.message}
+              </p>
+            )}
           </Field>
 
           <Field className="gap-1">

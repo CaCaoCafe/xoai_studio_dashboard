@@ -42,7 +42,10 @@ export type UpdateOrderPayload = {
   delivery_location?: string; // max 255 chars
   total_amount?: string;
   group_ship_to_id?: string;
-  items?: Pick<OrderItem, "group_product_id" | "product_name" | "quantity" | "price" | "unit">[];
+  items?: Pick<
+    OrderItem,
+    "id" | "group_product_id" | "product_name" | "quantity" | "price" | "unit"
+  >[];
 };
 
 export async function getOrderList(
