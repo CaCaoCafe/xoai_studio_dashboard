@@ -243,7 +243,7 @@ export default function CreateUserPage() {
                   <TagsContent>
                     <TagsInput placeholder="Tìm kiếm tác nhân..." />
                     <TagsList>
-                      <TagsEmpty children="Không tìm thấy tác nhân" />
+                      <TagsEmpty>Không tìm thấy tác nhân</TagsEmpty>
                       <TagsGroup>
                         {tacnhans.map((tag) => (
                           <TagsItem

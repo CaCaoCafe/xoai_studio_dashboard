@@ -544,7 +544,7 @@ function DeleteProductDialog({
             Thông báo
           </DialogTitle>
           <DialogDescription>
-            Bạn có chắc chắn muốn xóa sản phẩm "{itemName}" không?
+            Bạn có chắc chắn muốn xóa sản phẩm này không?
           </DialogDescription>
         </DialogHeader>
 
