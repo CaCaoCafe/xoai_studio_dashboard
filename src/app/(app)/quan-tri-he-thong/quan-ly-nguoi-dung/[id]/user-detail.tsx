@@ -206,17 +206,6 @@ export default function UserDetailPage({ id }: UserDetailPageProps) {
                   Họ tên: <span className="font-medium">{data.ten}</span>
                 </p>
                 <p>
-                  Chức vụ:{" "}
-                  <span className="font-medium">{data.chuc_vu || "-"}</span>
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-2">
-                <p>
-                  Giới tính:{" "}
-                  <span className="font-medium">{data.gioi_tinh || "-"}</span>
-                </p>
-                <p>
                   Email:{" "}
                   <span className="font-medium">{data.email || "-"}</span>
                 </p>

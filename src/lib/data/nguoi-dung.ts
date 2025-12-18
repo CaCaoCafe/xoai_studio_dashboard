@@ -5,9 +5,6 @@ export type NguoiDung = {
   id: string;
   email: string;
   ten: string;
-  chuc_vu: string | null;
-  gioi_tinh: string | null;
-  co_quan_id: string | null;
   tac_nhan: TacNhan[];
   hoat_dong: boolean;
   ten_khong_dau: string | null;
@@ -34,16 +31,10 @@ export type TaoNguoiDungPayload = {
   email: string;
   password: string;
   ten: string;
-  chuc_vu?: string;
-  gioi_tinh?: string;
-  co_quan_id?: string;
 };
 
 export type CapNhatNguoiDungPayload = {
   ten?: string;
-  chuc_vu?: string;
-  gioi_tinh?: string;
-  co_quan_id?: string;
 };
 
 export async function getAllUsers(
