@@ -4,12 +4,17 @@ import NotFound from "@/components/not-found";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { orders, type OrderStatus } from "@/lib/mock_data/mock-orders";
-import { orderItems } from "@/lib/mock_data/mock-order-items";
+import { DatePicker } from "@/components/ui/date-picker";
+import { type Order } from "@/lib/data/order";
 import { ChevronLeft, SearchIcon, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { useState, useMemo } from "react";
+import useSWR from "swr";
+import { getOrderById } from "@/lib/data/order";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/error-message";
+import { TZDate } from "@date-fns/tz";
 import {
   Table,
   TableBody,
@@ -42,49 +47,60 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-
-const statusLabels: Record<OrderStatus, string> = {
-  pending: "Đang giao dịch",
-  shipped: "Đang vận chuyển",
-  confirmed: "Đã hoàn thành",
-  cancelled: "Đã hủy",
-};
+import { cn } from "@/lib/utils";
+import { Icons } from "@/components/icons";
 
 interface OrderDetailProps {
   id: string;
 }
 
 interface OrderFormData {
-  orderName: string;
+  orderDeliveryLocation: string;
   status: string;
-  totalAmount: number;
-  createdAt: string;
+  totalAmount: string;
+  createdAt: Date;
 }
 
 export default function OrderDetail({ id }: OrderDetailProps) {
-  const order = orders.find((order) => order.id === id);
+  const {
+    data: order,
+    error,
+    isLoading,
+  } = useSWR(["order", id], ([, orderId]) => getOrderById(orderId), {
+    shouldRetryOnError: false,
+  });
+
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [searchQuery, setSearchQuery] = useState("");
+  const [createdDate, setCreatedDate] = useState<Date | undefined>(undefined);
+  const [status, setStatus] = useState<Order["status"]>("pending");
 
-  const { register } = useForm<OrderFormData>({
-    defaultValues: order
-      ? {
-          orderName: order.orderName,
-          status: order.status,
-          totalAmount: order.totalAmount,
-          createdAt: order.createdAt,
-        }
-      : undefined,
-  });
+  const { register, reset, setValue } = useForm<OrderFormData>();
+
+  // Update form when order data is loaded
+  useMemo(() => {
+    if (order) {
+      const dateObj = new TZDate(order.created_at + "Z", "Asia/Ho_Chi_Minh");
+      setCreatedDate(dateObj);
+      setStatus(order.status);
+      reset({
+        orderDeliveryLocation: order.delivery_location || "",
+        status: order.status,
+        totalAmount: order.total_amount,
+        createdAt: dateObj,
+      });
+    }
+  }, [order, reset]);
 
   const filteredItems = useMemo(() => {
-    return orderItems.filter(
+    if (!order?.items) return [];
+    return order.items.filter(
       (item) =>
-        item.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.sapId.includes(searchQuery)
+        item.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.id.includes(searchQuery)
     );
-  }, [searchQuery]);
+  }, [order?.items, searchQuery]);
 
   const totalPages = Math.ceil(filteredItems.length / rowsPerPage);
 
@@ -102,9 +118,34 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return new Intl.NumberFormat("en-US").format(amount);
   };
 
+  if (isLoading) {
+    return (
+      <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex items-center justify-center">
+        <div className="flex items-center gap-2">
+          <Spinner />
+          Đang tải dữ liệu...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex items-center justify-center">
+        <div className="text-red-500">
+          {getErrorMessage(
+            (error as any)?.response?.data?.detail ||
+              "Có lỗi xảy ra, vui lòng thử lại."
+          )}
+        </div>
+      </div>
+    );
+  }
+
   if (!order) {
     return <NotFound />;
   }
+
   return (
     <div className="md:ml-4 md:rounded-xl mb-4 flex-1 flex flex-col">
       <div className="w-full p-4 bg-background rounded-t-xl flex items-center justify-between gap-2">
@@ -114,7 +155,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <ChevronLeft className="size-6" />
             </Link>
           </Button>
-          <h1 className="text-[22px]">{order.orderName}</h1>
+          <h1 className="text-[22px]">{order.delivery_location || "-"}</h1>
         </div>
         <Button>Lưu chỉnh sửa</Button>
       </div>
@@ -122,27 +163,38 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       {/* form */}
       <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-b-xl">
         <div className="grid grid-cols-1 gap-4">
-          <Field>
-            <FieldLabel>Tên sản phẩm</FieldLabel>
+          <Field className="gap-1">
+            <FieldLabel>Địa chỉ</FieldLabel>
             <Input
-              {...register("orderName")}
+              {...register("orderDeliveryLocation")}
               className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
             />
           </Field>
 
-          <Field>
+          <Field className="gap-1">
             <FieldLabel>Trạng thái</FieldLabel>
-            <Input
-              value={statusLabels[order.status]}
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
-              disabled
-              readOnly
-            />
+            <Select
+              value={status}
+              onValueChange={(value: Order["status"]) => {
+                setStatus(value);
+                setValue("status", value);
+              }}
+            >
+              <SelectTrigger className="h-10!">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="pending">Đang giao dịch</SelectItem>
+                <SelectItem value="shipped">Đang vận chuyển</SelectItem>
+                <SelectItem value="confirmed">Đã hoàn thành</SelectItem>
+                <SelectItem value="cancelled">Đã hủy</SelectItem>
+              </SelectContent>
+            </Select>
           </Field>
         </div>
 
         <div className="grid grid-cols-1 gap-4">
-          <Field>
+          <Field className="gap-1">
             <FieldLabel>Tổng tiền</FieldLabel>
             <Input
               {...register("totalAmount")}
@@ -152,12 +204,18 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             />
           </Field>
 
-          <Field>
+          <Field className="gap-1">
             <FieldLabel>Ngày tạo</FieldLabel>
-            <Input
-              {...register("createdAt")}
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
-              disabled
+            <DatePicker
+              placeholder="Chọn ngày"
+              value={createdDate}
+              onChange={(date) => {
+                setCreatedDate(date);
+                if (date) {
+                  setValue("createdAt", date);
+                }
+              }}
+              className="h-10"
             />
           </Field>
         </div>
@@ -181,35 +239,61 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             </InputGroupAddon>
           </InputGroup>
         </div>
-        <Table className="h-full">
+        <Table
+          className={cn(
+            (paginatedItems.length >= 10 || paginatedItems.length === 0) &&
+              "h-full"
+          )}
+        >
           <TableHeader className="bg-sidebar">
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
-              <TableHead>SAP ID</TableHead>
+              {/* <TableHead>SAP ID</TableHead> */}
               <TableHead>Tên sản phẩm</TableHead>
-              <TableHead>Số lượng</TableHead>
+              <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
               <TableHead>Đơn vị</TableHead>
               <TableHead>Giá</TableHead>
               <TableHead className="w-14"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {paginatedItems.map((item, index) => {
-              const stt = (currentPage - 1) * rowsPerPage + index + 1;
-              return (
-                <TableRow key={item.id}>
-                  <TableCell className="text-center">{stt}</TableCell>
-                  <TableCell>{item.sapId}</TableCell>
-                  <TableCell>{item.productName}</TableCell>
-                  <TableCell>{item.quantity}</TableCell>
-                  <TableCell className="capitalize">{item.unit}</TableCell>
-                  <TableCell>{formatCurrency(item.price)}</TableCell>
-                  <TableCell>
-                    <DeleteProductDialog />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
+            {paginatedItems.length === 0 ? (
+              <TableRow className="hover:bg-background">
+                <TableCell
+                  colSpan={6}
+                  className="text-center py-6 text-muted-foreground hover:bg-background"
+                >
+                  <div className="flex flex-col items-center gap-4 text-muted-foreground">
+                    <Icons.empty />
+                    <span>Không có dữ liệu</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ) : (
+              paginatedItems.map((item, index) => {
+                const stt = (currentPage - 1) * rowsPerPage + index + 1;
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className="text-center">{stt}</TableCell>
+                    {/* <TableCell>{item.id}</TableCell> */}
+                    <TableCell>{item.product_name}</TableCell>
+                    <TableCell>
+                      <Input
+                        value={item.quantity}
+                        className="shadow-none rounded"
+                      />
+                    </TableCell>
+                    <TableCell className="capitalize">{item.unit}</TableCell>
+                    <TableCell>
+                      {formatCurrency(parseFloat(item.price))}
+                    </TableCell>
+                    <TableCell>
+                      <DeleteProductDialog />
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
           </TableBody>
         </Table>
 
