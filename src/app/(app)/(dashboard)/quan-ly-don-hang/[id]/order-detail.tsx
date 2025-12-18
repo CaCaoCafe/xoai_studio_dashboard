@@ -163,15 +163,23 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return new Intl.NumberFormat("en-US").format(amount);
   };
 
-  const hasUnsavedChanges = () => {
+  const hasUnsavedChanges = (excludeItemId?: string) => {
     // Check form fields
     if (isDirty) return true;
 
-    // Check if items have changed
-    if (items.length !== originalItems.length) return true;
+    // Filter out the item we want to exclude from change detection
+    const itemsToCheck = excludeItemId
+      ? items.filter((item) => item.id !== excludeItemId)
+      : items;
+    const originalToCheck = excludeItemId
+      ? originalItems.filter((item) => item.id !== excludeItemId)
+      : originalItems;
 
-    const itemsChanged = items.some((item, index) => {
-      const original = originalItems.find((o) => o.id === item.id);
+    // Check if items have changed (excluding the one being deleted)
+    if (itemsToCheck.length !== originalToCheck.length) return true;
+
+    const itemsChanged = itemsToCheck.some((item) => {
+      const original = originalToCheck.find((o) => o.id === item.id);
       if (!original) return true;
       return item.quantity !== original.quantity;
     });
@@ -210,11 +218,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       });
 
       await mutate();
-      toast.success("Đã xóa sản phẩm thành công!");
+      toast.success("Xóa sản phẩm thành công!");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
-          error?.response?.data?.detail || "Có lỗi xảy ra khi xóa sản phẩm."
+          error?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
         )
       );
     } finally {
@@ -449,7 +457,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                         itemId={item.id}
                         itemName={item.product_name}
                         onDelete={handleDeleteProduct}
-                        hasUnsavedChanges={hasUnsavedChanges()}
+                        hasUnsavedChanges={hasUnsavedChanges(item.id)}
                         isDeleting={isSaving}
                       />
                     </TableCell>
