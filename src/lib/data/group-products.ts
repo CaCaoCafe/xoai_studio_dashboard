@@ -59,7 +59,7 @@ export async function searchGroupProductList(
   size: number = 10,
   q: string
 ): Promise<GroupProductListResponse> {
-  const res = await axiosInstance.get(`/group-products`, {
+  const res = await axiosInstance.get(`/group-products/search`, {
     params: {
       client_group_id,
       page,

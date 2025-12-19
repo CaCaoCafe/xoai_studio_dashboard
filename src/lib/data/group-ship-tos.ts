@@ -65,7 +65,7 @@ export async function searchGroupShipToList(
   size: number = 10,
   q: string
 ): Promise<GroupShipToListResponse> {
-  const res = await axiosInstance.get(`/group-ship-tos`, {
+  const res = await axiosInstance.get(`/group-ship-tos/search`, {
     params: {
       client_group_id,
       page,
