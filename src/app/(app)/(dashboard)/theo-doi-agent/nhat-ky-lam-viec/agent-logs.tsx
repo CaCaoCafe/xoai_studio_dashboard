@@ -32,7 +32,7 @@ interface AgentLogsProps {
 
 export default function AgentLogs({ page }: AgentLogsProps) {
   const [currentPage, setCurrentPage] = useState(page);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const totalPages = Math.ceil(activityLogs.length / rowsPerPage);
 
   // Calculate the data to display on current page

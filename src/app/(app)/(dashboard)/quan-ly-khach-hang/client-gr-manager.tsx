@@ -38,7 +38,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import PaginationControl from "@/components/pagination-control";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   CreateClientGrDialog,
   DeleteClientGrDialog,
@@ -61,9 +61,14 @@ interface ClientGrManagerProps {
 export default function ClientGrManager({ page }: ClientGrManagerProps) {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+
+  // Reset to page 1 when search query changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch]);
 
   const { data, error, isLoading } = useSWR(
     ["client-groups", currentPage, rowsPerPage, debouncedSearch],

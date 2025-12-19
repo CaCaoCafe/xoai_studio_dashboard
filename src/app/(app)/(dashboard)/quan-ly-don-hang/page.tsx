@@ -1,7 +1,7 @@
 import OrderList from "./order-list";
 
 export const metadata = {
-  title: "Theo dõi đơn hàng",
+  title: "Quản lý đơn hàng",
 };
 
 interface pageProps {

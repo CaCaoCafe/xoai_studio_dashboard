@@ -62,12 +62,20 @@ const orderFormSchema = z.object({
     .string()
     .min(1, "Địa chỉ không được bỏ trống")
     .max(255, "Địa chỉ tối đa 255 ký tự"),
-  status: z.string(),
-  totalAmount: z.string(),
   deliveryDate: z.date().optional(),
 });
 
 type OrderFormData = z.infer<typeof orderFormSchema>;
+
+const getStatusLabel = (status: Order["status"]) => {
+  const statusMap = {
+    pending: "Đang giao dịch",
+    shipped: "Đang vận chuyển",
+    confirmed: "Đã hoàn thành",
+    cancelled: "Đã hủy",
+  };
+  return statusMap[status] || status;
+};
 
 export default function OrderDetail({ id }: OrderDetailProps) {
   const {
@@ -80,7 +88,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   });
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [searchQuery, setSearchQuery] = useState("");
   const [deliveryDate, setDeliveryDate] = useState<Date | undefined>(undefined);
   const [status, setStatus] = useState<Order["status"]>("pending");
@@ -113,8 +121,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       setTotalAmount(order.total_amount);
       reset({
         orderDeliveryLocation: order.delivery_location || "",
-        status: order.status,
-        totalAmount: order.total_amount,
         deliveryDate: dateObj as Date,
       });
     }
@@ -156,7 +162,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
     const totalStr = Math.round(total).toString();
     setTotalAmount(totalStr);
-    setValue("totalAmount", totalStr);
   };
 
   const formatCurrency = (amount: number) => {
@@ -196,16 +201,17 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       const updatedItems = items.filter((item) => item.id !== itemId);
 
       // Recalculate total
-      const total = updatedItems.reduce((sum, item) => {
-        const quantity = parseFloat(item.quantity) || 0;
-        const price = parseFloat(item.price) || 0;
-        return sum + quantity * price;
-      }, 0);
-      const newTotal = Math.round(total).toString();
+      // const total = updatedItems.reduce((sum, item) => {
+      //   const quantity = parseFloat(item.quantity) || 0;
+      //   const price = parseFloat(item.price) || 0;
+      //   return sum + quantity * price;
+      // }, 0);
+      // const newTotal = Math.round(total).toString();
 
       const itemsToUpdate = updatedItems.map((item) => ({
         id: item.id,
         group_product_id: item.group_product_id,
+        product_sap_id: item.product_sap_id,
         product_name: item.product_name,
         quantity: item.quantity,
         price: item.price,
@@ -214,7 +220,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
       await updateOrderById(order.id, {
         items: itemsToUpdate,
-        total_amount: newTotal,
+        // total_amount: newTotal,
       });
 
       await mutate();
@@ -240,6 +246,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       const updatedItems = items.map((item) => ({
         id: item.id,
         group_product_id: item.group_product_id,
+        product_sap_id: item.product_sap_id,
         product_name: item.product_name,
         quantity: item.quantity,
         price: item.price,
@@ -248,9 +255,9 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
       await updateOrderById(order.id, {
         delivery_location: data.orderDeliveryLocation,
-        status: status,
+        // status: status,
         delivery_date: deliveryDate?.toISOString(),
-        total_amount: totalAmount,
+        // total_amount: totalAmount,
         items: updatedItems,
       });
       await mutate();
@@ -298,7 +305,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
   return (
     <div className="md:ml-4 md:rounded-xl mb-4 flex-1 flex flex-col">
-      <div className="w-full p-4 bg-background rounded-t-xl flex items-center justify-between gap-2">
+      <div className="w-full p-4 bg-background rounded-t-xl flex flex-col md:flex-row items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" asChild>
             <Link href=".">
@@ -317,7 +324,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-b-xl">
         <div className="grid grid-cols-1 gap-4">
           <Field className="gap-1">
-            <FieldLabel>Địa chỉ</FieldLabel>
+            <FieldLabel>Đơn hàng</FieldLabel>
             <Input
               {...register("orderDeliveryLocation")}
               className={cn(
@@ -333,38 +340,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </Field>
 
           <Field className="gap-1">
-            <FieldLabel>Trạng thái</FieldLabel>
-            <Select
-              value={status}
-              onValueChange={(value: Order["status"]) => {
-                setStatus(value);
-                setValue("status", value);
-              }}
-            >
-              <SelectTrigger className="h-10!">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="pending">Đang giao dịch</SelectItem>
-                <SelectItem value="shipped">Đang vận chuyển</SelectItem>
-                <SelectItem value="confirmed">Đã hoàn thành</SelectItem>
-                <SelectItem value="cancelled">Đã hủy</SelectItem>
-              </SelectContent>
-            </Select>
-          </Field>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4">
-          <Field className="gap-1">
-            <FieldLabel>Tổng tiền</FieldLabel>
-            <Input
-              value={formatCurrency(Number(totalAmount))}
-              disabled
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
-            />
-          </Field>
-
-          <Field className="gap-1">
             <FieldLabel>Ngày giao hàng</FieldLabel>
             <DatePicker
               placeholder="Chọn ngày"
@@ -376,6 +351,26 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                 }
               }}
               className="h-10"
+            />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4">
+          <Field className="gap-1">
+            <FieldLabel>Ship-to SAP ID</FieldLabel>
+            <Input
+              value={order.ship_to_sap_id || "-"}
+              disabled
+              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
+            />
+          </Field>
+
+          <Field className="gap-1">
+            <FieldLabel>Trạng thái</FieldLabel>
+            <Input
+              value={getStatusLabel(status)}
+              disabled
+              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
             />
           </Field>
         </div>
@@ -408,7 +403,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           <TableHeader className="bg-sidebar">
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
-              {/* <TableHead>SAP ID</TableHead> */}
+              <TableHead>SAP ID</TableHead>
               <TableHead>Tên sản phẩm</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
               <TableHead>Đơn vị</TableHead>
@@ -420,7 +415,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             {paginatedItems.length === 0 ? (
               <TableRow className="hover:bg-background">
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="text-center py-6 text-muted-foreground hover:bg-background"
                 >
                   <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -435,7 +430,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                 return (
                   <TableRow key={item.id}>
                     <TableCell className="text-center">{stt}</TableCell>
-                    {/* <TableCell>{item.id}</TableCell> */}
+                    <TableCell>{item.product_sap_id || "-"}</TableCell>
                     <TableCell>{item.product_name}</TableCell>
                     <TableCell>
                       <Input

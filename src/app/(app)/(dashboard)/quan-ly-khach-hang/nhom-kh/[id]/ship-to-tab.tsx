@@ -35,7 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import PaginationControl from "@/components/pagination-control";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   CreateShipToDialog,
   EditShipToDialog,
@@ -64,8 +64,13 @@ export default function ShipToTab({
   searchQuery = "",
 }: ShipToTabProps) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+
+  // Reset to page 1 when search query changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch]);
 
   const { data, error, isLoading } = useSWR(
     [

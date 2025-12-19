@@ -21,18 +21,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { LockIcon, LogOut } from "lucide-react";
 
 const navigationItems = [
-  {
-    href: "/",
-    label: "Tổng quan",
-    type: "link",
-    isExternal: false,
-  },
-  {
-    href: "/theo-doi-agent/nhat-ky-lam-viec",
-    label: "Quản lý Agent",
-    type: "link",
-    isExternal: false,
-  },
+  // {
+  //   href: "/",
+  //   label: "Tổng quan",
+  //   type: "link",
+  //   isExternal: false,
+  // },
+  // {
+  //   href: "/theo-doi-agent/nhat-ky-lam-viec",
+  //   label: "Quản lý Agent",
+  //   type: "link",
+  //   isExternal: false,
+  // },
   {
     href: "/quan-ly-don-hang",
     label: "Quản lý đơn hàng",
@@ -51,12 +51,12 @@ const navigationItems = [
     type: "link",
     isExternal: false,
   },
-  {
-    href: "/bao-cao",
-    label: "Báo cáo",
-    type: "link",
-    isExternal: false,
-  },
+  // {
+  //   href: "/bao-cao",
+  //   label: "Báo cáo",
+  //   type: "link",
+  //   isExternal: false,
+  // },
 ];
 
 interface SiteHeaderProps {
