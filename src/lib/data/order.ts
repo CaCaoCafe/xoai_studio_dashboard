@@ -77,3 +77,8 @@ export async function updateOrderById(
   const res = await axiosInstance.put(`/orders/${orderId}`, payload);
   return res.data;
 }
+
+export async function deleteOrderById(orderId: string) {
+  const res = await axiosInstance.delete(`/orders/${orderId}`);
+  return res.data;
+}

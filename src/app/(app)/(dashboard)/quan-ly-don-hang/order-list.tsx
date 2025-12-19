@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FileInputIcon } from "lucide-react";
+import { FileInputIcon, Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -18,18 +18,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import PaginationControl from "@/components/pagination-control";
-import OrderBadge from "./order-badge";
+// import OrderBadge from "./order-badge";
 import { useState } from "react";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
-import { getOrderList } from "@/lib/data/order";
+import { getOrderList, deleteOrderById } from "@/lib/data/order";
 import { Spinner } from "@/components/ui/spinner";
 import { Icons } from "@/components/icons";
 import { getErrorMessage } from "@/lib/error-message";
 import { format } from "date-fns";
 import { TZDate } from "@date-fns/tz";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { useSWRConfig } from "swr";
 
 interface OrderListProps {
   page: number;
@@ -37,8 +48,12 @@ interface OrderListProps {
 
 export default function OrderList({ page }: OrderListProps) {
   const router = useRouter();
+  const { mutate } = useSWRConfig();
   const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data, error, isLoading } = useSWR(
     ["orders", currentPage, rowsPerPage],
@@ -64,6 +79,32 @@ export default function OrderList({ page }: OrderListProps) {
     router.push(`/quan-ly-don-hang?trang=${newPage}`);
   };
 
+  const handleDeleteClick = (e: React.MouseEvent, orderId: string) => {
+    e.stopPropagation();
+    setOrderToDelete(orderId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!orderToDelete) return;
+
+    setIsDeleting(true);
+    try {
+      await deleteOrderById(orderToDelete);
+      toast.success("Xóa đơn hàng thành công!");
+      setDeleteDialogOpen(false);
+      setOrderToDelete(null);
+      mutate(["orders", currentPage, rowsPerPage]);
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail || "Có lỗi xảy ra khi xóa đơn hàng."
+        )
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
   const formatCurrency = (amount: number | string) => {
     const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
     return new Intl.NumberFormat("en-US").format(numAmount);
@@ -128,9 +169,9 @@ export default function OrderList({ page }: OrderListProps) {
         >
           <TableCell className="text-center">{rowIndex}</TableCell>
           <TableCell>{order.delivery_location || "-"}</TableCell>
-          <TableCell>
+          {/* <TableCell>
             <OrderBadge variant={order.status} />
-          </TableCell>
+          </TableCell> */}
           <TableCell>{formatCurrency(order.total_amount)}</TableCell>
           <TableCell>
             {format(
@@ -144,71 +185,117 @@ export default function OrderList({ page }: OrderListProps) {
               "dd/MM/yyyy"
             )}
           </TableCell>
+          <TableCell>
+            <Button
+              variant="ghost"
+              onClick={(e) => handleDeleteClick(e, order.id)}
+            >
+              <Trash2 className="text-destructive" />
+            </Button>
+          </TableCell>
         </TableRow>
       );
     });
   };
 
   return (
-    <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex flex-col">
-      <div className="flex items-center justify-between gap-2 p-4">
-        <h1 className="text-[22px]">Quản lý đơn hàng</h1>
-        <Button variant="outline" className="text-primary border-[#0000003B]">
-          <FileInputIcon />
-          Xuất file
-        </Button>
-      </div>
-
-      <Table
-        className={cn(
-          isLoading ||
-            error ||
-            (data?.items?.length ?? 0) === 0 ||
-            (data?.items?.length ?? 0) >= 10
-            ? "h-full"
-            : ""
-        )}
-      >
-        <TableHeader className="bg-sidebar">
-          <TableRow>
-            <TableHead className="text-center w-14">STT</TableHead>
-            <TableHead>Đơn hàng</TableHead>
-            <TableHead>Trạng thái</TableHead>
-            <TableHead>Tổng tiền</TableHead>
-            <TableHead>Ngày giao hàng</TableHead> 
-            <TableHead>Ngày tạo</TableHead> 
-          </TableRow>
-        </TableHeader>
-        <TableBody>{renderTableBody()}</TableBody>
-      </Table>
-
-      <div className="flex flex-wrap gap-4 items-center justify-between p-4">
-        <ButtonGroup>
-          <Button variant="ghost" className="border-y border-l">
-            Hiển thị:
+    <>
+      <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex flex-col">
+        <div className="flex items-center justify-between gap-2 p-4">
+          <h1 className="text-[22px]">Quản lý đơn hàng</h1>
+          <Button variant="outline" className="text-primary border-[#0000003B]">
+            <FileInputIcon />
+            Xuất file
           </Button>
-          <Select
-            value={rowsPerPage.toString()}
-            onValueChange={handleRowsPerPageChange}
-          >
-            <SelectTrigger className="px-2">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              <SelectItem value="10">10 dòng dữ liệu</SelectItem>
-              <SelectItem value="20">20 dòng dữ liệu</SelectItem>
-              <SelectItem value="50">50 dòng dữ liệu</SelectItem>
-              <SelectItem value="100">100 dòng dữ liệu</SelectItem>
-            </SelectContent>
-          </Select>
-        </ButtonGroup>
+        </div>
 
-        <PaginationControl
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={handlePageChange}
-        />
+        <Table
+          className={cn(
+            isLoading ||
+              error ||
+              (data?.items?.length ?? 0) === 0 ||
+              (data?.items?.length ?? 0) >= 10
+              ? "h-full"
+              : ""
+          )}
+        >
+          <TableHeader className="bg-sidebar">
+            <TableRow>
+              <TableHead className="text-center w-14">STT</TableHead>
+              <TableHead>Đơn hàng</TableHead>
+              {/* <TableHead>Trạng thái</TableHead> */}
+              <TableHead>Tổng tiền</TableHead>
+              <TableHead>Ngày giao hàng</TableHead>
+              <TableHead>Ngày tạo</TableHead>
+              <TableHead className="w-14"></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>{renderTableBody()}</TableBody>
+        </Table>
+
+        <div className="flex flex-wrap gap-4 items-center justify-between p-4">
+          <ButtonGroup>
+            <Button variant="ghost" className="border-y border-l">
+              Hiển thị:
+            </Button>
+            <Select
+              value={rowsPerPage.toString()}
+              onValueChange={handleRowsPerPageChange}
+            >
+              <SelectTrigger className="px-2">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value="10">10 dòng dữ liệu</SelectItem>
+                <SelectItem value="20">20 dòng dữ liệu</SelectItem>
+                <SelectItem value="50">50 dòng dữ liệu</SelectItem>
+                <SelectItem value="100">100 dòng dữ liệu</SelectItem>
+              </SelectContent>
+            </Select>
+          </ButtonGroup>
+
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+          />
+        </div>
       </div>
-    </div>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-destructive text-2xl">
+              Thông báo
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa đơn hàng này không?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="pt-2">
+            <DialogClose asChild>
+              <Button variant="outline" disabled={isDeleting}>
+                Hủy
+              </Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <>
+                  <Spinner className="mr-2" />
+                  Đang xử lý...
+                </>
+              ) : (
+                "Xóa đơn hàng"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
