@@ -152,7 +152,7 @@ export default function OrderList({ page }: OrderListProps) {
   return (
     <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex flex-col">
       <div className="flex items-center justify-between gap-2 p-4">
-        <h1 className="text-[22px]">Theo dõi đơn hàng</h1>
+        <h1 className="text-[22px]">Quản lý đơn hàng</h1>
         <Button variant="outline" className="text-primary border-[#0000003B]">
           <FileInputIcon />
           Xuất file
