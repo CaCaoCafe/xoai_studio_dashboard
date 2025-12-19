@@ -61,7 +61,7 @@ interface ClientGrManagerProps {
 export default function ClientGrManager({ page }: ClientGrManagerProps) {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
 

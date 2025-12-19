@@ -32,7 +32,7 @@ interface ErrorsLogsProps {
 
 export default function ErrorsLogs({ page }: ErrorsLogsProps) {
   const [currentPage, setCurrentPage] = useState(page);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
   const totalPages = Math.ceil(errorLogs.length / rowsPerPage);
 
   const startIndex = (currentPage - 1) * rowsPerPage;

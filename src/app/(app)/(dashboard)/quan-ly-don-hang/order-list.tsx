@@ -38,7 +38,7 @@ interface OrderListProps {
 export default function OrderList({ page }: OrderListProps) {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(page);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(50);
 
   const { data, error, isLoading } = useSWR(
     ["orders", currentPage, rowsPerPage],
