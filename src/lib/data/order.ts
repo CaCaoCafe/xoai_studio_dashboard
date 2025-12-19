@@ -4,6 +4,7 @@ export type OrderItem = {
   id: string;
   order_id: string;
   group_product_id: string;
+  product_sap_id: string | null;
 
   product_name: string; //max 100 chars
   quantity: string;
@@ -16,6 +17,7 @@ export type Order = {
   client_id: string;
   client_group_id: string;
   group_ship_to_id: string;
+  ship_to_sap_id: string | null;
 
   total_amount: string;
   status: "pending" | "confirmed" | "shipped" | "cancelled"; // default: "pending"
@@ -38,13 +40,13 @@ export type OrderListResponse = {
 
 export type UpdateOrderPayload = {
   delivery_date?: string; // e.g. "2025-12-18T09:36:54.909Z"
-  status?: "pending" | "confirmed" | "shipped" | "cancelled";
+  // status?: "pending" | "confirmed" | "shipped" | "cancelled";
   delivery_location?: string; // max 255 chars
-  total_amount?: string;
+  // total_amount?: string;
   group_ship_to_id?: string;
   items?: Pick<
     OrderItem,
-    "id" | "group_product_id" | "product_name" | "quantity" | "price" | "unit"
+    "id" | "group_product_id" | "product_sap_id" | "product_name" | "quantity" | "price" | "unit"
   >[];
 };
 

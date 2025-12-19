@@ -172,7 +172,7 @@ export default function OrderList({ page }: OrderListProps) {
           {/* <TableCell>
             <OrderBadge variant={order.status} />
           </TableCell> */}
-          <TableCell>{formatCurrency(order.total_amount)}</TableCell>
+          <TableCell>{order.ship_to_sap_id || "-"}</TableCell>
           <TableCell>
             {format(
               new TZDate(order.delivery_date + "Z", "Asia/Ho_Chi_Minh"),
@@ -224,7 +224,7 @@ export default function OrderList({ page }: OrderListProps) {
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>Đơn hàng</TableHead>
               {/* <TableHead>Trạng thái</TableHead> */}
-              <TableHead>Tổng tiền</TableHead>
+              <TableHead>Ship-to SAP ID</TableHead>
               <TableHead>Ngày giao hàng</TableHead>
               <TableHead>Ngày tạo</TableHead>
               <TableHead className="w-14"></TableHead>
