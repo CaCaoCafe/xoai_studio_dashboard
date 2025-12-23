@@ -238,7 +238,7 @@ export default function ShipToTab({
               "HH:mm dd/MM/yyyy"
             )}
           </TableCell>
-          <TableCell>
+          <TableCell onClick={(e) => e.stopPropagation()}>
             <ButtonGroup className="justify-self-center">
               <EditShipToDialog
                 shipTo={shipTo}

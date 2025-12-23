@@ -6,7 +6,7 @@ import ShipToProducts from "./ship-to-products";
 import { GroupShipTo } from "@/lib/data/group-ship-tos";
 
 export const metadata = {
-  title: "Danh sách sản phẩm Ship-to",
+  title: "Danh sách sản phẩm đã mua",
 };
 
 interface PageProps {

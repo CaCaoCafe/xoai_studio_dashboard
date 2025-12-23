@@ -32,16 +32,15 @@ import {
   deleteGroupShipToProduct,
 } from "@/lib/data/group-ship-to-products";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { mutate } from "swr";
 import { GroupShipTo } from "@/lib/data/group-ship-tos";
@@ -87,19 +86,74 @@ export default function ShipToProducts({
     return Number(price).toLocaleString("en-US");
   };
 
-  const handleDelete = async (id: string) => {
-    try {
-      await deleteGroupShipToProduct(id);
-      toast.success("Xóa sản phẩm thành công");
-      // Revalidate data
-      mutate(["group-ship-to-products", shipToId, currentPage, rowsPerPage]);
-    } catch (error: any) {
-      toast.error(
-        getErrorMessage(
-          error?.response?.data?.detail || "Có lỗi xảy ra khi xóa sản phẩm"
-        )
-      );
-    }
+  const DeleteShipToProductDialog = ({
+    id,
+    productName,
+    trigger,
+  }: {
+    id: string;
+    productName: string;
+    trigger: React.ReactNode;
+  }) => {
+    const [open, setOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const handleDelete = async () => {
+      setIsDeleting(true);
+      try {
+        await deleteGroupShipToProduct(id);
+        toast.success("Xóa sản phẩm thành công!");
+        setOpen(false);
+        mutate(["group-ship-to-products", shipToId, currentPage, rowsPerPage]);
+      } catch (error: any) {
+        toast.error(
+          getErrorMessage(
+            error?.response?.data?.detail ||
+              "Có lỗi xảy ra, vui lòng thử lại sau"
+          )
+        );
+      } finally {
+        setIsDeleting(false);
+      }
+    };
+
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>{trigger}</DialogTrigger>
+        <DialogContent className="sm:max-w-[480px]">
+          <DialogHeader>
+            <DialogTitle className="text-destructive text-2xl">
+              Thông báo
+            </DialogTitle>
+            <DialogDescription>
+              Bạn có chắc chắn muốn xóa sản phẩm này không?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="pt-2">
+            <DialogClose asChild>
+              <Button variant="outline" disabled={isDeleting}>
+                Hủy
+              </Button>
+            </DialogClose>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? (
+                <>
+                  <Spinner className="mr-2" />
+                  Đang xử lý...
+                </>
+              ) : (
+                "Xóa sản phẩm"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
   };
 
   const renderTableBody = () => {
@@ -165,8 +219,10 @@ export default function ShipToProducts({
           <TableCell>{product.unit}</TableCell>
           <TableCell>{formatPrice(product.price)}</TableCell>
           <TableCell>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
+            <DeleteShipToProductDialog
+              id={item.id}
+              productName={product.product_name}
+              trigger={
                 <Button
                   size="icon-sm"
                   variant="ghost"
@@ -174,23 +230,8 @@ export default function ShipToProducts({
                 >
                   <Trash2Icon className="text-destructive" />
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Xác nhận xóa</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Bạn có chắc chắn muốn xóa sản phẩm "{product.product_name}"
-                    khỏi ship-to này không? Hành động này không thể hoàn tác.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Hủy</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => handleDelete(item.id)}>
-                    Xóa
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+              }
+            />
           </TableCell>
         </TableRow>
       );
@@ -209,8 +250,9 @@ export default function ShipToProducts({
       </div>
 
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex flex-col flex-1">
-        <div className="px-4 pb-4 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-[22px]">Ship-to: {shipTo.ship_to_sap_name}</h1>
+        <div className="px-4 pb-4 flex flex-col gap-2">
+          <h1 className="text-lg">Ship-to: {shipTo.ship_to_sap_name}</h1>
+          <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
         </div>
         {/* Ship-to Product Table */}
         <Table
