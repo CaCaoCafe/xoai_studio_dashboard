@@ -76,6 +76,11 @@ export async function searchGroupShipToList(
   return res.data;
 }
 
+export async function getGroupShipToById(id: string): Promise<GroupShipTo> {
+  const res = await axiosInstance.get(`/group-ship-tos/${id}`);
+  return res.data;
+}
+
 export async function createGroupShipTo(
   payload: CreateGroupShipToPayload
 ): Promise<GroupShipTo> {
