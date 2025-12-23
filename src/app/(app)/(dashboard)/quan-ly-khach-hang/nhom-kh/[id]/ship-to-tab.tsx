@@ -53,6 +53,7 @@ import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
+import { useRouter } from "@bprogress/next";
 
 interface ShipToTabProps {
   clientGroupId: string;
@@ -63,6 +64,7 @@ export default function ShipToTab({
   clientGroupId,
   searchQuery = "",
 }: ShipToTabProps) {
+  const router = useRouter();
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
@@ -155,7 +157,15 @@ export default function ShipToTab({
     return data?.items?.map((shipTo, idx) => {
       const rowIndex = startIndex + idx + 1;
       return (
-        <TableRow key={shipTo.id}>
+        <TableRow
+          key={shipTo.id}
+          className="hover:cursor-pointer"
+          onClick={() => {
+            router.push(
+              `/quan-ly-khach-hang/nhom-kh/${clientGroupId}/ship-to/${shipTo.id}`
+            );
+          }}
+        >
           <TableCell className="text-center">{rowIndex}</TableCell>
           <TableCell className="whitespace-normal!">
             {shipTo.ship_to_sap_name}
@@ -166,15 +176,16 @@ export default function ShipToTab({
           <TableCell>{shipTo.ship_to_sap_id}</TableCell>
           <TableCell className="whitespace-normal!">
             {(() => {
-              const hasHours = 
-                shipTo.delivery_start_hour !== null && 
+              const hasHours =
+                shipTo.delivery_start_hour !== null &&
                 shipTo.delivery_start_hour !== undefined &&
-                shipTo.delivery_end_hour !== null && 
+                shipTo.delivery_end_hour !== null &&
                 shipTo.delivery_end_hour !== undefined;
-              const hasDays = shipTo.delivery_days && shipTo.delivery_days.length > 0;
-              
+              const hasDays =
+                shipTo.delivery_days && shipTo.delivery_days.length > 0;
+
               if (!hasHours && !hasDays) return "-";
-              
+
               const dayMap: Record<number, string> = {
                 2: "T2",
                 3: "T3",
@@ -184,23 +195,29 @@ export default function ShipToTab({
                 7: "T7",
                 1: "CN",
               };
-              
+
               const hoursText = hasHours
                 ? `${shipTo.delivery_start_hour} giờ - ${shipTo.delivery_end_hour} giờ`
                 : "";
-              
+
               // Check if all weekdays (2-7) are present
               const allWeekdays = [2, 3, 4, 5, 6, 7];
-              const hasAllWeekdays = hasDays && 
-                allWeekdays.every(day => shipTo.delivery_days!.includes(day)) &&
+              const hasAllWeekdays =
+                hasDays &&
+                allWeekdays.every((day) =>
+                  shipTo.delivery_days!.includes(day)
+                ) &&
                 shipTo.delivery_days!.length === 6;
-              
+
               const daysText = hasDays
-                ? hasAllWeekdays 
+                ? hasAllWeekdays
                   ? "Hàng ngày"
-                  : shipTo.delivery_days!.map(day => dayMap[day] || "").filter(Boolean).join(", ")
+                  : shipTo
+                      .delivery_days!.map((day) => dayMap[day] || "")
+                      .filter(Boolean)
+                      .join(", ")
                 : "";
-              
+
               return (
                 <div className="flex flex-col">
                   {hoursText && <div>{hoursText}</div>}
@@ -221,7 +238,7 @@ export default function ShipToTab({
               "HH:mm dd/MM/yyyy"
             )}
           </TableCell>
-          <TableCell>
+          <TableCell onClick={(e) => e.stopPropagation()}>
             <ButtonGroup className="justify-self-center">
               <EditShipToDialog
                 shipTo={shipTo}
@@ -361,7 +378,9 @@ export default function ShipToTab({
               Địa chỉ Ship-to
             </TableHead>
             <TableHead className="min-w-[150px]">Ship-to SAP ID</TableHead>
-            <TableHead className="min-w-[200px]">Lịch trình giao hàng</TableHead>
+            <TableHead className="min-w-[200px]">
+              Lịch trình giao hàng
+            </TableHead>
             <TableHead>Ngày tạo</TableHead>
             <TableHead>Ngày cập nhật</TableHead>
             <TableHead className="w-[160px] text-center">Hành động</TableHead>
