@@ -250,7 +250,7 @@ export default function ShipToProducts({
       </div>
 
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex flex-col flex-1">
-        <div className="px-4 pb-4 flex flex-col gap-2">
+        <div className="px-4 pb-4 flex flex-col">
           <h1 className="text-lg">Ship-to: {shipTo.ship_to_sap_name}</h1>
           <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
         </div>
