@@ -2,13 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ClientGroup } from "@/lib/data/client-group";
-import {
-  MoveLeft,
-  PlusIcon,
-  Trash2Icon,
-  Check,
-  ChevronsUpDown,
-} from "lucide-react";
+import { MoveLeft, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState, useMemo } from "react";
 import useSWR from "swr";
