@@ -255,30 +255,40 @@ export default function ShipToProducts({
             onValueChange={setSearchQuery}
           />
           <CommandList>
-            <CommandEmpty>
-              {isLoadingProducts ? "Đang tải..." : "Không tìm thấy sản phẩm."}
-            </CommandEmpty>
-            <CommandGroup>
-              {productsData?.items?.map((product) => (
-                <CommandItem
-                  key={product.id}
-                  value={product.id}
-                  onSelect={() => handleSelectProduct(product)}
-                  disabled={isAdding}
-                >
-                  <div className="flex flex-col gap-1 w-full">
-                    <span className="font-medium">{product.product_name}</span>
-                    <div className="flex gap-2 text-xs text-muted-foreground justify-between">
-                      <span>SAP ID: {product.product_sap_id}</span>
+            {isLoadingProducts && (
+              <div className="flex items-center justify-center py-6 text-sm text-muted-foreground">
+                <Spinner className="mr-2" />
+                Đang tải dữ liệu...
+              </div>
+            )}
+            {!isLoadingProducts && (
+              <>
+                <CommandEmpty>Không tìm thấy sản phẩm.</CommandEmpty>
+                <CommandGroup>
+                  {productsData?.items?.map((product) => (
+                    <CommandItem
+                      key={product.id}
+                      value={product.id}
+                      onSelect={() => handleSelectProduct(product)}
+                      disabled={isAdding}
+                    >
+                      <div className="flex flex-col gap-1 w-full">
+                        <span className="font-medium">
+                          {product.product_name}
+                        </span>
+                        <div className="flex gap-2 text-xs text-muted-foreground justify-between">
+                          <span>SAP ID: {product.product_sap_id}</span>
 
-                      <span>
-                        {Number(product.price).toLocaleString("en-US")} VND
-                      </span>
-                    </div>
-                  </div>
-                </CommandItem>
-              ))}
-            </CommandGroup>
+                          <span>
+                            {Number(product.price).toLocaleString("en-US")} VND
+                          </span>
+                        </div>
+                      </div>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            )}
           </CommandList>
         </Command>
       ),
