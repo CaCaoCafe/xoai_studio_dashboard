@@ -2,9 +2,9 @@
 
 import { Button } from "@/components/ui/button";
 import { ClientGroup } from "@/lib/data/client-group";
-import { MoveLeft, Trash2Icon } from "lucide-react";
+import { MoveLeft, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import useSWR from "swr";
 import {
   Table,
@@ -44,6 +44,34 @@ import {
 import { toast } from "sonner";
 import { mutate } from "swr";
 import { GroupShipTo } from "@/lib/data/group-ship-tos";
+import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import {
+  searchGroupProductList,
+  getGroupProductList,
+  GroupProduct,
+} from "@/lib/data/group-products";
+import { createGroupShipToProduct } from "@/lib/data/group-ship-to-products";
+import { useDebounceValue } from "usehooks-ts";
 
 interface ShipToProductsProps {
   clientGroupId: string;
@@ -60,6 +88,8 @@ export default function ShipToProducts({
 }: ShipToProductsProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(50);
+
+  const isMobile = useIsMobile();
 
   const { data, error, isLoading } = useSWR(
     ["group-ship-to-products", shipToId, currentPage, rowsPerPage],
@@ -153,6 +183,161 @@ export default function ShipToProducts({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    );
+  };
+
+  const AddProductCombobox = () => {
+    const [open, setOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isAdding, setIsAdding] = useState(false);
+    const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+
+    const { data: productsData, isLoading: isLoadingProducts } = useSWR(
+      open ? ["group-products-search", clientGroupId, debouncedSearch] : null,
+      ([, groupId, query]) => {
+        if (query.trim()) {
+          return searchGroupProductList(groupId, 1, 50, query);
+        }
+        return getGroupProductList(groupId, 1, 50);
+      },
+      {
+        shouldRetryOnError: false,
+        keepPreviousData: true,
+        revalidateOnFocus: false,
+      }
+    );
+
+    // Get existing product IDs from ship-to products
+    const existingProductIds = useMemo(() => {
+      if (!data?.items) return new Set<string>();
+      return new Set(
+        data.items
+          .map((item) => item.group_product?.id)
+          .filter((id): id is string => !!id)
+      );
+    }, [data?.items]);
+
+    // Filter out products that are already added
+    const availableProducts = useMemo(() => {
+      if (!productsData?.items) return [];
+      return productsData.items.filter(
+        (product) => !existingProductIds.has(product.id)
+      );
+    }, [productsData?.items, existingProductIds]);
+
+    const handleSelectProduct = async (product: GroupProduct) => {
+      setIsAdding(true);
+      toast.promise(
+        createGroupShipToProduct({
+          group_ship_to_id: shipToId,
+          group_product_id: product.id,
+        }),
+        {
+          loading: "Đang xử lý...",
+          success: () => {
+            setOpen(false);
+            setSearchQuery("");
+            setIsAdding(false);
+            mutate([
+              "group-ship-to-products",
+              shipToId,
+              currentPage,
+              rowsPerPage,
+            ]);
+            return "Thêm sản phẩm thành công!";
+          },
+          error: (e) => {
+            setIsAdding(false);
+            const message = getErrorMessage(
+              e?.response?.data?.detail ||
+                "Có lỗi xảy ra, vui lòng thử lại sau."
+            );
+            return message;
+          },
+        }
+      );
+    };
+
+    const ProductList = useMemo(
+      () => (
+        <Command shouldFilter={false} className="h-full">
+          <CommandInput
+            placeholder="Tìm kiếm sản phẩm..."
+            value={searchQuery}
+            onValueChange={setSearchQuery}
+          />
+          <CommandList className="max-h-[55vh] md:max-h-[300px]">
+            {isLoadingProducts && (
+              <div className="flex items-center justify-center py-6 text-sm text-muted-foreground">
+                <Spinner className="mr-2" />
+                Đang tải dữ liệu...
+              </div>
+            )}
+            {!isLoadingProducts && (
+              <>
+                <CommandEmpty>Không tìm thấy sản phẩm.</CommandEmpty>
+                <CommandGroup>
+                  {availableProducts.map((product) => (
+                    <CommandItem
+                      key={product.id}
+                      value={product.id}
+                      onSelect={() => handleSelectProduct(product)}
+                      disabled={isAdding}
+                    >
+                      <div className="flex flex-col gap-1 w-full">
+                        <span className="font-medium">
+                          {product.product_name}
+                        </span>
+                        <div className="flex gap-2 text-xs text-muted-foreground justify-between">
+                          <span>SAP ID: {product.product_sap_id}</span>
+
+                          <span>
+                            {Number(product.price).toLocaleString("en-US")} VND
+                          </span>
+                        </div>
+                      </div>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            )}
+          </CommandList>
+        </Command>
+      ),
+      [searchQuery, availableProducts, isLoadingProducts, isAdding]
+    );
+
+    if (isMobile) {
+      return (
+        <Drawer open={open} onOpenChange={setOpen}>
+          <DrawerTrigger asChild>
+            <Button size="icon-sm" className="bg-[#B54F2C]">
+              <PlusIcon />
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent className="h-[65vh]">
+            <DrawerTitle className="hidden">Thêm sản phẩm</DrawerTitle>
+            <DrawerDescription className="hidden">
+              Chọn sản phẩm để thêm vào ship-to
+            </DrawerDescription>
+            <div className="flex flex-col h-full">{ProductList}</div>
+          </DrawerContent>
+        </Drawer>
+      );
+    }
+
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button size="sm" className="bg-[#B54F2C]">
+            <PlusIcon />
+            Thêm sản phẩm
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[400px] p-0" align="end">
+          {ProductList}
+        </PopoverContent>
+      </Popover>
     );
   };
 
@@ -252,7 +437,10 @@ export default function ShipToProducts({
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex flex-col flex-1">
         <div className="px-4 pb-4 flex flex-col">
           <h1 className="text-lg">Ship-to: {shipTo.ship_to_sap_name}</h1>
-          <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
+          <div className="flex gap-2 items-center justify-between">
+            <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
+            <AddProductCombobox />
+          </div>
         </div>
         {/* Ship-to Product Table */}
         <Table
