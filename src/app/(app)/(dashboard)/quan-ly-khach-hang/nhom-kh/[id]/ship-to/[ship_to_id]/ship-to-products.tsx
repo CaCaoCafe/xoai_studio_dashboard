@@ -248,13 +248,13 @@ export default function ShipToProducts({
 
     const ProductList = useMemo(
       () => (
-        <Command shouldFilter={false}>
+        <Command shouldFilter={false} className="h-full">
           <CommandInput
             placeholder="Tìm kiếm sản phẩm..."
             value={searchQuery}
             onValueChange={setSearchQuery}
           />
-          <CommandList>
+          <CommandList className="max-h-[55vh] md:max-h-[300px]">
             {isLoadingProducts && (
               <div className="flex items-center justify-center py-6 text-sm text-muted-foreground">
                 <Spinner className="mr-2" />
@@ -303,12 +303,12 @@ export default function ShipToProducts({
               <PlusIcon />
             </Button>
           </DrawerTrigger>
-          <DrawerContent className="">
+          <DrawerContent className="h-[65vh]">
             <DrawerTitle className="hidden">Thêm sản phẩm</DrawerTitle>
             <DrawerDescription className="hidden">
               Chọn sản phẩm để thêm vào ship-to
             </DrawerDescription>
-            <div className="mt-4 border-t">{ProductList}</div>
+            <div className="flex flex-col h-full">{ProductList}</div>
           </DrawerContent>
         </Drawer>
       );
