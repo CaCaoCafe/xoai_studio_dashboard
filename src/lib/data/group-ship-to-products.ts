@@ -18,6 +18,11 @@ export type GroupShipToProductListResponse = {
   size: number;
 };
 
+export type CreateGroupShipToProductPayload = {
+  group_ship_to_id: string;
+  group_product_id: string;
+};
+
 export async function getGroupShipToProductList(
   page: number = 1,
   size: number = 10,
@@ -32,6 +37,13 @@ export async function getGroupShipToProductList(
       group_product_id,
     },
   });
+  return res.data;
+}
+
+export async function createGroupShipToProduct(
+  payload: CreateGroupShipToProductPayload
+): Promise<GroupShipToProduct> {
+  const res = await axiosInstance.post(`/group-ship-to-products`, payload);
   return res.data;
 }
 

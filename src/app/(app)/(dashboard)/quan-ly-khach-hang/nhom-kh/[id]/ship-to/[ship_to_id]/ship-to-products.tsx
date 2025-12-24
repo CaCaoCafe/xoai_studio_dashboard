@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ClientGroup } from "@/lib/data/client-group";
-import { MoveLeft, Trash2Icon } from "lucide-react";
+import { MoveLeft, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import useSWR from "swr";
@@ -44,6 +44,7 @@ import {
 import { toast } from "sonner";
 import { mutate } from "swr";
 import { GroupShipTo } from "@/lib/data/group-ship-tos";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface ShipToProductsProps {
   clientGroupId: string;
@@ -60,6 +61,8 @@ export default function ShipToProducts({
 }: ShipToProductsProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(50);
+
+  const isMobile = useIsMobile();
 
   const { data, error, isLoading } = useSWR(
     ["group-ship-to-products", shipToId, currentPage, rowsPerPage],
@@ -252,7 +255,13 @@ export default function ShipToProducts({
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex flex-col flex-1">
         <div className="px-4 pb-4 flex flex-col">
           <h1 className="text-lg">Ship-to: {shipTo.ship_to_sap_name}</h1>
-          <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
+          <div className="flex gap-2 items-center justify-between">
+            <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
+            <Button size={isMobile ? "icon-sm" : "sm"} className="bg-[#B54F2C]">
+              <PlusIcon />
+              {!isMobile && "Thêm sản phẩm"}
+            </Button>
+          </div>
         </div>
         {/* Ship-to Product Table */}
         <Table
