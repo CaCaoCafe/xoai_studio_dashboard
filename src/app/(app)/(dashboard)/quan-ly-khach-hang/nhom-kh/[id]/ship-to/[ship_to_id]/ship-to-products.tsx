@@ -213,6 +213,24 @@ export default function ShipToProducts({
       }
     );
 
+    // Get existing product IDs from ship-to products
+    const existingProductIds = useMemo(() => {
+      if (!data?.items) return new Set<string>();
+      return new Set(
+        data.items
+          .map((item) => item.group_product?.id)
+          .filter((id): id is string => !!id)
+      );
+    }, [data?.items]);
+
+    // Filter out products that are already added
+    const availableProducts = useMemo(() => {
+      if (!productsData?.items) return [];
+      return productsData.items.filter(
+        (product) => !existingProductIds.has(product.id)
+      );
+    }, [productsData?.items, existingProductIds]);
+
     const handleSelectProduct = async (product: GroupProduct) => {
       setIsAdding(true);
       toast.promise(
@@ -265,7 +283,7 @@ export default function ShipToProducts({
               <>
                 <CommandEmpty>Không tìm thấy sản phẩm.</CommandEmpty>
                 <CommandGroup>
-                  {productsData?.items?.map((product) => (
+                  {availableProducts.map((product) => (
                     <CommandItem
                       key={product.id}
                       value={product.id}
@@ -292,7 +310,7 @@ export default function ShipToProducts({
           </CommandList>
         </Command>
       ),
-      [searchQuery, productsData, isLoadingProducts, isAdding]
+      [searchQuery, availableProducts, isLoadingProducts, isAdding]
     );
 
     if (isMobile) {
