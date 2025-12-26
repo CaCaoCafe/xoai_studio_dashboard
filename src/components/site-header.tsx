@@ -5,58 +5,41 @@ import Image from "next/image";
 import SenVang from "#/senvang-logo.png";
 import { Button } from "./ui/button";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { User } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { LockIcon, LogOut } from "lucide-react";
+import { useIsClient } from "usehooks-ts";
 
 const navigationItems = [
   // {
   //   href: "/",
   //   label: "Tổng quan",
-  //   type: "link",
-  //   isExternal: false,
   // },
   // {
   //   href: "/theo-doi-agent/nhat-ky-lam-viec",
   //   label: "Quản lý Agent",
-  //   type: "link",
-  //   isExternal: false,
   // },
   {
     href: "/quan-ly-don-hang",
     label: "Quản lý đơn hàng",
-    type: "link",
-    isExternal: false,
   },
   {
     href: "/quan-ly-khach-hang",
     label: "Quản lý khách hàng",
-    type: "link",
-    isExternal: false,
   },
   {
-    href: "/quan-tri-he-thong/quan-ly-nguoi-dung",
+    href: "/quan-tri-he-thong",
     label: "Quản trị hệ thống",
-    type: "link",
-    isExternal: false,
   },
-  // {
-  //   href: "/bao-cao",
-  //   label: "Báo cáo",
-  //   type: "link",
-  //   isExternal: false,
-  // },
 ];
 
 interface SiteHeaderProps {
@@ -65,6 +48,8 @@ interface SiteHeaderProps {
 
 export default function SiteHeader({ user }: SiteHeaderProps) {
   const router = useRouter();
+  const pathName = usePathname();
+  const isClient = useIsClient();
 
   const handleLogout = async () => {
     await fetch("/api/logout", { method: "POST" });
@@ -96,18 +81,17 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       <div className="hidden lg:flex items-center gap-1.5">
         {navigationItems.map((item) => {
           return (
-            <Button
+           <Button
               key={item.label}
               asChild
-              className="text-sm w-fit px-2 text-inherit hover:text-primary"
+              className={cn(
+                "text-sm w-fit px-2 text-inherit",
+                "data-[active=true]:text-primary data-[active=true]:underline data-[active=true]:font-semibold"
+              )}
               variant="link"
+              data-active={isClient && pathName.startsWith(item.href!)}
             >
-              <Link
-                href={item.href!}
-                target={item.isExternal ? "_blank" : undefined}
-              >
-                {item.label}
-              </Link>
+              <Link href={item.href!}>{item.label}</Link>
             </Button>
           );
         })}
@@ -128,28 +112,11 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
                 </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-[165px]">
-                {navigationItems.map((item, index) => {
-                  if (item.type === "dropdown") {
-                    return (
-                      <DropdownMenuSub key={index}>
-                        <DropdownMenuSubTrigger className="lg:hidden">
-                          {item.label}
-                        </DropdownMenuSubTrigger>
-                      </DropdownMenuSub>
-                    );
-                  }
-
-                  return (
-                    <DropdownMenuItem key={index} className="lg:hidden" asChild>
-                      <Link
-                        href={item.href!}
-                        target={item.isExternal ? "_blank" : undefined}
-                      >
-                        {item.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  );
-                })}
+                {navigationItems.map((item, index) => (
+                  <DropdownMenuItem key={index} className="lg:hidden" asChild>
+                    <Link href={item.href!}>{item.label}</Link>
+                  </DropdownMenuItem>
+                ))}
 
                 <DropdownMenuSeparator className="lg:hidden" />
 
