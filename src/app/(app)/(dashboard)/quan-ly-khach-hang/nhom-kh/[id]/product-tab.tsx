@@ -116,7 +116,7 @@ export default function ProductTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -132,7 +132,7 @@ export default function ProductTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -148,7 +148,7 @@ export default function ProductTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -167,6 +167,7 @@ export default function ProductTab({
           <TableCell className="text-center">{rowIndex}</TableCell>
           <TableCell>{product.product_name}</TableCell>
           <TableCell>{product.product_sap_id}</TableCell>
+          <TableCell>{product.dictionaries || "-"}</TableCell>
           <TableCell>{product.unit}</TableCell>
           <TableCell>{formatPrice(product.price)}</TableCell>
           <TableCell>
@@ -257,6 +258,7 @@ export default function ProductTab({
             <TableHead className="text-center w-14">STT</TableHead>
             <TableHead>Tên Sản phẩm</TableHead>
             <TableHead>Sản phẩm SAP ID</TableHead>
+            <TableHead>Từ điển</TableHead>
             <TableHead>Đơn vị</TableHead>
             <TableHead>Giá tiền (VND)</TableHead>
             <TableHead className="w-[160px] text-center">Hành động</TableHead>
