@@ -48,6 +48,10 @@ const createProductSchema = z.object({
     .string()
     .min(1, "Vui lòng nhập SAP ID")
     .max(100, "SAP ID tối đa 100 ký tự"),
+  dictionaries: z
+    .string()
+    .max(255, "Từ điển tối đa 255 ký tự")
+    .optional(),
   unit: z.string().optional(),
   price: z
     .string()
@@ -71,6 +75,10 @@ const updateProductSchema = z.object({
     .string()
     .min(1, "Vui lòng nhập SAP ID")
     .max(100, "SAP ID tối đa 100 ký tự"),
+  dictionaries: z
+    .string()
+    .max(255, "Từ điển tối đa 255 ký tự")
+    .optional(),
   unit: z.string().optional(),
   price: z
     .string()
@@ -109,6 +117,7 @@ export function CreateProductDialog({
     defaultValues: {
       product_name: "",
       product_sap_id: "",
+      dictionaries: "",
       unit: "",
       price: "",
     },
@@ -134,6 +143,7 @@ export function CreateProductDialog({
         client_group_id: clientGroupId,
         product_name: data.product_name,
         product_sap_id: data.product_sap_id,
+        dictionaries: data.dictionaries || undefined,
         unit: data.unit || undefined,
         price: data.price,
       });
@@ -201,6 +211,19 @@ export function CreateProductDialog({
                 {...register("product_sap_id")}
               />
               <FieldError errors={[errors.product_sap_id]} />
+            </Field>
+
+            <Field data-invalid={!!errors.dictionaries} className="gap-2">
+              <FieldLabel htmlFor="dictionaries">Từ điển</FieldLabel>
+              <Input
+                id="dictionaries"
+                placeholder="Nhập từ điển"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.dictionaries}
+                {...register("dictionaries")}
+              />
+              <FieldError errors={[errors.dictionaries]} />
             </Field>
 
             <Field data-invalid={!!errors.unit} className="gap-2">
@@ -293,6 +316,7 @@ export function EditProductDialog({
     defaultValues: {
       product_name: product.product_name,
       product_sap_id: product.product_sap_id,
+      dictionaries: product.dictionaries || "",
       unit: product.unit,
       price: String(product.price),
     },
@@ -315,6 +339,7 @@ export function EditProductDialog({
       await updateGroupProduct(product.id, {
         product_name: data.product_name,
         product_sap_id: data.product_sap_id,
+        dictionaries: data.dictionaries || undefined,
         unit: data.unit || undefined,
         price: data.price,
       });
@@ -337,6 +362,7 @@ export function EditProductDialog({
       reset({
         product_name: product.product_name,
         product_sap_id: product.product_sap_id,
+        dictionaries: product.dictionaries || "",
         unit: product.unit,
         price: String(product.price),
       });
@@ -380,6 +406,19 @@ export function EditProductDialog({
                 {...register("product_sap_id")}
               />
               <FieldError errors={[errors.product_sap_id]} />
+            </Field>
+
+            <Field data-invalid={!!errors.dictionaries} className="gap-2">
+              <FieldLabel htmlFor="edit_dictionaries">Từ điển</FieldLabel>
+              <Input
+                id="edit_dictionaries"
+                placeholder="Nhập từ điển"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.dictionaries}
+                {...register("dictionaries")}
+              />
+              <FieldError errors={[errors.dictionaries]} />
             </Field>
 
             <Field data-invalid={!!errors.unit} className="gap-2">
