@@ -71,6 +71,7 @@ const createShipToSchema = z.object({
     .string()
     .min(1, "Vui lòng nhập Ship-to SAP ID")
     .max(100, "Ship-to SAP ID tối đa 100 ký tự"),
+  dictionaries: z.string().optional(),
   delivery_days: z.array(z.number()).optional(),
   delivery_start_hour: z.number().min(0).max(23).optional(),
   delivery_end_hour: z.number().min(0).max(23).optional(),
@@ -92,6 +93,7 @@ const updateShipToSchema = z.object({
     .string()
     .min(1, "Vui lòng nhập Ship-to SAP ID")
     .max(100, "Ship-to SAP ID tối đa 100 ký tự"),
+  dictionaries: z.string().optional(),
   delivery_days: z.array(z.number()).optional(),
   delivery_start_hour: z.number().min(0).max(23).optional(),
   delivery_end_hour: z.number().min(0).max(23).optional(),
@@ -164,6 +166,7 @@ export function CreateShipToDialog({
       ship_to_sap_name: "",
       ship_to_address: "",
       ship_to_sap_id: "",
+      dictionaries: "",
     },
   });
 
@@ -194,6 +197,7 @@ export function CreateShipToDialog({
         ship_to_sap_id: data.ship_to_sap_id,
         ship_to_sap_name: data.ship_to_sap_name,
         ship_to_address: data.ship_to_address || undefined,
+        dictionaries: data.dictionaries || undefined,
         delivery_days,
         delivery_start_hour,
         delivery_end_hour,
@@ -292,6 +296,21 @@ export function CreateShipToDialog({
                 <FieldError errors={[errors.ship_to_sap_id]} />
               </Field>
             </div>
+
+            <Field data-invalid={!!errors.dictionaries} className="gap-2">
+              <FieldLabel htmlFor="create_dictionaries">
+                Từ điển
+              </FieldLabel>
+              <Input
+                id="create_dictionaries"
+                placeholder="Nhập từ điển"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.dictionaries}
+                {...register("dictionaries")}
+              />
+              <FieldError errors={[errors.dictionaries]} />
+            </Field>
 
             <Label>Lịch trình giao hàng</Label>
 
@@ -571,6 +590,7 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
       ship_to_sap_name: shipTo.ship_to_sap_name || "",
       ship_to_address: shipTo.ship_to_address || "",
       ship_to_sap_id: shipTo.ship_to_sap_id,
+      dictionaries: shipTo.dictionaries || "",
     },
   });
 
@@ -600,6 +620,7 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
         ship_to_sap_name: data.ship_to_sap_name,
         ship_to_address: data.ship_to_address || undefined,
         ship_to_sap_id: data.ship_to_sap_id,
+        dictionaries: data.dictionaries || undefined,
         delivery_days,
         delivery_start_hour,
         delivery_end_hour,
@@ -624,6 +645,7 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
         ship_to_sap_name: shipTo.ship_to_sap_name || "",
         ship_to_address: shipTo.ship_to_address || "",
         ship_to_sap_id: shipTo.ship_to_sap_id,
+        dictionaries: shipTo.dictionaries || "",
       });
 
       const deliveryDays = shipTo.delivery_days || [];
@@ -711,6 +733,21 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
                 <FieldError errors={[errors.ship_to_sap_id]} />
               </Field>
             </div>
+
+            <Field data-invalid={!!errors.dictionaries} className="gap-2">
+              <FieldLabel htmlFor="edit_dictionaries">
+                Từ điển
+              </FieldLabel>
+              <Input
+                id="edit_dictionaries"
+                placeholder="Nhập từ điển"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.dictionaries}
+                {...register("dictionaries")}
+              />
+              <FieldError errors={[errors.dictionaries]} />
+            </Field>
 
             <Label>Lịch trình giao hàng</Label>
 

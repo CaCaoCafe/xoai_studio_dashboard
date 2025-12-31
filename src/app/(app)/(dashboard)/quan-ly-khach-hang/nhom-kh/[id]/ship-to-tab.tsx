@@ -110,7 +110,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -126,7 +126,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -142,7 +142,7 @@ export default function ShipToTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -174,6 +174,9 @@ export default function ShipToTab({
             {shipTo.ship_to_address || "-"}
           </TableCell>
           <TableCell>{shipTo.ship_to_sap_id}</TableCell>
+          <TableCell className="whitespace-normal!">
+            {shipTo.dictionaries || "-"}
+          </TableCell>
           <TableCell className="whitespace-normal!">
             {(() => {
               const hasHours =
@@ -378,6 +381,7 @@ export default function ShipToTab({
               Địa chỉ Ship-to
             </TableHead>
             <TableHead className="min-w-[150px]">Ship-to SAP ID</TableHead>
+            <TableHead className="min-w-[200px]">Từ điển</TableHead>
             <TableHead className="min-w-[200px]">
               Lịch trình giao hàng
             </TableHead>
