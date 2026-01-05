@@ -115,7 +115,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -131,7 +131,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -147,7 +147,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={6}
+            colSpan={7}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -185,6 +185,7 @@ export default function OrderList({ page }: OrderListProps) {
               "dd/MM/yyyy"
             )}
           </TableCell>
+          <TableCell>{order.note || "-"}</TableCell>
           <TableCell>
             <Button
               variant="ghost"
@@ -227,6 +228,7 @@ export default function OrderList({ page }: OrderListProps) {
               <TableHead>Ship-to SAP ID</TableHead>
               <TableHead>Ngày giao hàng</TableHead>
               <TableHead>Ngày tạo</TableHead>
+              <TableHead>Ghi chú</TableHead>
               <TableHead className="w-14"></TableHead>
             </TableRow>
           </TableHeader>
