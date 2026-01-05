@@ -185,7 +185,7 @@ export default function OrderList({ page }: OrderListProps) {
               "dd/MM/yyyy"
             )}
           </TableCell>
-          <TableCell>{order.note || "-"}</TableCell>
+          <TableCell>{order.note === "-1" ? "-" : order.note || "-"}</TableCell>
           <TableCell>
             <Button
               variant="ghost"
