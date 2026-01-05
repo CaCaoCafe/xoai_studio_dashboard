@@ -19,6 +19,7 @@ export type Order = {
   group_ship_to_id: string;
   ship_to_sap_id: string | null;
 
+  note: string; //max 100 chars
   total_amount: string;
   status: "pending" | "confirmed" | "shipped" | "cancelled"; // default: "pending"
   delivery_date: string | null; // ISO date string or null
@@ -43,6 +44,7 @@ export type UpdateOrderPayload = {
   // status?: "pending" | "confirmed" | "shipped" | "cancelled";
   delivery_location?: string; // max 255 chars
   // total_amount?: string;
+  note?: string; // max 100 chars
   group_ship_to_id?: string;
   items?: Pick<
     OrderItem,

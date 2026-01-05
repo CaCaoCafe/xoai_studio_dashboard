@@ -63,6 +63,7 @@ const orderFormSchema = z.object({
     .min(1, "Địa chỉ không được bỏ trống")
     .max(255, "Địa chỉ tối đa 255 ký tự"),
   deliveryDate: z.date().optional(),
+  note: z.string().max(100, "Ghi chú tối đa 100 ký tự").optional(),
 });
 
 type OrderFormData = z.infer<typeof orderFormSchema>;
@@ -122,6 +123,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       reset({
         orderDeliveryLocation: order.delivery_location || "",
         deliveryDate: dateObj as Date,
+        note: order.note || "",
       });
     }
   }, [order, reset]);
@@ -228,7 +230,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     } catch (error: any) {
       toast.error(
         getErrorMessage(
-          error?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
+          error?.response?.data?.detail ||
+            "Có lỗi xảy ra, vui lòng thử lại sau."
         )
       );
     } finally {
@@ -258,6 +261,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         // status: status,
         delivery_date: deliveryDate?.toISOString(),
         // total_amount: totalAmount,
+        note: data.note,
         items: updatedItems,
       });
       await mutate();
@@ -322,7 +326,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
       {/* form */}
       <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-b-xl">
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 place-content-start">
           <Field className="gap-1">
             <FieldLabel>Đơn hàng</FieldLabel>
             <Input
@@ -353,9 +357,24 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               className="h-10"
             />
           </Field>
+
+          <Field className="gap-1">
+            <FieldLabel>Ghi chú</FieldLabel>
+            <Input
+              {...register("note")}
+              className={cn(
+                "h-10 disabled:bg-[#0000000D] border-[#0000001A]",
+                errors.note && "border-destructive"
+              )}
+              placeholder="Nhập ghi chú..."
+            />
+            {errors.note && (
+              <p className="text-sm text-destructive">{errors.note.message}</p>
+            )}
+          </Field>
         </div>
 
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 gap-4 place-content-start">
           <Field className="gap-1">
             <FieldLabel>Ship-to SAP ID</FieldLabel>
             <Input
