@@ -50,7 +50,7 @@ const createProductSchema = z.object({
     .max(100, "SAP ID tối đa 100 ký tự"),
   dictionaries: z
     .string()
-    .max(255, "Từ điển tối đa 255 ký tự")
+    .max(255, "Tên gọi khác tối đa 255 ký tự")
     .optional(),
   unit: z.string().optional(),
   price: z
@@ -77,7 +77,7 @@ const updateProductSchema = z.object({
     .max(100, "SAP ID tối đa 100 ký tự"),
   dictionaries: z
     .string()
-    .max(255, "Từ điển tối đa 255 ký tự")
+    .max(255, "Tên gọi khác tối đa 255 ký tự")
     .optional(),
   unit: z.string().optional(),
   price: z
@@ -214,10 +214,10 @@ export function CreateProductDialog({
             </Field>
 
             <Field data-invalid={!!errors.dictionaries} className="gap-2">
-              <FieldLabel htmlFor="dictionaries">Từ điển</FieldLabel>
+              <FieldLabel htmlFor="dictionaries">Tên gọi khác</FieldLabel>
               <Input
                 id="dictionaries"
-                placeholder="Nhập từ điển"
+                placeholder="Nhập Tên gọi khác"
                 className="h-10"
                 disabled={isSubmitting}
                 aria-invalid={!!errors.dictionaries}
@@ -409,10 +409,10 @@ export function EditProductDialog({
             </Field>
 
             <Field data-invalid={!!errors.dictionaries} className="gap-2">
-              <FieldLabel htmlFor="edit_dictionaries">Từ điển</FieldLabel>
+              <FieldLabel htmlFor="edit_dictionaries">Tên gọi khác</FieldLabel>
               <Input
                 id="edit_dictionaries"
-                placeholder="Nhập từ điển"
+                placeholder="Nhập Tên gọi khác"
                 className="h-10"
                 disabled={isSubmitting}
                 aria-invalid={!!errors.dictionaries}

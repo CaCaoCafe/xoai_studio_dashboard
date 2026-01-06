@@ -174,16 +174,18 @@ export default function OrderList({ page }: OrderListProps) {
           </TableCell> */}
           <TableCell>{order.ship_to_sap_id || "-"}</TableCell>
           <TableCell>
-            {format(
+            {order.delivery_date ? format(new Date(order.delivery_date), "HH:mm dd/MM/yyyy") : "-"}
+            {/* {format(
               new TZDate(order.delivery_date + "Z", "Asia/Ho_Chi_Minh"),
-              "dd/MM/yyyy"
-            )}
+              "HH:mm dd/MM/yyyy"
+            )} */}
           </TableCell>
           <TableCell>
-            {format(
+            {format(new Date(order.created_at), "dd/MM/yyyy")}
+            {/* {format(
               new TZDate(order.created_at + "Z", "Asia/Ho_Chi_Minh"),
-              "dd/MM/yyyy"
-            )}
+              "HH:mm dd/MM/yyyy"
+            )} */}
           </TableCell>
           <TableCell>{order.note === "-1" ? "-" : order.note || "-"}</TableCell>
           <TableCell>
