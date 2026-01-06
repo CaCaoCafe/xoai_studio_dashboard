@@ -299,11 +299,11 @@ export function CreateShipToDialog({
 
             <Field data-invalid={!!errors.dictionaries} className="gap-2">
               <FieldLabel htmlFor="create_dictionaries">
-                Từ điển
+                Tên gọi khác
               </FieldLabel>
               <Input
                 id="create_dictionaries"
-                placeholder="Nhập từ điển"
+                placeholder="Nhập Tên gọi khác"
                 className="h-10"
                 disabled={isSubmitting}
                 aria-invalid={!!errors.dictionaries}
@@ -736,11 +736,11 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
 
             <Field data-invalid={!!errors.dictionaries} className="gap-2">
               <FieldLabel htmlFor="edit_dictionaries">
-                Từ điển
+                Tên gọi khác
               </FieldLabel>
               <Input
                 id="edit_dictionaries"
-                placeholder="Nhập từ điển"
+                placeholder="Nhập Tên gọi khác"
                 className="h-10"
                 disabled={isSubmitting}
                 aria-invalid={!!errors.dictionaries}

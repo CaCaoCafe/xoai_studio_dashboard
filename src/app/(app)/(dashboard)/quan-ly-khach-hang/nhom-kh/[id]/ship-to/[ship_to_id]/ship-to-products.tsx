@@ -459,7 +459,7 @@ export default function ShipToProducts({
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>Tên Sản phẩm</TableHead>
               <TableHead>Sản phẩm SAP ID</TableHead>
-              <TableHead>Từ điển</TableHead>
+              <TableHead>Tên gọi khác</TableHead>
               <TableHead>Đơn vị</TableHead>
               <TableHead>Giá tiền (VND)</TableHead>
               <TableHead className="w-14"></TableHead>

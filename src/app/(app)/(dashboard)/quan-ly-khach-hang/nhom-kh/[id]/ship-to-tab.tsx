@@ -381,7 +381,7 @@ export default function ShipToTab({
               Địa chỉ Ship-to
             </TableHead>
             <TableHead className="min-w-[150px]">Ship-to SAP ID</TableHead>
-            <TableHead className="min-w-[200px]">Từ điển</TableHead>
+            <TableHead className="min-w-[200px]">Tên gọi khác</TableHead>
             <TableHead className="min-w-[200px]">
               Lịch trình giao hàng
             </TableHead>
