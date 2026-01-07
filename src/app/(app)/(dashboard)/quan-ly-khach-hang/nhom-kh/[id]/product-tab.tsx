@@ -44,6 +44,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import {
   getGroupProductList,
+  ImportGroupProductsFromExcel,
   searchGroupProductList,
 } from "@/lib/data/group-products";
 import { Spinner } from "@/components/ui/spinner";
@@ -73,7 +74,7 @@ export default function ProductTab({
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     [
       "group-products",
       clientGroupId,
@@ -239,9 +240,26 @@ export default function ProductTab({
               </Button>
             }
             onSubmit={async (file) => {
-              // TODO: Implement file upload logic for Products
-              // await uploadProductFile(clientGroupId, file);
-              toast.success("Tải lên tệp tin thành công!");
+              toast.promise(
+                ImportGroupProductsFromExcel({
+                  client_group_id: clientGroupId,
+                  file,
+                }),
+                {
+                  loading: "Đang tải lên tệp tin...",
+                  success: (res) => {
+                    mutate();
+                    return `Tải lên thành công ${res.total_imported} sản phẩm!`;
+                  },
+                  error: (e) => {
+                    const message = getErrorMessage(
+                      e?.response?.data?.detail ||
+                        "Có lỗi xảy ra, vui lòng thử lại sau."
+                    );
+                    return message;
+                  },
+                }
+              );
             }}
           />
           <CreateProductDialog
