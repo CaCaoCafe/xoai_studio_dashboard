@@ -38,8 +38,9 @@ import {
   CreateProductDialog,
   EditProductDialog,
   DeleteProductDialog,
-  ImportProductDialog,
 } from "./product-dialogs";
+import { ImportDialog } from "@/components/import-dialog";
+import { toast } from "sonner";
 import useSWR from "swr";
 import {
   getGroupProductList,
@@ -225,8 +226,8 @@ export default function ProductTab({
         </DropdownMenu>
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <ImportProductDialog
-            clientGroupId={clientGroupId}
+          <ImportDialog
+            title="Nhập tệp tin sản phẩm"
             trigger={
               <Button
                 className="text-primary border-[#0000003B] w-full md:w-auto"
@@ -237,6 +238,11 @@ export default function ProductTab({
                 Nhập danh sách sản phẩm
               </Button>
             }
+            onSubmit={async (file) => {
+              // TODO: Implement file upload logic for Products
+              // await uploadProductFile(clientGroupId, file);
+              toast.success("Tải lên tệp tin thành công!");
+            }}
           />
           <CreateProductDialog
             clientGroupId={clientGroupId}

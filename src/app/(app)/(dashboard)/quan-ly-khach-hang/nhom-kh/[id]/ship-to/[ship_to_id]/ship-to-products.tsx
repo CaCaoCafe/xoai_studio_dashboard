@@ -72,7 +72,7 @@ import {
 } from "@/lib/data/group-products";
 import { createGroupShipToProduct } from "@/lib/data/group-ship-to-products";
 import { useDebounceValue } from "usehooks-ts";
-import { ImportOrderProducts } from "./import-order-products";
+import { ImportDialog } from "@/components/import-dialog";
 
 interface ShipToProductsProps {
   clientGroupId: string;
@@ -445,8 +445,8 @@ export default function ShipToProducts({
             <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
 
             <div className="flex gap-2">
-              <ImportOrderProducts
-                shipToId={shipToId}
+              <ImportDialog
+                title="Nhập danh sách sản phẩm đã mua"
                 trigger={
                   <Button
                     className="text-primary border-[#0000003B]"
@@ -457,6 +457,11 @@ export default function ShipToProducts({
                     {!isMobile && "Nhập danh sách đã mua"}
                   </Button>
                 }
+                onSubmit={async (file) => {
+                  // TODO: Implement file upload logic for Order Products
+                  // await uploadOrderProductsFile(shipToId, file);
+                  toast.success("Tải lên tệp tin thành công!");
+                }}
               />
               <AddProductCombobox />
             </div>

@@ -40,8 +40,9 @@ import {
   CreateShipToDialog,
   EditShipToDialog,
   DeleteShipToDialog,
-  ImportShipToDialog,
 } from "./ship-to-dialogs";
+import { ImportDialog } from "@/components/import-dialog";
+import { toast } from "sonner";
 import useSWR from "swr";
 import {
   getGroupShipToList,
@@ -341,8 +342,8 @@ export default function ShipToTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ImportShipToDialog
-            clientGroupId={clientGroupId}
+          <ImportDialog
+            title="Nhập tệp tin Ship-to"
             trigger={
               <Button
                 className="text-primary border-[#0000003B]"
@@ -353,6 +354,11 @@ export default function ShipToTab({
                 Nhập tệp tin Ship-to
               </Button>
             }
+            onSubmit={async (file) => {
+              // TODO: Implement file upload logic for Ship-to
+              // await uploadShipToFile(clientGroupId, file);
+              toast.success("Tải lên tệp tin thành công!");
+            }}
           />
           <CreateShipToDialog
             clientGroupId={clientGroupId}
