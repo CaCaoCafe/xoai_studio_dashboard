@@ -72,6 +72,7 @@ import {
 } from "@/lib/data/group-products";
 import { createGroupShipToProduct } from "@/lib/data/group-ship-to-products";
 import { useDebounceValue } from "usehooks-ts";
+import { ImportOrderProducts } from "./import-order-products";
 
 interface ShipToProductsProps {
   clientGroupId: string;
@@ -444,14 +445,19 @@ export default function ShipToProducts({
             <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
 
             <div className="flex gap-2">
-              <Button
-                className="text-primary border-[#0000003B]"
-                variant="outline"
-                size={isMobile ? "icon-sm" : "sm"}
-              >
-                <ImportIcon />
-                {!isMobile && "Nhập danh sách đã mua"}
-              </Button>
+              <ImportOrderProducts
+                shipToId={shipToId}
+                trigger={
+                  <Button
+                    className="text-primary border-[#0000003B]"
+                    variant="outline"
+                    size={isMobile ? "icon-sm" : "sm"}
+                  >
+                    <ImportIcon />
+                    {!isMobile && "Nhập danh sách đã mua"}
+                  </Button>
+                }
+              />
               <AddProductCombobox />
             </div>
           </div>

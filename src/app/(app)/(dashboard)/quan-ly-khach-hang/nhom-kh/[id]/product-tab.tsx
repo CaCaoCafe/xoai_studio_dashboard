@@ -38,6 +38,7 @@ import {
   CreateProductDialog,
   EditProductDialog,
   DeleteProductDialog,
+  ImportProductDialog,
 } from "./product-dialogs";
 import useSWR from "swr";
 import {
@@ -224,15 +225,19 @@ export default function ProductTab({
         </DropdownMenu>
 
         <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          {/* TODO: import file */}
-          <Button
-            className="text-primary border-[#0000003B] w-full md:w-auto"
-            variant="outline"
-            size="sm"
-          >
-            <ImportIcon />
-            Nhập danh sách sản phẩm
-          </Button>
+          <ImportProductDialog
+            clientGroupId={clientGroupId}
+            trigger={
+              <Button
+                className="text-primary border-[#0000003B] w-full md:w-auto"
+                variant="outline"
+                size="sm"
+              >
+                <ImportIcon />
+                Nhập danh sách sản phẩm
+              </Button>
+            }
+          />
           <CreateProductDialog
             clientGroupId={clientGroupId}
             trigger={
