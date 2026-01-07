@@ -71,7 +71,7 @@ export default function ClientGrDetail({ id, page, tabName, clientGroup }: Clien
               </TabsTrigger>
             </TabsList>
 
-            <InputGroup className="w-full  md:w-auto lg:w-[360px] shadow">
+            <InputGroup className="w-full  md:w-auto lg:w-80 shadow">
               <InputGroupInput
                 placeholder="Tìm kiếm..."
                 value={searchQuery}

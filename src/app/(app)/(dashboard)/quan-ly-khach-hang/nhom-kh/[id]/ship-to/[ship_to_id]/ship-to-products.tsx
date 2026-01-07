@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ClientGroup } from "@/lib/data/client-group";
-import { MoveLeft, PlusIcon, Trash2Icon } from "lucide-react";
+import { ImportIcon, MoveLeft, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState, useMemo } from "react";
 import useSWR from "swr";
@@ -437,10 +437,23 @@ export default function ShipToProducts({
 
       <div className="mt-4 py-4 md:ml-4 mb-4 md:rounded-xl bg-background flex flex-col flex-1">
         <div className="px-4 pb-4 flex flex-col">
-          <h1 className="text-lg">Ship-to: {shipTo.ship_to_sap_name} - {shipTo.ship_to_sap_id}</h1>
-          <div className="flex gap-2 items-center justify-between">
+          <h1 className="text-lg pb-4">
+            Ship-to: {shipTo.ship_to_sap_name} - {shipTo.ship_to_sap_id}
+          </h1>
+          <div className="pt-4 border-t flex gap-2 items-center justify-between">
             <h1 className="text-lg">Danh sách sản phẩm đã mua</h1>
-            <AddProductCombobox />
+
+            <div className="flex gap-2">
+              <Button
+                className="text-primary border-[#0000003B]"
+                variant="outline"
+                size={isMobile ? "icon-sm" : "sm"}
+              >
+                <ImportIcon />
+                {!isMobile && "Nhập danh sách đã mua"}
+              </Button>
+              <AddProductCombobox />
+            </div>
           </div>
         </div>
         {/* Ship-to Product Table */}

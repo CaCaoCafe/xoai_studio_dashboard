@@ -50,6 +50,7 @@ import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
 import { useRouter } from "@bprogress/next";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface ProductTabProps {
   clientGroupId: string;
@@ -63,6 +64,7 @@ export default function ProductTab({
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+  const isMobile = useIsMobile();
 
   // Reset to page 1 when search query changes
   useEffect(() => {
@@ -221,9 +223,10 @@ export default function ProductTab({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          {/* TODO: import file */}
           <Button
-            className="text-primary border-[#0000003B]"
+            className="text-primary border-[#0000003B] w-full md:w-auto"
             variant="outline"
             size="sm"
           >
@@ -233,7 +236,7 @@ export default function ProductTab({
           <CreateProductDialog
             clientGroupId={clientGroupId}
             trigger={
-              <Button className="bg-[#B54F2C]" size="sm">
+              <Button className="bg-[#B54F2C] w-full md:w-auto" size="sm">
                 <Plus />
                 Tạo sản phẩm
               </Button>
