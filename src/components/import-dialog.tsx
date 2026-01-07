@@ -45,7 +45,7 @@ export function ImportDialog({ title, trigger, onSubmit }: ImportDialogProps) {
     try {
       if (onSubmit) {
         await onSubmit(files[0]);
-        setOpen(false);
+        // setOpen(false);
         setFiles([]);
       } else {
         // Default behavior if no onSubmit provided
@@ -53,6 +53,7 @@ export function ImportDialog({ title, trigger, onSubmit }: ImportDialogProps) {
       }
     } catch (error: any) {
       // Error handling is done in the onSubmit function
+      console.log(error);
     } finally {
       setIsSubmitting(false);
     }

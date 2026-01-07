@@ -46,6 +46,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import {
   getGroupShipToList,
+  ImportGroupShipTosFromExcel,
   searchGroupShipToList,
 } from "@/lib/data/group-ship-tos";
 import { Spinner } from "@/components/ui/spinner";
@@ -76,7 +77,7 @@ export default function ShipToTab({
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     [
       "group-ship-tos",
       clientGroupId,
@@ -355,9 +356,26 @@ export default function ShipToTab({
               </Button>
             }
             onSubmit={async (file) => {
-              // TODO: Implement file upload logic for Ship-to
-              // await uploadShipToFile(clientGroupId, file);
-              toast.success("Tải lên tệp tin thành công!");
+              toast.promise(
+                ImportGroupShipTosFromExcel({
+                  client_group_id: clientGroupId,
+                  file,
+                }),
+                {
+                  loading: "Đang tải lên tệp tin...",
+                  success: (res) => {
+                    mutate();
+                    return `Tải lên thành công ${res.total_imported} ship-to!`;
+                  },
+                  error: (e) => {
+                    const message = getErrorMessage(
+                      e?.response?.data?.detail ||
+                        "Có lỗi xảy ra, vui lòng thử lại sau."
+                    );
+                    return message;
+                  },
+                }
+              );
             }}
           />
           <CreateShipToDialog
