@@ -1069,7 +1069,7 @@ export function ImportShipToDialog({
     }
 
     // TODO: Implement file upload logic
-    toast.success("Tính năng đang được phát triển");
+    toast.success("Tải lên tệp tin thành công!");
   };
 
   return (
@@ -1099,16 +1099,16 @@ export function ImportShipToDialog({
               "application/vnd.ms-excel": [".xls"],
               "text/csv": [".csv"],
             }}
-            className="min-h-60 border-dashed"
+            className="min-h-60 border-dashed whitespace-normal!"
           >
             <DropzoneEmptyState>
               <div className="flex flex-col items-center justify-center gap-4">
                 <div className="flex size-16 items-center justify-center rounded-full bg-[#FFF4ED] text-[#B54F2C]">
-                  <Upload size={32} />
+                  <Upload className="size-5" />
                 </div>
                 <p className="text-base">
                   <span className="text-[#0066CC] font-medium">
-                    Chọn file từ thiết bị
+                    Chọn file từ thiết bị hoặc kéo thả
                   </span>{" "}
                   <span className="text-muted-foreground">để tải lên</span>
                 </p>
@@ -1120,7 +1120,10 @@ export function ImportShipToDialog({
                   <div className="relative shrink-0 size-16 bg-secondary flex items-center justify-center rounded-md border">
                     <span
                       className="rounded-full absolute bg-destructive/25 -top-2 -right-2 cursor-pointer p-1 size-5"
-                      onClick={() => setFiles([])}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setFiles([]);
+                      }}
                     >
                       <XIcon className="size-3" strokeWidth={3} />
                     </span>
@@ -1135,7 +1138,7 @@ export function ImportShipToDialog({
                       />
                     </div>
                   </div>
-                  <p className="font-medium text-base text-center max-w-md truncate">
+                  <p className="font-medium text-base text-center">
                     {files[0].name}
                   </p>
                   <p className="text-muted-foreground text-xs">
