@@ -23,7 +23,7 @@ import { FileIcon, defaultStyles } from "react-file-icon";
 interface ImportDialogProps {
   title: string;
   trigger?: React.ReactNode;
-  onSubmit?: (file: File) => Promise<void>;
+  onSubmit: (file: File) => Promise<any>;
 }
 
 export function ImportDialog({ title, trigger, onSubmit }: ImportDialogProps) {
@@ -34,7 +34,6 @@ export function ImportDialog({ title, trigger, onSubmit }: ImportDialogProps) {
   const handleDrop = (acceptedFiles: File[]) => {
     setFiles(acceptedFiles);
   };
-
   const handleSubmit = async () => {
     if (files.length === 0) {
       toast.error("Vui lòng chọn file để tải lên");
@@ -43,16 +42,9 @@ export function ImportDialog({ title, trigger, onSubmit }: ImportDialogProps) {
 
     setIsSubmitting(true);
     try {
-      if (onSubmit) {
-        await onSubmit(files[0]);
-        // setOpen(false);
-        setFiles([]);
-      } else {
-        // Default behavior if no onSubmit provided
-        toast.success("Tải lên tệp tin thành công!");
-      }
+      await onSubmit(files[0]);
+      setFiles([]);
     } catch (error: any) {
-      // Error handling is done in the onSubmit function
       console.log(error);
     } finally {
       setIsSubmitting(false);

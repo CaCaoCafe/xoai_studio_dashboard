@@ -458,9 +458,8 @@ export default function ShipToProducts({
                   </Button>
                 }
                 onSubmit={async (file) => {
-                  // TODO: Implement file upload logic for Order Products
-                  // await uploadOrderProductsFile(shipToId, file);
-                  toast.success("Tải lên tệp tin thành công!");
+                  // TODO: Implement file upload logic
+                  toast.info("Tính năng đang được phát triển!");
                 }}
               />
               <AddProductCombobox />

@@ -52,8 +52,6 @@ import { getErrorMessage } from "@/lib/error-message";
 import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
-import { useRouter } from "@bprogress/next";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 interface ProductTabProps {
   clientGroupId: string;
@@ -67,7 +65,6 @@ export default function ProductTab({
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
-  const isMobile = useIsMobile();
 
   // Reset to page 1 when search query changes
   useEffect(() => {
@@ -240,26 +237,33 @@ export default function ProductTab({
               </Button>
             }
             onSubmit={async (file) => {
-              toast.promise(
-                ImportGroupProductsFromExcel({
+              const toastId = toast.loading("Đang tải lên tệp tin...");
+              try {
+                const res = await ImportGroupProductsFromExcel({
                   client_group_id: clientGroupId,
                   file,
-                }),
-                {
-                  loading: "Đang tải lên tệp tin...",
-                  success: (res) => {
-                    mutate();
-                    return `Tải lên thành công ${res.total_imported} sản phẩm!`;
-                  },
-                  error: (e) => {
-                    const message = getErrorMessage(
-                      e?.response?.data?.detail ||
-                        "Có lỗi xảy ra, vui lòng thử lại sau."
-                    );
-                    return message;
-                  },
-                }
-              );
+                });
+
+                toast.success(
+                  `Tải lên thành công ${res.total_imported} sản phẩm!`,
+                  {
+                    id: toastId,
+                  }
+                );
+
+                mutate();
+              } catch (e: any) {
+                const message = getErrorMessage(
+                  e?.response?.data?.detail ||
+                    "Có lỗi xảy ra, vui lòng thử lại sau."
+                );
+
+                toast.error(message, {
+                  id: toastId,
+                });
+
+                throw e;
+              }
             }}
           />
           <CreateProductDialog
