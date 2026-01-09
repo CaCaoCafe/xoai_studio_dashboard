@@ -41,9 +41,12 @@ import {
   EditShipToDialog,
   DeleteShipToDialog,
 } from "./ship-to-dialogs";
+import { ImportDialog } from "@/components/import-dialog";
+import { toast } from "sonner";
 import useSWR from "swr";
 import {
   getGroupShipToList,
+  ImportGroupShipTosFromExcel,
   searchGroupShipToList,
 } from "@/lib/data/group-ship-tos";
 import { Spinner } from "@/components/ui/spinner";
@@ -74,7 +77,7 @@ export default function ShipToTab({
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     [
       "group-ship-tos",
       clientGroupId,
@@ -340,14 +343,48 @@ export default function ShipToTab({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            className="text-primary border-[#0000003B]"
-            variant="outline"
-            size="sm"
-          >
-            <ImportIcon />
-            Nhập tệp tin Ship-to
-          </Button>
+          <ImportDialog
+            title="Nhập tệp tin Ship-to"
+            trigger={
+              <Button
+                className="text-primary border-[#0000003B]"
+                variant="outline"
+                size="sm"
+              >
+                <ImportIcon />
+                Nhập tệp tin Ship-to
+              </Button>
+            }
+            onSubmit={async (file) => {
+              const toastId = toast.loading("Đang tải lên tệp tin...");
+              try {
+                const res = await ImportGroupShipTosFromExcel({
+                  client_group_id: clientGroupId,
+                  file,
+                });
+
+                toast.success(
+                  `Tải lên thành công ${res.total_imported} ship-to!`,
+                  {
+                    id: toastId,
+                  }
+                );
+
+                mutate();
+              } catch (e: any) {
+                const message = getErrorMessage(
+                  e?.response?.data?.detail ||
+                    "Có lỗi xảy ra, vui lòng thử lại sau."
+                );
+
+                toast.error(message, {
+                  id: toastId,
+                });
+
+                throw e;
+              }
+            }}
+          />
           <CreateShipToDialog
             clientGroupId={clientGroupId}
             trigger={

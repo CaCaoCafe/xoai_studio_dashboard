@@ -18,7 +18,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
-import { CheckIcon, Clock4Icon, Plus } from "lucide-react";
+import { CheckIcon, Clock4Icon, Plus, Upload, XIcon } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -56,6 +56,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import {
+  Dropzone,
+  DropzoneContent,
+  DropzoneEmptyState,
+} from "@/components/kibo-ui/dropzone";
+import { FileIcon, defaultStyles } from "react-file-icon";
 
 // Validation schema for create
 const createShipToSchema = z.object({
@@ -184,7 +190,10 @@ export function CreateShipToDialog({
       const delivery_end_hour = toHour ? parseInt(toHour, 10) : undefined;
 
       // Validate hours
-      if (delivery_start_hour !== undefined && delivery_end_hour !== undefined) {
+      if (
+        delivery_start_hour !== undefined &&
+        delivery_end_hour !== undefined
+      ) {
         if (delivery_start_hour >= delivery_end_hour) {
           setHourError("Từ giờ phải nhỏ hơn đến giờ");
           return;
@@ -493,9 +502,7 @@ export function CreateShipToDialog({
               </Field>
             </div>
 
-            {hourError && (
-              <FieldError errors={[{ message: hourError }]} />
-            )}
+            {hourError && <FieldError errors={[{ message: hourError }]} />}
           </div>
 
           <DialogFooter className="mt-4">
@@ -608,7 +615,10 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
       const delivery_end_hour = toHour ? parseInt(toHour, 10) : undefined;
 
       // Validate hours
-      if (delivery_start_hour !== undefined && delivery_end_hour !== undefined) {
+      if (
+        delivery_start_hour !== undefined &&
+        delivery_end_hour !== undefined
+      ) {
         if (delivery_start_hour >= delivery_end_hour) {
           setHourError("Từ giờ phải nhỏ hơn đến giờ");
           return;
@@ -703,7 +713,10 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
             </Field>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Field data-invalid={!!errors.ship_to_address} className="gap-2 col-span-1 md:col-span-2">
+              <Field
+                data-invalid={!!errors.ship_to_address}
+                className="gap-2 col-span-1 md:col-span-2"
+              >
                 <FieldLabel htmlFor="edit_ship_to_address">
                   Địa chỉ Ship-to
                 </FieldLabel>
@@ -735,9 +748,7 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
             </div>
 
             <Field data-invalid={!!errors.dictionaries} className="gap-2">
-              <FieldLabel htmlFor="edit_dictionaries">
-                Tên gọi khác
-              </FieldLabel>
+              <FieldLabel htmlFor="edit_dictionaries">Tên gọi khác</FieldLabel>
               <Input
                 id="edit_dictionaries"
                 placeholder="Nhập Tên gọi khác"
@@ -938,9 +949,7 @@ export function EditShipToDialog({ shipTo, trigger }: EditShipToDialogProps) {
               </Field>
             </div>
 
-            {hourError && (
-              <FieldError errors={[{ message: hourError }]} />
-            )}
+            {hourError && <FieldError errors={[{ message: hourError }]} />}
           </div>
 
           <DialogFooter className="mt-4">
@@ -1030,6 +1039,123 @@ export function DeleteShipToDialog({ id, trigger }: DeleteShipToDialogProps) {
             ) : (
               "Xóa Ship-to"
             )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+interface ImportShipToDialogProps {
+  clientGroupId: string;
+  trigger?: React.ReactNode;
+}
+
+export function ImportShipToDialog({
+  clientGroupId,
+  trigger,
+}: ImportShipToDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+
+  const handleDrop = (acceptedFiles: File[]) => {
+    setFiles(acceptedFiles);
+  };
+
+  const handleSubmit = async () => {
+    if (files.length === 0) {
+      toast.error("Vui lòng chọn file để tải lên");
+      return;
+    }
+
+    // TODO: Implement file upload logic
+    toast.success("Tải lên tệp tin thành công!");
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen);
+        if (!isOpen) {
+          setFiles([]);
+        }
+      }}
+    >
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent showCloseButton={false} className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="text-xl">Nhập tệp tin Ship-to</DialogTitle>
+        </DialogHeader>
+
+        <div className="py-4">
+          <Dropzone
+            src={files.length > 0 ? files : undefined}
+            onDrop={handleDrop}
+            maxFiles={1}
+            accept={{
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+                [".xlsx"],
+              "application/vnd.ms-excel": [".xls"],
+              "text/csv": [".csv"],
+            }}
+            className="min-h-60 border-dashed whitespace-normal!"
+          >
+            <DropzoneEmptyState>
+              <div className="flex flex-col items-center justify-center gap-4">
+                <div className="flex size-16 items-center justify-center rounded-full bg-[#FFF4ED] text-[#B54F2C]">
+                  <Upload className="size-5" />
+                </div>
+                <p className="text-base">
+                  <span className="text-[#0066CC] font-medium">
+                    Chọn file từ thiết bị hoặc kéo thả
+                  </span>{" "}
+                  <span className="text-muted-foreground">để tải lên</span>
+                </p>
+              </div>
+            </DropzoneEmptyState>
+            <DropzoneContent>
+              {files.length > 0 && (
+                <div className="flex flex-col items-center justify-center gap-4">
+                  <div className="relative shrink-0 size-16 bg-secondary flex items-center justify-center rounded-md border">
+                    <span
+                      className="rounded-full absolute bg-destructive/25 -top-2 -right-2 cursor-pointer p-1 size-5"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setFiles([]);
+                      }}
+                    >
+                      <XIcon className="size-3" strokeWidth={3} />
+                    </span>
+                    <div className="shrink-0 [&_svg]:size-12! ">
+                      <FileIcon
+                        extension={files[0].name.split(".").pop() || ""}
+                        {...defaultStyles[
+                          files[0].name
+                            .split(".")
+                            .pop() as keyof typeof defaultStyles
+                        ]}
+                      />
+                    </div>
+                  </div>
+                  <p className="font-medium text-base text-center">
+                    {files[0].name}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    Kéo thả hoặc click để thay đổi file
+                  </p>
+                </div>
+              )}
+            </DropzoneContent>
+          </Dropzone>
+        </div>
+
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Hủy bỏ</Button>
+          </DialogClose>
+          <Button className="bg-[#B54F2C]" onClick={handleSubmit}>
+            Đồng ý
           </Button>
         </DialogFooter>
       </DialogContent>

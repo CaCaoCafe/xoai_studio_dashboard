@@ -39,9 +39,12 @@ import {
   EditProductDialog,
   DeleteProductDialog,
 } from "./product-dialogs";
+import { ImportDialog } from "@/components/import-dialog";
+import { toast } from "sonner";
 import useSWR from "swr";
 import {
   getGroupProductList,
+  ImportGroupProductsFromExcel,
   searchGroupProductList,
 } from "@/lib/data/group-products";
 import { Spinner } from "@/components/ui/spinner";
@@ -49,7 +52,6 @@ import { getErrorMessage } from "@/lib/error-message";
 import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
-import { useRouter } from "@bprogress/next";
 
 interface ProductTabProps {
   clientGroupId: string;
@@ -69,7 +71,7 @@ export default function ProductTab({
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     [
       "group-products",
       clientGroupId,
@@ -221,19 +223,53 @@ export default function ProductTab({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            className="text-primary border-[#0000003B]"
-            variant="outline"
-            size="sm"
-          >
-            <ImportIcon />
-            Nhập danh sách sản phẩm
-          </Button>
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <ImportDialog
+            title="Nhập tệp tin sản phẩm"
+            trigger={
+              <Button
+                className="text-primary border-[#0000003B] w-full md:w-auto"
+                variant="outline"
+                size="sm"
+              >
+                <ImportIcon />
+                Nhập danh sách sản phẩm
+              </Button>
+            }
+            onSubmit={async (file) => {
+              const toastId = toast.loading("Đang tải lên tệp tin...");
+              try {
+                const res = await ImportGroupProductsFromExcel({
+                  client_group_id: clientGroupId,
+                  file,
+                });
+
+                toast.success(
+                  `Tải lên thành công ${res.total_imported} sản phẩm!`,
+                  {
+                    id: toastId,
+                  }
+                );
+
+                mutate();
+              } catch (e: any) {
+                const message = getErrorMessage(
+                  e?.response?.data?.detail ||
+                    "Có lỗi xảy ra, vui lòng thử lại sau."
+                );
+
+                toast.error(message, {
+                  id: toastId,
+                });
+
+                throw e;
+              }
+            }}
+          />
           <CreateProductDialog
             clientGroupId={clientGroupId}
             trigger={
-              <Button className="bg-[#B54F2C]" size="sm">
+              <Button className="bg-[#B54F2C] w-full md:w-auto" size="sm">
                 <Plus />
                 Tạo sản phẩm
               </Button>

@@ -1,4 +1,5 @@
 import axiosInstance from "../axios";
+import { GroupShipToImportFormData, GroupShipToImportResult } from "./group-ship-tos";
 
 export type GroupProduct = {
   id: string;
@@ -18,6 +19,17 @@ export type GroupProductListResponse = {
   total: number;
   page: number;
   size: number;
+};
+
+export type GroupProductImportResult = {
+  message: string;
+  total_imported: number;
+  filename: string;
+};
+
+export type GroupProductImportFormData = {
+  client_group_id: string;
+  file: File;
 };
 
 export type CreateGroupProductPayload = {
@@ -90,5 +102,19 @@ export async function updateGroupProduct(
 
 export async function deleteGroupProduct(id: string) {
   const res = await axiosInstance.delete(`/group-products/${id}`);
+  return res.data;
+}
+
+export async function ImportGroupProductsFromExcel(
+  formData: GroupProductImportFormData
+): Promise<GroupProductImportResult> {
+  const data = new FormData();
+  data.append("client_group_id", formData.client_group_id);
+  data.append("file", formData.file);
+  const res = await axiosInstance.post(`/imports/products`, data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return res.data;
 }

@@ -7,7 +7,7 @@ export type GroupShipTo = {
   client_group_id: string;
   ship_to_address: string | null;
   dictionaries: string | null;
-  
+
   delivery_days: number[] | null; // 2-7 (monday-saturday)
   delivery_start_hour: number | null;
   delivery_end_hour: number | null;
@@ -22,6 +22,17 @@ export type GroupShipToListResponse = {
   total: number;
   page: number;
   size: number;
+};
+
+export type GroupShipToImportResult = {
+  message: string;
+  total_imported: number;
+  filename: string;
+};
+
+export type GroupShipToImportFormData = {
+  client_group_id: string;
+  file: File;
 };
 
 export type CreateGroupShipToPayload = {
@@ -101,5 +112,19 @@ export async function updateGroupShipTo(
 
 export async function deleteGroupShipTo(id: string) {
   const res = await axiosInstance.delete(`/group-ship-tos/${id}`);
+  return res.data;
+}
+
+export async function ImportGroupShipTosFromExcel(
+  formData: GroupShipToImportFormData
+): Promise<GroupShipToImportResult> {
+  const data = new FormData();
+  data.append("client_group_id", formData.client_group_id);
+  data.append("file", formData.file);
+  const res = await axiosInstance.post(`/imports/ship-tos`, data, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return res.data;
 }
