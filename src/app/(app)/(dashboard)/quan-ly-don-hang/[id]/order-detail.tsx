@@ -191,14 +191,14 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     setItems(updatedItems);
 
     // Calculate new total amount
-    const total = updatedItems.reduce((sum, item) => {
-      const quantity = parseFloat(item.quantity) || 0;
-      const price = parseFloat(item.price) || 0;
-      return sum + quantity * price;
-    }, 0);
+    // const total = updatedItems.reduce((sum, item) => {
+    //   const quantity = parseFloat(item.quantity) || 0;
+    //   const price = parseFloat(item.price) || 0;
+    //   return sum + quantity * price;
+    // }, 0);
 
-    const totalStr = Math.round(total).toString();
-    setTotalAmount(totalStr);
+    // const totalStr = Math.round(total).toString();
+    // setTotalAmount(totalStr);
   };
 
   const formatCurrency = (amount: number) => {
@@ -264,16 +264,12 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       setItems(updatedItems);
 
       // Recalculate total amount
-      const total = updatedItems.reduce((sum, item) => {
-        const quantity = parseFloat(item.quantity) || 0;
-        const price = parseFloat(item.price) || 0;
-        return sum + quantity * price;
-      }, 0);
-      setTotalAmount(Math.round(total).toString());
-
-      // Close the dialog and reset search
-      // setOpen(false);
-      setSearchQuery("");
+      // const total = updatedItems.reduce((sum, item) => {
+      //   const quantity = parseFloat(item.quantity) || 0;
+      //   const price = parseFloat(item.price) || 0;
+      //   return sum + quantity * price;
+      // }, 0);
+      // setTotalAmount(Math.round(total).toString());
     };
 
     const ProductList = useMemo(
@@ -449,15 +445,27 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       setIsSaving(true);
 
       // Map items to include only necessary fields
-      const updatedItems = items.map((item) => ({
-        id: item.id,
-        group_product_id: item.group_product_id,
-        product_sap_id: item.product_sap_id,
-        product_name: item.product_name,
-        quantity: item.quantity,
-        price: item.price,
-        unit: item.unit,
-      }));
+      // For temporary items (starting with "temp-"), omit the id
+      const updatedItems = items.map((item) => {
+        const itemData = {
+          group_product_id: item.group_product_id,
+          product_sap_id: item.product_sap_id,
+          product_name: item.product_name,
+          quantity: item.quantity,
+          price: item.price,
+          unit: item.unit,
+        };
+
+        // Only include id for existing items (not temporary ones)
+        if (!item.id.startsWith("temp-")) {
+          return {
+            id: item.id,
+            ...itemData,
+          };
+        }
+
+        return itemData;
+      });
 
       await updateOrderById(order.id, {
         delivery_location: data.orderDeliveryLocation,
@@ -468,7 +476,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         items: updatedItems,
       });
       await mutate();
-      setOriginalItems(items);
       toast.success("Cập nhật đơn hàng thành công!");
     } catch (error: any) {
       toast.error(

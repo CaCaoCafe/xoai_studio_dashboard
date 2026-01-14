@@ -48,10 +48,17 @@ export type UpdateOrderPayload = {
   // total_amount?: string;
   note?: string; // max 100 chars
   group_ship_to_id?: string;
-  items?: Pick<
+  items?: (Pick<
     OrderItem,
-    "id" | "group_product_id" | "product_sap_id" | "product_name" | "quantity" | "price" | "unit"
-  >[];
+    | "group_product_id"
+    | "product_sap_id"
+    | "product_name"
+    | "quantity"
+    | "price"
+    | "unit"
+  > & {
+    id?: string; // Optional id - omit for new items, include for updating existing items
+  })[];
 };
 
 export async function getOrderList(
