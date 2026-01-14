@@ -115,7 +115,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={8}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -131,7 +131,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={8}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -147,7 +147,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={8}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -168,6 +168,7 @@ export default function OrderList({ page }: OrderListProps) {
           className="cursor-pointer hover:cursor-pointer"
         >
           <TableCell className="text-center">{rowIndex}</TableCell>
+          <TableCell>{order.client_group_name || "-"}</TableCell>
           <TableCell>{order.delivery_location || "-"}</TableCell>
           {/* <TableCell>
             <OrderBadge variant={order.status} />
@@ -225,8 +226,8 @@ export default function OrderList({ page }: OrderListProps) {
           <TableHeader className="bg-sidebar">
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
-              <TableHead>Đơn hàng</TableHead>
-              {/* <TableHead>Trạng thái</TableHead> */}
+              <TableHead>Tên nhóm khách hàng</TableHead>
+              <TableHead>Địa chỉ Ship-to</TableHead>
               <TableHead>Ship-to SAP ID</TableHead>
               <TableHead>Ngày giao hàng</TableHead>
               <TableHead>Ngày tạo</TableHead>
