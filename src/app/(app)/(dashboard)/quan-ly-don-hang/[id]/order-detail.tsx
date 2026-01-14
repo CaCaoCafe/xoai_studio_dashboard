@@ -559,7 +559,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-b-xl">
         <div className="grid grid-cols-1 gap-4 place-content-start">
           <Field className="gap-1">
-            <FieldLabel>Đơn hàng</FieldLabel>
+            <FieldLabel>Địa chỉ Ship-to</FieldLabel>
             <Input
               {...register("orderDeliveryLocation")}
               className={cn(
