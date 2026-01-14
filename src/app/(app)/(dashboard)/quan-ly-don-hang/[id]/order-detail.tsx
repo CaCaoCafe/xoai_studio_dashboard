@@ -9,6 +9,7 @@ import { type Order, type OrderItem } from "@/lib/data/order";
 import {
   ChevronLeft,
   MessageSquareWarningIcon,
+  PlusIcon,
   SearchIcon,
   Trash2,
 } from "lucide-react";
@@ -434,20 +435,28 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       {/* table */}
       <div className="mt-4 bg-background rounded-xl flex flex-col flex-1">
         <div className="p-4 rounded-t-xl flex flex-col md:flex-row items-center justify-between gap-4">
-          <h2 className="text-lg font-medium">Danh sách sản phẩm</h2>
-          <InputGroup className="max-w-[400px]">
-            <InputGroupInput
-              placeholder="Tìm kiếm sản phẩm..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-            />
-            <InputGroupAddon align="inline-end">
-              <SearchIcon />
-            </InputGroupAddon>
-          </InputGroup>
+          <h2 className="text-lg font-medium shrink-0">Danh sách sản phẩm</h2>
+          <div className="w-full flex flex-col md:flex-row gap-2 items-center justify-end">
+            <InputGroup className="w-full md:max-w-[300px] border-[#0000003B]">
+              <InputGroupInput
+                // className="w-full"
+                placeholder="Tìm kiếm sản phẩm..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+              />
+              <InputGroupAddon align="inline-end">
+                <SearchIcon />
+              </InputGroupAddon>
+            </InputGroup>
+
+            <Button className="w-full md:w-auto">
+              <PlusIcon />
+              Thêm sản phẩm
+            </Button>
+          </div>
         </div>
         <Table
           className={cn(
