@@ -247,9 +247,33 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     }, [productsData?.items, existingProductIds]);
 
     const handleSelectProduct = async (product: GroupProduct) => {
-      // Temporarily do nothing when selecting a product
-      console.log("Selected product:", product);
-      toast.info("Tính năng đang phát triển");
+      // Create a new order item from the selected product
+      const newItem: OrderItem = {
+        id: `temp-${Date.now()}-${product.id}`, // Temporary ID for display
+        order_id: order?.id || "",
+        group_product_id: product.id,
+        product_sap_id: product.product_sap_id,
+        product_name: product.product_name,
+        quantity: "1", // Default quantity
+        price: product.price,
+        unit: product.unit,
+      };
+
+      // Add the new item to the list
+      const updatedItems = [...items, newItem];
+      setItems(updatedItems);
+
+      // Recalculate total amount
+      const total = updatedItems.reduce((sum, item) => {
+        const quantity = parseFloat(item.quantity) || 0;
+        const price = parseFloat(item.price) || 0;
+        return sum + quantity * price;
+      }, 0);
+      setTotalAmount(Math.round(total).toString());
+
+      // Close the dialog and reset search
+      // setOpen(false);
+      setSearchQuery("");
     };
 
     const ProductList = useMemo(
@@ -357,6 +381,20 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     });
 
     return itemsChanged;
+  };
+
+  const handleDeleteTempProduct = (itemId: string) => {
+    // Delete temporary product directly without API call
+    const updatedItems = items.filter((item) => item.id !== itemId);
+    setItems(updatedItems);
+
+    // Recalculate total
+    const total = updatedItems.reduce((sum, item) => {
+      const quantity = parseFloat(item.quantity) || 0;
+      const price = parseFloat(item.price) || 0;
+      return sum + quantity * price;
+    }, 0);
+    setTotalAmount(Math.round(total).toString());
   };
 
   const handleDeleteProduct = async (itemId: string) => {
@@ -667,13 +705,23 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                       {formatCurrency(parseFloat(item.price))}
                     </TableCell>
                     <TableCell>
-                      <DeleteProductDialog
-                        itemId={item.id}
-                        itemName={item.product_name}
-                        onDelete={handleDeleteProduct}
-                        hasUnsavedChanges={hasUnsavedChanges(item.id)}
-                        isDeleting={isSaving}
-                      />
+                      {item.id.startsWith("temp-") ? (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => handleDeleteTempProduct(item.id)}
+                        >
+                          <Trash2 className="text-destructive" />
+                        </Button>
+                      ) : (
+                        <DeleteProductDialog
+                          itemId={item.id}
+                          itemName={item.product_name}
+                          onDelete={handleDeleteProduct}
+                          hasUnsavedChanges={hasUnsavedChanges(item.id)}
+                          isDeleting={isSaving}
+                        />
+                      )}
                     </TableCell>
                   </TableRow>
                 );
