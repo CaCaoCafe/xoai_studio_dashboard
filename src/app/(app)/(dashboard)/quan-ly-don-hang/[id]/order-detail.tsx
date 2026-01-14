@@ -59,6 +59,33 @@ import {
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
 import { CreateFeedbackDialog } from "@/components/feedback-dialogs";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTrigger,
+  DrawerTitle,
+  DrawerDescription,
+} from "@/components/ui/drawer";
+import { useDebounceValue } from "usehooks-ts";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import {
+  searchGroupProductList,
+  getGroupProductList,
+  GroupProduct,
+} from "@/lib/data/group-products";
 
 interface OrderDetailProps {
   id: string;
@@ -104,6 +131,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [originalItems, setOriginalItems] = useState<OrderItem[]>([]);
   const [totalAmount, setTotalAmount] = useState<string>("0");
   const [isSaving, setIsSaving] = useState(false);
+  const isMobile = useIsMobile();
 
   const {
     register,
@@ -175,6 +203,136 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US").format(amount);
+  };
+
+  const AddProductCombobox = () => {
+    const [open, setOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isAdding, setIsAdding] = useState(false);
+    const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+
+    const { data: productsData, isLoading: isLoadingProducts } = useSWR(
+      open && order?.client_group_id
+        ? ["products-search", order.client_group_id, debouncedSearch]
+        : null,
+      ([, groupId, query]) => {
+        if (query.trim()) {
+          return searchGroupProductList(groupId, 1, 50, query);
+        }
+        return getGroupProductList(groupId, 1, 50);
+      },
+      {
+        shouldRetryOnError: false,
+        keepPreviousData: true,
+        revalidateOnFocus: false,
+      }
+    );
+
+    // Get existing product IDs from order items
+    const existingProductIds = useMemo(() => {
+      if (!items.length) return new Set<string>();
+      return new Set(
+        items
+          .map((item) => item.group_product_id)
+          .filter((id): id is string => !!id)
+      );
+    }, [items]);
+
+    // Filter out products that are already in the order
+    const availableProducts = useMemo(() => {
+      if (!productsData?.items) return [];
+      return productsData.items.filter(
+        (product) => !existingProductIds.has(product.id)
+      );
+    }, [productsData?.items, existingProductIds]);
+
+    const handleSelectProduct = async (product: GroupProduct) => {
+      // Temporarily do nothing when selecting a product
+      console.log("Selected product:", product);
+      toast.info("Tính năng đang phát triển");
+    };
+
+    const ProductList = useMemo(
+      () => (
+        <Command shouldFilter={false} className="h-full">
+          <CommandInput
+            placeholder="Tìm kiếm sản phẩm..."
+            value={searchQuery}
+            onValueChange={setSearchQuery}
+          />
+          <CommandList className="max-h-[55vh] md:max-h-[300px]">
+            {isLoadingProducts && (
+              <div className="flex items-center justify-center py-6 text-sm text-muted-foreground">
+                <Spinner className="mr-2" />
+                Đang tải dữ liệu...
+              </div>
+            )}
+            {!isLoadingProducts && (
+              <>
+                <CommandEmpty>Không có sản phẩm nào.</CommandEmpty>
+                <CommandGroup>
+                  {availableProducts.map((product) => (
+                    <CommandItem
+                      key={product.id}
+                      value={product.id}
+                      onSelect={() => handleSelectProduct(product)}
+                      disabled={isAdding}
+                    >
+                      <div className="flex flex-col gap-1 w-full">
+                        <span className="font-medium">
+                          {product.product_name}
+                        </span>
+                        <div className="flex gap-2 text-xs text-muted-foreground justify-between">
+                          <span>SAP ID: {product.product_sap_id}</span>
+                          <span>
+                            {Number(product.price).toLocaleString("en-US")} VND
+                          </span>
+                        </div>
+                      </div>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            )}
+          </CommandList>
+        </Command>
+      ),
+      [searchQuery, availableProducts, isLoadingProducts, isAdding]
+    );
+
+    if (isMobile) {
+      return (
+        <Drawer open={open} onOpenChange={setOpen}>
+          <DrawerTrigger asChild>
+            <Button className="w-full md:w-auto">
+              <PlusIcon />
+              Thêm sản phẩm
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent className="h-[65vh]">
+            <DrawerTitle className="hidden">Thêm sản phẩm</DrawerTitle>
+            <DrawerDescription className="hidden">
+              Chọn sản phẩm để thêm vào đơn hàng
+            </DrawerDescription>
+            <div className="flex flex-col h-full">{ProductList}</div>
+          </DrawerContent>
+        </Drawer>
+      );
+    }
+
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button className="w-full md:w-auto">
+            <PlusIcon />
+            Thêm sản phẩm
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[400px] p-0" align="end">
+          {ProductList}
+        </PopoverContent>
+      </Popover>
+    );
   };
 
   const hasUnsavedChanges = (excludeItemId?: string) => {
@@ -452,10 +610,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               </InputGroupAddon>
             </InputGroup>
 
-            <Button className="w-full md:w-auto">
-              <PlusIcon />
-              Thêm sản phẩm
-            </Button>
+            <AddProductCombobox />
           </div>
         </div>
         <Table
