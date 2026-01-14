@@ -6,7 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { DatePicker } from "@/components/ui/date-picker";
 import { type Order, type OrderItem } from "@/lib/data/order";
-import { ChevronLeft, SearchIcon, Trash2 } from "lucide-react";
+import {
+  ChevronLeft,
+  MessageSquareWarningIcon,
+  SearchIcon,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -52,6 +57,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
+import { CreateFeedbackDialog } from "@/components/feedback-dialogs";
 
 interface OrderDetailProps {
   id: string;
@@ -318,10 +324,30 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </Button>
           <h1 className="text-[22px]">{order.delivery_location || "-"}</h1>
         </div>
-        <Button onClick={handleSubmit(onSubmit)} disabled={isSaving}>
-          {isSaving && <Spinner />}
-          {isSaving ? "Đang xử lý..." : "Lưu chỉnh sửa"}
-        </Button>
+
+        <div className="w-full md:w-auto flex flex-col-reverse md:flex-row gap-2 items-center">
+          <CreateFeedbackDialog
+            orderId={id}
+            trigger={
+              <Button
+                variant="outline"
+                className="border-[#0000003B] text-primary w-full md:w-auto"
+              >
+                <MessageSquareWarningIcon />
+                Góp ý
+              </Button>
+            }
+          />
+
+          <Button
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSaving}
+            className="w-full md:w-auto"
+          >
+            {isSaving && <Spinner />}
+            {isSaving ? "Đang xử lý..." : "Lưu chỉnh sửa"}
+          </Button>
+        </div>
       </div>
 
       {/* form */}
