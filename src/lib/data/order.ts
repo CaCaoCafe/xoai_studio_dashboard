@@ -16,9 +16,11 @@ export type Order = {
   id: string;
   client_id: string;
   client_group_id: string;
+  client_group_name: string | null;
   group_ship_to_id: string;
   ship_to_sap_id: string | null;
 
+  user_message_content: string | null;
   note: string; //max 100 chars
   total_amount: string;
   status: "pending" | "confirmed" | "shipped" | "cancelled"; // default: "pending"

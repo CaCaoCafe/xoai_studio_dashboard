@@ -5,8 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-// import { useSWRConfig } from "swr";
-import { Loader2 } from "lucide-react";
 import { createFeedback } from "@/lib/data/feedback";
 import { getErrorMessage } from "@/lib/error-message";
 import {
@@ -21,7 +19,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
-// import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "./ui/spinner";
 
@@ -36,11 +33,13 @@ type CreateFeedbackFormData = z.infer<typeof createFeedbackSchema>;
 
 interface CreateFeedbackDialogProps {
   orderId: string;
+  userMessageContent: string | null;
   trigger?: React.ReactNode;
 }
 
 export function CreateFeedbackDialog({
   orderId,
+  userMessageContent,
   trigger,
 }: CreateFeedbackDialogProps) {
   //const { mutate } = useSWRConfig();
@@ -96,14 +95,25 @@ export function CreateFeedbackDialog({
           </DialogDescription>
         </DialogHeader>
 
+        {userMessageContent && (
+          <Textarea
+            id="user_message_content"
+            className="min-h-10 max-h-32 resize-none bg-[#0000000D] border-[#0000001A]"
+            value={userMessageContent}
+            autoFocus={false}
+            readOnly
+          />
+        )}
+
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
             <Field data-invalid={!!errors.comment} className="gap-2">
               {/* <Label htmlFor="comment">Nội dung góp ý</Label> */}
               <Textarea
+                autoFocus
                 id="comment"
                 placeholder="Nhập nội dung góp ý"
-                className="min-h-32 max-h-[55vh] resize-none"
+                className="min-h-32 max-h-[45vh] resize-none"
                 disabled={isSubmitting}
                 aria-invalid={!!errors.comment}
                 {...register("comment")}
@@ -125,7 +135,7 @@ export function CreateFeedbackDialog({
             >
               {isSubmitting ? (
                 <>
-                  <Spinner/>
+                  <Spinner />
                   Đang xử lý...
                 </>
               ) : (
