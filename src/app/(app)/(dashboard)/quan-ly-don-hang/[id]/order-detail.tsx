@@ -328,6 +328,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         <div className="w-full md:w-auto flex flex-col-reverse md:flex-row gap-2 items-center">
           <CreateFeedbackDialog
             orderId={id}
+            userMessageContent={order.user_message_content || null}
             trigger={
               <Button
                 variant="outline"
@@ -414,6 +415,15 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             <FieldLabel>Trạng thái</FieldLabel>
             <Input
               value={getStatusLabel(status)}
+              disabled
+              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
+            />
+          </Field>
+
+          <Field className="gap-1">
+            <FieldLabel>Tin nhắn của người dùng</FieldLabel>
+            <Input
+              value={order.user_message_content || "-"}
               disabled
               className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
             />
