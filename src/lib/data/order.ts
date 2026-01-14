@@ -16,6 +16,7 @@ export type Order = {
   id: string;
   client_id: string;
   client_group_id: string;
+  client_group_name: string | null;
   group_ship_to_id: string;
   ship_to_sap_id: string | null;
 
