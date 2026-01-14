@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import {
   getGroupShipToProductList,
   deleteGroupShipToProduct,
+  importGroupShipToProductsFromExcel,
 } from "@/lib/data/group-ship-to-products";
 import {
   Dialog,
@@ -92,7 +93,12 @@ export default function ShipToProducts({
 
   const isMobile = useIsMobile();
 
-  const { data, error, isLoading } = useSWR(
+  const {
+    data,
+    error,
+    isLoading,
+    mutate: localMutate,
+  } = useSWR(
     ["group-ship-to-products", shipToId, currentPage, rowsPerPage],
     ([, shipToId, page, size]) =>
       getGroupShipToProductList(page, size, shipToId),
@@ -458,8 +464,34 @@ export default function ShipToProducts({
                   </Button>
                 }
                 onSubmit={async (file) => {
-                  // TODO: Implement file upload logic
-                  toast.info("Tính năng đang được phát triển!");
+                  const toastId = toast.loading("Đang tải lên tệp tin...");
+                  try {
+                    const res = await importGroupShipToProductsFromExcel({
+                      client_group_id: clientGroupId,
+                      group_ship_to_id: shipToId,
+                      file,
+                    });
+
+                    toast.success(
+                      `Tải lên thành công ${res.total_linked} sản phẩm!`,
+                      {
+                        id: toastId,
+                      }
+                    );
+
+                    localMutate();
+                  } catch (e: any) {
+                    const message = getErrorMessage(
+                      e?.response?.data?.detail ||
+                        "Có lỗi xảy ra, vui lòng thử lại sau."
+                    );
+
+                    toast.error(message, {
+                      id: toastId,
+                    });
+
+                    throw e;
+                  }
                 }}
               />
               <AddProductCombobox />
