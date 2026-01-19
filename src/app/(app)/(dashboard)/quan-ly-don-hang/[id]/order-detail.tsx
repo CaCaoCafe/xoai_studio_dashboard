@@ -9,6 +9,7 @@ import { type Order, type OrderItem } from "@/lib/data/order";
 import {
   ChevronLeft,
   MessageSquareWarningIcon,
+  PlusIcon,
   SearchIcon,
   Trash2,
 } from "lucide-react";
@@ -58,6 +59,33 @@ import {
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
 import { CreateFeedbackDialog } from "@/components/feedback-dialogs";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerTrigger,
+  DrawerTitle,
+  DrawerDescription,
+} from "@/components/ui/drawer";
+import { useDebounceValue } from "usehooks-ts";
+import { useIsMobile } from "@/hooks/use-is-mobile";
+import {
+  searchGroupProductList,
+  getGroupProductList,
+  GroupProduct,
+} from "@/lib/data/group-products";
 
 interface OrderDetailProps {
   id: string;
@@ -103,6 +131,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [originalItems, setOriginalItems] = useState<OrderItem[]>([]);
   const [totalAmount, setTotalAmount] = useState<string>("0");
   const [isSaving, setIsSaving] = useState(false);
+  const isMobile = useIsMobile();
 
   const {
     register,
@@ -162,18 +191,168 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     setItems(updatedItems);
 
     // Calculate new total amount
-    const total = updatedItems.reduce((sum, item) => {
-      const quantity = parseFloat(item.quantity) || 0;
-      const price = parseFloat(item.price) || 0;
-      return sum + quantity * price;
-    }, 0);
+    // const total = updatedItems.reduce((sum, item) => {
+    //   const quantity = parseFloat(item.quantity) || 0;
+    //   const price = parseFloat(item.price) || 0;
+    //   return sum + quantity * price;
+    // }, 0);
 
-    const totalStr = Math.round(total).toString();
-    setTotalAmount(totalStr);
+    // const totalStr = Math.round(total).toString();
+    // setTotalAmount(totalStr);
   };
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US").format(amount);
+  };
+
+  const AddProductCombobox = () => {
+    const [open, setOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [isAdding, setIsAdding] = useState(false);
+    const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+
+    const { data: productsData, isLoading: isLoadingProducts } = useSWR(
+      open && order?.client_group_id
+        ? ["products-search", order.client_group_id, debouncedSearch]
+        : null,
+      ([, groupId, query]) => {
+        if (query.trim()) {
+          return searchGroupProductList(groupId, 1, 50, query);
+        }
+        return getGroupProductList(groupId, 1, 50);
+      },
+      {
+        shouldRetryOnError: false,
+        keepPreviousData: true,
+        revalidateOnFocus: false,
+      }
+    );
+
+    // Get existing product IDs from order items
+    const existingProductIds = useMemo(() => {
+      if (!items.length) return new Set<string>();
+      return new Set(
+        items
+          .map((item) => item.group_product_id)
+          .filter((id): id is string => !!id)
+      );
+    }, [items]);
+
+    // Filter out products that are already in the order
+    const availableProducts = useMemo(() => {
+      if (!productsData?.items) return [];
+      return productsData.items.filter(
+        (product) => !existingProductIds.has(product.id)
+      );
+    }, [productsData?.items, existingProductIds]);
+
+    const handleSelectProduct = async (product: GroupProduct) => {
+      // Create a new order item from the selected product
+      const newItem: OrderItem = {
+        id: `temp-${Date.now()}-${product.id}`, // Temporary ID for display
+        order_id: order?.id || "",
+        group_product_id: product.id,
+        product_sap_id: product.product_sap_id,
+        product_name: product.product_name,
+        quantity: "1", // Default quantity
+        price: product.price,
+        unit: product.unit,
+      };
+
+      // Add the new item to the list
+      const updatedItems = [...items, newItem];
+      setItems(updatedItems);
+
+      // Recalculate total amount
+      // const total = updatedItems.reduce((sum, item) => {
+      //   const quantity = parseFloat(item.quantity) || 0;
+      //   const price = parseFloat(item.price) || 0;
+      //   return sum + quantity * price;
+      // }, 0);
+      // setTotalAmount(Math.round(total).toString());
+    };
+
+    const ProductList = useMemo(
+      () => (
+        <Command shouldFilter={false} className="h-full">
+          <CommandInput
+            placeholder="Tìm kiếm sản phẩm..."
+            value={searchQuery}
+            onValueChange={setSearchQuery}
+          />
+          <CommandList className="max-h-[55vh] md:max-h-[300px]">
+            {isLoadingProducts && (
+              <div className="flex items-center justify-center py-6 text-sm text-muted-foreground">
+                <Spinner className="mr-2" />
+                Đang tải dữ liệu...
+              </div>
+            )}
+            {!isLoadingProducts && (
+              <>
+                <CommandEmpty>Không có sản phẩm nào.</CommandEmpty>
+                <CommandGroup>
+                  {availableProducts.map((product) => (
+                    <CommandItem
+                      key={product.id}
+                      value={product.id}
+                      onSelect={() => handleSelectProduct(product)}
+                      disabled={isAdding}
+                    >
+                      <div className="flex flex-col gap-1 w-full">
+                        <span className="font-medium">
+                          {product.product_name}
+                        </span>
+                        <div className="flex gap-2 text-xs text-muted-foreground justify-between">
+                          <span>SAP ID: {product.product_sap_id}</span>
+                          <span>
+                            {Number(product.price).toLocaleString("en-US")} VND
+                          </span>
+                        </div>
+                      </div>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            )}
+          </CommandList>
+        </Command>
+      ),
+      [searchQuery, availableProducts, isLoadingProducts, isAdding]
+    );
+
+    if (isMobile) {
+      return (
+        <Drawer open={open} onOpenChange={setOpen}>
+          <DrawerTrigger asChild>
+            <Button className="w-full md:w-auto">
+              <PlusIcon />
+              Thêm sản phẩm
+            </Button>
+          </DrawerTrigger>
+          <DrawerContent className="h-[65vh]">
+            <DrawerTitle className="hidden">Thêm sản phẩm</DrawerTitle>
+            <DrawerDescription className="hidden">
+              Chọn sản phẩm để thêm vào đơn hàng
+            </DrawerDescription>
+            <div className="flex flex-col h-full">{ProductList}</div>
+          </DrawerContent>
+        </Drawer>
+      );
+    }
+
+    return (
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button className="w-full md:w-auto">
+            <PlusIcon />
+            Thêm sản phẩm
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-[400px] p-0" align="end">
+          {ProductList}
+        </PopoverContent>
+      </Popover>
+    );
   };
 
   const hasUnsavedChanges = (excludeItemId?: string) => {
@@ -198,6 +377,20 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     });
 
     return itemsChanged;
+  };
+
+  const handleDeleteTempProduct = (itemId: string) => {
+    // Delete temporary product directly without API call
+    const updatedItems = items.filter((item) => item.id !== itemId);
+    setItems(updatedItems);
+
+    // Recalculate total
+    const total = updatedItems.reduce((sum, item) => {
+      const quantity = parseFloat(item.quantity) || 0;
+      const price = parseFloat(item.price) || 0;
+      return sum + quantity * price;
+    }, 0);
+    setTotalAmount(Math.round(total).toString());
   };
 
   const handleDeleteProduct = async (itemId: string) => {
@@ -252,15 +445,27 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       setIsSaving(true);
 
       // Map items to include only necessary fields
-      const updatedItems = items.map((item) => ({
-        id: item.id,
-        group_product_id: item.group_product_id,
-        product_sap_id: item.product_sap_id,
-        product_name: item.product_name,
-        quantity: item.quantity,
-        price: item.price,
-        unit: item.unit,
-      }));
+      // For temporary items (starting with "temp-"), omit the id
+      const updatedItems = items.map((item) => {
+        const itemData = {
+          group_product_id: item.group_product_id,
+          product_sap_id: item.product_sap_id,
+          product_name: item.product_name,
+          quantity: item.quantity,
+          price: item.price,
+          unit: item.unit,
+        };
+
+        // Only include id for existing items (not temporary ones)
+        if (!item.id.startsWith("temp-")) {
+          return {
+            id: item.id,
+            ...itemData,
+          };
+        }
+
+        return itemData;
+      });
 
       await updateOrderById(order.id, {
         delivery_location: data.orderDeliveryLocation,
@@ -271,7 +476,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         items: updatedItems,
       });
       await mutate();
-      setOriginalItems(items);
       toast.success("Cập nhật đơn hàng thành công!");
     } catch (error: any) {
       toast.error(
@@ -355,7 +559,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       <div className="bg-background p-4 grid grid-cols-1 md:grid-cols-2 gap-4 rounded-b-xl">
         <div className="grid grid-cols-1 gap-4 place-content-start">
           <Field className="gap-1">
-            <FieldLabel>Đơn hàng</FieldLabel>
+            <FieldLabel>Địa chỉ Ship-to</FieldLabel>
             <Input
               {...register("orderDeliveryLocation")}
               className={cn(
@@ -434,20 +638,25 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       {/* table */}
       <div className="mt-4 bg-background rounded-xl flex flex-col flex-1">
         <div className="p-4 rounded-t-xl flex flex-col md:flex-row items-center justify-between gap-4">
-          <h2 className="text-lg font-medium">Danh sách sản phẩm</h2>
-          <InputGroup className="max-w-[400px]">
-            <InputGroupInput
-              placeholder="Tìm kiếm sản phẩm..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1);
-              }}
-            />
-            <InputGroupAddon align="inline-end">
-              <SearchIcon />
-            </InputGroupAddon>
-          </InputGroup>
+          <h2 className="text-lg font-medium shrink-0">Danh sách sản phẩm</h2>
+          <div className="w-full flex flex-col md:flex-row gap-2 items-center justify-end">
+            <InputGroup className="w-full md:max-w-[300px] border-[#0000003B]">
+              <InputGroupInput
+                // className="w-full"
+                placeholder="Tìm kiếm sản phẩm..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+              />
+              <InputGroupAddon align="inline-end">
+                <SearchIcon />
+              </InputGroupAddon>
+            </InputGroup>
+
+            <AddProductCombobox />
+          </div>
         </div>
         <Table
           className={cn(
@@ -503,13 +712,23 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                       {formatCurrency(parseFloat(item.price))}
                     </TableCell>
                     <TableCell>
-                      <DeleteProductDialog
-                        itemId={item.id}
-                        itemName={item.product_name}
-                        onDelete={handleDeleteProduct}
-                        hasUnsavedChanges={hasUnsavedChanges(item.id)}
-                        isDeleting={isSaving}
-                      />
+                      {item.id.startsWith("temp-") ? (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => handleDeleteTempProduct(item.id)}
+                        >
+                          <Trash2 className="text-destructive" />
+                        </Button>
+                      ) : (
+                        <DeleteProductDialog
+                          itemId={item.id}
+                          itemName={item.product_name}
+                          onDelete={handleDeleteProduct}
+                          hasUnsavedChanges={hasUnsavedChanges(item.id)}
+                          isDeleting={isSaving}
+                        />
+                      )}
                     </TableCell>
                   </TableRow>
                 );
