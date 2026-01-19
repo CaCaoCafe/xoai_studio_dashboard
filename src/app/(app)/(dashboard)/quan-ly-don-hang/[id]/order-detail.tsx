@@ -158,7 +158,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       reset({
         orderDeliveryLocation: order.delivery_location || "",
         deliveryDate: dateObj as Date,
-        note: order.note || "",
+        note: order.note === "-1" ? "" : (order.note || ""),
       });
     }
   }, [order, reset]);
@@ -168,7 +168,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return items.filter(
       (item) =>
         item.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.id.includes(searchQuery)
+        item.id.includes(searchQuery),
     );
   }, [items, searchQuery]);
 
@@ -186,7 +186,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
   const handleQuantityChange = (itemId: string, newQuantity: string) => {
     const updatedItems = items.map((item) =>
-      item.id === itemId ? { ...item, quantity: newQuantity } : item
+      item.id === itemId ? { ...item, quantity: newQuantity } : item,
     );
     setItems(updatedItems);
 
@@ -225,7 +225,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         shouldRetryOnError: false,
         keepPreviousData: true,
         revalidateOnFocus: false,
-      }
+      },
     );
 
     // Get existing product IDs from order items
@@ -234,7 +234,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       return new Set(
         items
           .map((item) => item.group_product_id)
-          .filter((id): id is string => !!id)
+          .filter((id): id is string => !!id),
       );
     }, [items]);
 
@@ -242,7 +242,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     const availableProducts = useMemo(() => {
       if (!productsData?.items) return [];
       return productsData.items.filter(
-        (product) => !existingProductIds.has(product.id)
+        (product) => !existingProductIds.has(product.id),
       );
     }, [productsData?.items, existingProductIds]);
 
@@ -317,7 +317,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </CommandList>
         </Command>
       ),
-      [searchQuery, availableProducts, isLoadingProducts, isAdding]
+      [searchQuery, availableProducts, isLoadingProducts, isAdding],
     );
 
     if (isMobile) {
@@ -430,8 +430,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       toast.error(
         getErrorMessage(
           error?.response?.data?.detail ||
-            "Có lỗi xảy ra, vui lòng thử lại sau."
-        )
+            "Có lỗi xảy ra, vui lòng thử lại sau.",
+        ),
       );
     } finally {
       setIsSaving(false);
@@ -467,12 +467,15 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         return itemData;
       });
 
+      // If note is empty and original note was "-1", keep it as "-1"
+      const noteValue = (data.note === "" && order.note === "-1") ? "-1" : data.note;
+
       await updateOrderById(order.id, {
         delivery_location: data.orderDeliveryLocation,
         // status: status,
         delivery_date: deliveryDate?.toISOString(),
         // total_amount: totalAmount,
-        note: data.note,
+        note: noteValue,
         items: updatedItems,
       });
       await mutate();
@@ -481,8 +484,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       toast.error(
         getErrorMessage(
           error?.response?.data?.detail ||
-            "Có lỗi xảy ra, vui lòng thử lại sau."
-        )
+            "Có lỗi xảy ra, vui lòng thử lại sau.",
+        ),
       );
     } finally {
       setIsSaving(false);
@@ -506,7 +509,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         <div className="text-red-500">
           {getErrorMessage(
             (error as any)?.response?.data?.detail ||
-              "Có lỗi xảy ra, vui lòng thử lại."
+              "Có lỗi xảy ra, vui lòng thử lại.",
           )}
         </div>
       </div>
@@ -564,7 +567,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               {...register("orderDeliveryLocation")}
               className={cn(
                 "h-10 disabled:bg-[#0000000D] border-[#0000001A]",
-                errors.orderDeliveryLocation && "border-destructive"
+                errors.orderDeliveryLocation && "border-destructive",
               )}
             />
             {errors.orderDeliveryLocation && (
@@ -595,7 +598,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               {...register("note")}
               className={cn(
                 "h-10 disabled:bg-[#0000000D] border-[#0000001A]",
-                errors.note && "border-destructive"
+                errors.note && "border-destructive",
               )}
               placeholder="Nhập ghi chú..."
             />
@@ -625,7 +628,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           </Field>
 
           <Field className="gap-1">
-            <FieldLabel>Tin nhắn của người dùng</FieldLabel>
+            <FieldLabel>Tin nhắn của khách hàng</FieldLabel>
             <Input
               value={order.user_message_content || "-"}
               disabled
@@ -640,28 +643,13 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         <div className="p-4 rounded-t-xl flex flex-col md:flex-row items-center justify-between gap-4">
           <h2 className="text-lg font-medium shrink-0">Danh sách sản phẩm</h2>
           <div className="w-full flex flex-col md:flex-row gap-2 items-center justify-end">
-            <InputGroup className="w-full md:max-w-[300px] border-[#0000003B]">
-              <InputGroupInput
-                // className="w-full"
-                placeholder="Tìm kiếm sản phẩm..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setCurrentPage(1);
-                }}
-              />
-              <InputGroupAddon align="inline-end">
-                <SearchIcon />
-              </InputGroupAddon>
-            </InputGroup>
-
             <AddProductCombobox />
           </div>
         </div>
         <Table
           className={cn(
             (paginatedItems.length >= 10 || paginatedItems.length === 0) &&
-              "h-full"
+              "h-full",
           )}
         >
           <TableHeader className="bg-sidebar">

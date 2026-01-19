@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "./ui/spinner";
+import { Label } from "./ui/label";
 
 const createFeedbackSchema = z.object({
   comment: z
@@ -70,8 +71,9 @@ export function CreateFeedbackDialog({
     } catch (error: any) {
       toast.error(
         getErrorMessage(
-          error?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau"
-        )
+          error?.response?.data?.detail ||
+            "Có lỗi xảy ra, vui lòng thử lại sau",
+        ),
       );
     }
   };
@@ -96,19 +98,24 @@ export function CreateFeedbackDialog({
         </DialogHeader>
 
         {userMessageContent && (
-          <Textarea
-            id="user_message_content"
-            className="min-h-10 max-h-32 resize-none bg-[#0000000D] border-[#0000001A]"
-            value={userMessageContent}
-            autoFocus={false}
-            readOnly
-          />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="user_message_content">
+              Tin nhắn của khách hàng
+            </Label>
+            <Textarea
+              id="user_message_content"
+              className="min-h-10 max-h-32 resize-none bg-[#0000000D] border-[#0000001A]"
+              value={userMessageContent}
+              autoFocus={false}
+              readOnly
+            />
+          </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
             <Field data-invalid={!!errors.comment} className="gap-2">
-              {/* <Label htmlFor="comment">Nội dung góp ý</Label> */}
+              <Label htmlFor="comment">Nội dung góp ý</Label>
               <Textarea
                 autoFocus
                 id="comment"
@@ -124,13 +131,13 @@ export function CreateFeedbackDialog({
 
           <DialogFooter className="mt-4">
             <DialogClose asChild>
-              <Button variant="outline" disabled={isSubmitting}>
+              <Button variant="outline" disabled={isSubmitting} className="md:min-w-20">
                 Hủy
               </Button>
             </DialogClose>
             <Button
               type="submit"
-              className="bg-[#B54F2C]"
+              className="bg-[#B54F2C] md:min-w-20"
               disabled={isSubmitting}
             >
               {isSubmitting ? (
