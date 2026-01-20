@@ -175,23 +175,77 @@ interface FeedbackListProps {
   trigger?: React.ReactNode;
 }
 
+const PAGE_SIZE = 10;
+const SKELETON_COUNT = 3;
+
+function FeedbackSkeleton() {
+  return (
+    <>
+      {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+        <div key={i} className="p-4 border rounded-lg space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      ))}
+    </>
+  );
+}
+
+function EmptyState({ message }: { message: string }) {
+  return (
+    <div className="text-center py-8 text-muted-foreground">{message}</div>
+  );
+}
+
+function FeedbackItem({ feedback }: { feedback: any }) {
+  return (
+    <div className="p-4 border rounded-lg space-y-2 bg-secondary">
+      <p className="text-sm text-muted-foreground">
+        {format(
+          new TZDate(feedback.created_at + "Z", "Asia/Ho_Chi_Minh"),
+          "HH:mm - dd/MM/yyyy",
+        )}
+      </p>
+      <p className="whitespace-pre-wrap break-words text-balance">
+        {feedback.comment}
+      </p>
+    </div>
+  );
+}
+
 export function FeedbackList({ orderId, trigger }: FeedbackListProps) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
-  const pageSize = 10;
 
   const {
     data: feedbackData,
     error,
     isLoading,
   } = useSWR(
-    open ? ["order-feedbacks", orderId, page, pageSize] : null,
+    open ? ["order-feedbacks", orderId, page, PAGE_SIZE] : null,
     ([, id, p, size]) => getFeedbacksByOrderId(id, p, size),
     {
       shouldRetryOnError: false,
       revalidateOnFocus: false,
     },
   );
+
+  const totalPages = feedbackData
+    ? Math.ceil(feedbackData.total / PAGE_SIZE)
+    : 0;
+  const hasMultiplePages = feedbackData && feedbackData.total > PAGE_SIZE;
+
+  const renderContent = () => {
+    if (isLoading) return <FeedbackSkeleton />;
+    if (error)
+      return <EmptyState message="Có lỗi xảy ra, vui lòng thử lại sau" />;
+    if (!feedbackData?.items.length)
+      return <EmptyState message="Chưa có góp ý nào" />;
+
+    return feedbackData.items.map((feedback) => (
+      <FeedbackItem key={feedback.id} feedback={feedback} />
+    ));
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -210,57 +264,10 @@ export function FeedbackList({ orderId, trigger }: FeedbackListProps) {
           </div>
 
           <div className="flex-1 overflow-auto">
-            <div className="p-4 space-y-4">
-              {isLoading && (
-                <>
-                  {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="p-4 border rounded-lg space-y-2">
-                      <Skeleton className="h-4 w-32" />
-                      <Skeleton className="h-16 w-full" />
-                    </div>
-                  ))}
-                </>
-              )}
-
-              {error && (
-                <div className="text-center py-8 text-destructive">
-                  Có lỗi xảy ra khi tải danh sách góp ý
-                </div>
-              )}
-
-              {!isLoading && !error && feedbackData?.items.length === 0 && (
-                <div className="text-center py-8 text-muted-foreground">
-                  Chưa có góp ý nào
-                </div>
-              )}
-
-              {!isLoading &&
-                !error &&
-                feedbackData?.items.map((feedback) => (
-                  <div
-                    key={feedback.id}
-                    className="p-4 border rounded-lg space-y-2 bg-secondary"
-                  >
-                    <div className="flex items-start justify-between">
-                      <p className="text-sm text-muted-foreground">
-                        {format(
-                          new TZDate(
-                            feedback.created_at + "Z",
-                            "Asia/Ho_Chi_Minh",
-                          ),
-                          "HH:mm - dd/MM/yyyy",
-                        )}
-                      </p>
-                    </div>
-                    <p className="whitespace-pre-wrap break-words text-balance">
-                      {feedback.comment}
-                    </p>
-                  </div>
-                ))}
-            </div>
+            <div className="p-4 space-y-4">{renderContent()}</div>
           </div>
 
-          {feedbackData && feedbackData.total > pageSize && (
+          {hasMultiplePages && (
             <div className="p-4 border-t flex items-center justify-between">
               <Button
                 variant="outline"
@@ -268,20 +275,20 @@ export function FeedbackList({ orderId, trigger }: FeedbackListProps) {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
               >
-                <ChevronLeftIcon/>
+                <ChevronLeftIcon />
                 Trang trước
               </Button>
               <span className="text-sm text-muted-foreground">
-                Trang {page} / {Math.ceil(feedbackData.total / pageSize)}
+                Trang {page} / {totalPages}
               </span>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setPage((p) => p + 1)}
-                disabled={page >= Math.ceil(feedbackData.total / pageSize)}
+                disabled={page >= totalPages}
               >
                 Trang sau
-                <ChevronRightIcon/>
+                <ChevronRightIcon />
               </Button>
             </div>
           )}
