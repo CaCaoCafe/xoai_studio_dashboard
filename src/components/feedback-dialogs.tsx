@@ -252,7 +252,7 @@ export function FeedbackList({ orderId, trigger }: FeedbackListProps) {
       <PopoverTrigger asChild>
         {trigger ?? <Button variant="outline">Danh sách góp ý</Button>}
       </PopoverTrigger>
-      <PopoverContent className="w-[90vw] md:w-[600px] p-0" align="end">
+      <PopoverContent className="w-[90vw] md:w-[600px] p-0 border" align="end">
         <div className="flex flex-col max-h-[70vh] md:max-h-[500px]">
           <div className="p-4 border-b sticky top-0 bg-background z-10">
             <h3 className="font-semibold text-lg">Danh sách góp ý</h3>
