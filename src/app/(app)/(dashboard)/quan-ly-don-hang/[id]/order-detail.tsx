@@ -8,6 +8,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { type Order, type OrderItem } from "@/lib/data/order";
 import {
   ChevronLeft,
+  MessageSquareTextIcon,
   MessageSquareWarningIcon,
   PlusIcon,
   SearchIcon,
@@ -58,7 +59,10 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
-import { CreateFeedbackDialog } from "@/components/feedback-dialogs";
+import {
+  CreateFeedbackDialog,
+  FeedbackList,
+} from "@/components/feedback-dialogs";
 import {
   Command,
   CommandEmpty,
@@ -158,7 +162,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       reset({
         orderDeliveryLocation: order.delivery_location || "",
         deliveryDate: dateObj as Date,
-        note: order.note === "-1" ? "" : (order.note || ""),
+        note: order.note === "-1" ? "" : order.note || "",
       });
     }
   }, [order, reset]);
@@ -468,7 +472,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       });
 
       // If note is empty and original note was "-1", keep it as "-1"
-      const noteValue = (data.note === "" && order.note === "-1") ? "-1" : data.note;
+      const noteValue =
+        data.note === "" && order.note === "-1" ? "-1" : data.note;
 
       await updateOrderById(order.id, {
         delivery_location: data.orderDeliveryLocation,
@@ -547,6 +552,18 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             }
           />
 
+          <FeedbackList
+            orderId={order.id}
+            trigger={
+              <Button
+                variant="outline"
+                className="border-[#0000003B] text-primary w-full md:w-auto whitespace-normal"
+              >
+                <MessageSquareTextIcon />
+                Xem danh sách đã góp ý
+              </Button>
+            }
+          />
           <Button
             onClick={handleSubmit(onSubmit)}
             disabled={isSaving}
