@@ -5,7 +5,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { createFeedback } from "@/lib/data/feedback";
+import useSWR from "swr";
+import { createFeedback, getFeedbacksByOrderId } from "@/lib/data/feedback";
 import { getErrorMessage } from "@/lib/error-message";
 import {
   Dialog,
@@ -17,11 +18,20 @@ import {
   DialogClose,
   DialogDescription,
 } from "@/components/ui/dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "./ui/spinner";
 import { Label } from "./ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { TZDate } from "@date-fns/tz";
+import { format } from "date-fns";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 const createFeedbackSchema = z.object({
   comment: z
@@ -131,7 +141,11 @@ export function CreateFeedbackDialog({
 
           <DialogFooter className="mt-4">
             <DialogClose asChild>
-              <Button variant="outline" disabled={isSubmitting} className="md:min-w-20">
+              <Button
+                variant="outline"
+                disabled={isSubmitting}
+                className="md:min-w-20"
+              >
                 Hủy
               </Button>
             </DialogClose>
@@ -153,5 +167,126 @@ export function CreateFeedbackDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+interface FeedbackListProps {
+  orderId: string;
+  trigger?: React.ReactNode;
+}
+
+export function FeedbackList({ orderId, trigger }: FeedbackListProps) {
+  const [open, setOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+
+  const {
+    data: feedbackData,
+    error,
+    isLoading,
+  } = useSWR(
+    open ? ["order-feedbacks", orderId, page, pageSize] : null,
+    ([, id, p, size]) => getFeedbacksByOrderId(id, p, size),
+    {
+      shouldRetryOnError: false,
+      revalidateOnFocus: false,
+    },
+  );
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {trigger ?? <Button variant="outline">Danh sách góp ý</Button>}
+      </PopoverTrigger>
+      <PopoverContent className="w-[90vw] md:w-[600px] p-0" align="end">
+        <div className="flex flex-col max-h-[70vh] md:max-h-[500px]">
+          <div className="p-4 border-b sticky top-0 bg-background z-10">
+            <h3 className="font-semibold text-lg">Danh sách góp ý</h3>
+            {feedbackData && (
+              <p className="text-sm text-muted-foreground mt-1">
+                Tổng số: {feedbackData.total} góp ý
+              </p>
+            )}
+          </div>
+
+          <div className="flex-1 overflow-auto">
+            <div className="p-4 space-y-4">
+              {isLoading && (
+                <>
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="p-4 border rounded-lg space-y-2">
+                      <Skeleton className="h-4 w-32" />
+                      <Skeleton className="h-16 w-full" />
+                    </div>
+                  ))}
+                </>
+              )}
+
+              {error && (
+                <div className="text-center py-8 text-destructive">
+                  Có lỗi xảy ra khi tải danh sách góp ý
+                </div>
+              )}
+
+              {!isLoading && !error && feedbackData?.items.length === 0 && (
+                <div className="text-center py-8 text-muted-foreground">
+                  Chưa có góp ý nào
+                </div>
+              )}
+
+              {!isLoading &&
+                !error &&
+                feedbackData?.items.map((feedback) => (
+                  <div
+                    key={feedback.id}
+                    className="p-4 border rounded-lg space-y-2 bg-secondary"
+                  >
+                    <div className="flex items-start justify-between">
+                      <p className="text-sm text-muted-foreground">
+                        {format(
+                          new TZDate(
+                            feedback.created_at + "Z",
+                            "Asia/Ho_Chi_Minh",
+                          ),
+                          "HH:mm - dd/MM/yyyy",
+                        )}
+                      </p>
+                    </div>
+                    <p className="whitespace-pre-wrap break-words text-balance">
+                      {feedback.comment}
+                    </p>
+                  </div>
+                ))}
+            </div>
+          </div>
+
+          {feedbackData && feedbackData.total > pageSize && (
+            <div className="p-4 border-t flex items-center justify-between">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+              >
+                <ChevronLeftIcon/>
+                Trang trước
+              </Button>
+              <span className="text-sm text-muted-foreground">
+                Trang {page} / {Math.ceil(feedbackData.total / pageSize)}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => p + 1)}
+                disabled={page >= Math.ceil(feedbackData.total / pageSize)}
+              >
+                Trang sau
+                <ChevronRightIcon/>
+              </Button>
+            </div>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
