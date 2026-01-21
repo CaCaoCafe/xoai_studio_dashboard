@@ -32,7 +32,7 @@ import PaginationControl from "@/components/pagination-control";
 import { useState } from "react";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
-import { getOrderList, deleteOrderById } from "@/lib/data/order";
+import { getOrderList, deleteOrderById, exportOrdersToExcel } from "@/lib/data/order";
 import { Spinner } from "@/components/ui/spinner";
 import { Icons } from "@/components/icons";
 import { getErrorMessage } from "@/lib/error-message";
@@ -53,6 +53,7 @@ export default function OrderList({ page }: OrderListProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const { data, error, isLoading } = useSWR(
     ["orders", currentPage, rowsPerPage],
@@ -104,10 +105,37 @@ export default function OrderList({ page }: OrderListProps) {
       setIsDeleting(false);
     }
   };
-  const formatCurrency = (amount: number | string) => {
-    const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat("en-US").format(numAmount);
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      const blob = await exportOrdersToExcel({});
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Danh-sach-don-hang_${format(new Date(), "dd-MM-yyyy")}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success("Xuất file thành công!");
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail || "Có lỗi xảy ra khi xuất file."
+        )
+      );
+    } finally {
+      setIsExporting(false);
+    }
   };
+  // const formatCurrency = (amount: number | string) => {
+  //   const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
+  //   return new Intl.NumberFormat("en-US").format(numAmount);
+  // };
 
   const renderTableBody = () => {
     if (isLoading) {
@@ -206,9 +234,23 @@ export default function OrderList({ page }: OrderListProps) {
       <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex flex-col">
         <div className="flex items-center justify-between gap-2 p-4">
           <h1 className="text-[22px]">Quản lý đơn hàng</h1>
-          <Button variant="outline" className="text-primary border-[#0000003B]">
-            <FileInputIcon />
-            Xuất file
+          <Button 
+            variant="outline" 
+            className="text-primary border-[#0000003B]"
+            onClick={handleExport}
+            disabled={isExporting}
+          >
+            {isExporting ? (
+              <>
+                <Spinner className="mr-2" />
+                Đang xử lý...
+              </>
+            ) : (
+              <>
+                <FileInputIcon />
+                Xuất file
+              </>
+            )}
           </Button>
         </div>
 
