@@ -125,7 +125,7 @@ export default function OrderList({ page }: OrderListProps) {
     } catch (error: any) {
       toast.error(
         getErrorMessage(
-          error?.response?.data?.detail || "Có lỗi xảy ra khi xuất file."
+          error?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
         )
       );
     } finally {
