@@ -41,6 +41,11 @@ export type OrderListResponse = {
   size: number;
 };
 
+export type ExportOrderPayload = {
+  order_ids?: string; // Comma-separated list of order IDs
+  status?: string;
+};
+
 export type UpdateOrderPayload = {
   delivery_date?: string; // e.g. "2025-12-18T09:36:54.909Z"
   // status?: "pending" | "confirmed" | "shipped" | "cancelled";
@@ -65,7 +70,7 @@ export async function getOrderList(
   page: number = 1,
   size: number = 10,
   client_id?: string,
-  status?: string
+  status?: string,
 ): Promise<OrderListResponse> {
   const res = await axiosInstance.get(`/orders`, {
     params: {
@@ -85,7 +90,7 @@ export async function getOrderById(orderId: string): Promise<Order> {
 
 export async function updateOrderById(
   orderId: string,
-  payload: UpdateOrderPayload
+  payload: UpdateOrderPayload,
 ): Promise<Order> {
   const res = await axiosInstance.put(`/orders/${orderId}`, payload);
   return res.data;
@@ -93,5 +98,15 @@ export async function updateOrderById(
 
 export async function deleteOrderById(orderId: string) {
   const res = await axiosInstance.delete(`/orders/${orderId}`);
+  return res.data;
+}
+
+export async function exportOrdersToExcel(
+  payload: ExportOrderPayload,
+): Promise<Blob> {
+  const res = await axiosInstance.get(`/orders/export/excel`, {
+    params: payload,
+    responseType: "blob",
+  });
   return res.data;
 }
