@@ -167,7 +167,7 @@ export default function ProductTab({
       return (
         <TableRow key={product.id}>
           <TableCell className="text-center">{rowIndex}</TableCell>
-          <TableCell>{product.product_name}</TableCell>
+          <TableCell>{product.product_name_full}</TableCell>
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.dictionaries || "-"}</TableCell>
           <TableCell>{product.unit}</TableCell>

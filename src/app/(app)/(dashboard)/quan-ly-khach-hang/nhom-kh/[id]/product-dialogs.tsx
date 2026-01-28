@@ -42,7 +42,7 @@ import {
 import { FileIcon, defaultStyles } from "react-file-icon";
 
 const createProductSchema = z.object({
-  product_name: z
+  product_name_full: z
     .string()
     .min(1, "Vui lòng nhập tên sản phẩm")
     .max(100, "Tên sản phẩm tối đa 100 ký tự"),
@@ -66,7 +66,7 @@ const createProductSchema = z.object({
 type CreateProductFormData = z.infer<typeof createProductSchema>;
 
 const updateProductSchema = z.object({
-  product_name: z
+  product_name_full: z
     .string()
     .min(1, "Vui lòng nhập tên sản phẩm")
     .max(100, "Tên sản phẩm tối đa 100 ký tự"),
@@ -111,7 +111,7 @@ export function CreateProductDialog({
   } = useForm<CreateProductFormData>({
     resolver: zodResolver(createProductSchema),
     defaultValues: {
-      product_name: "",
+      product_name_full: "",
       product_sap_id: "",
       dictionaries: "",
       unit: "",
@@ -137,7 +137,8 @@ export function CreateProductDialog({
     try {
       await createGroupProduct({
         client_group_id: clientGroupId,
-        product_name: data.product_name,
+        product_name_full: data.product_name_full,
+        product_name: data.product_name_full,
         product_sap_id: data.product_sap_id,
         dictionaries: data.dictionaries || undefined,
         unit: data.unit || undefined,
@@ -183,17 +184,17 @@ export function CreateProductDialog({
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
-            <Field data-invalid={!!errors.product_name} className="gap-2">
-              <FieldLabel htmlFor="product_name">Tên sản phẩm</FieldLabel>
+            <Field data-invalid={!!errors.product_name_full} className="gap-2">
+              <FieldLabel htmlFor="product_name_full">Tên sản phẩm</FieldLabel>
               <Input
-                id="product_name"
+                id="product_name_full"
                 placeholder="Nhập tên sản phẩm"
                 className="h-10"
                 disabled={isSubmitting}
-                aria-invalid={!!errors.product_name}
-                {...register("product_name")}
+                aria-invalid={!!errors.product_name_full}
+                {...register("product_name_full")}
               />
-              <FieldError errors={[errors.product_name]} />
+              <FieldError errors={[errors.product_name_full]} />
             </Field>
 
             <Field data-invalid={!!errors.product_sap_id} className="gap-2">
@@ -310,7 +311,7 @@ export function EditProductDialog({
   } = useForm<UpdateProductFormData>({
     resolver: zodResolver(updateProductSchema),
     defaultValues: {
-      product_name: product.product_name,
+      product_name_full: product.product_name_full,
       product_sap_id: product.product_sap_id,
       dictionaries: product.dictionaries || "",
       unit: product.unit,
@@ -333,7 +334,7 @@ export function EditProductDialog({
   const onSubmit = async (data: UpdateProductFormData) => {
     try {
       await updateGroupProduct(product.id, {
-        product_name: data.product_name,
+        product_name_full: data.product_name_full,
         product_sap_id: data.product_sap_id,
         dictionaries: data.dictionaries || undefined,
         unit: data.unit || undefined,
@@ -356,7 +357,7 @@ export function EditProductDialog({
     setOpen(isOpen);
     if (isOpen) {
       reset({
-        product_name: product.product_name,
+        product_name_full: product.product_name_full,
         product_sap_id: product.product_sap_id,
         dictionaries: product.dictionaries || "",
         unit: product.unit,
@@ -376,17 +377,17 @@ export function EditProductDialog({
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="flex flex-col gap-4">
-            <Field data-invalid={!!errors.product_name} className="gap-2">
-              <FieldLabel htmlFor="edit_product_name">Tên sản phẩm</FieldLabel>
+            <Field data-invalid={!!errors.product_name_full} className="gap-2">
+              <FieldLabel htmlFor="edit_product_name_full">Tên sản phẩm</FieldLabel>
               <Input
-                id="edit_product_name"
+                id="edit_product_name_full"
                 placeholder="Nhập tên sản phẩm"
                 className="h-10"
                 disabled={isSubmitting}
-                aria-invalid={!!errors.product_name}
-                {...register("product_name")}
+                aria-invalid={!!errors.product_name_full}
+                {...register("product_name_full")}
               />
-              <FieldError errors={[errors.product_name]} />
+              <FieldError errors={[errors.product_name_full]} />
             </Field>
 
             <Field data-invalid={!!errors.product_sap_id} className="gap-2">
