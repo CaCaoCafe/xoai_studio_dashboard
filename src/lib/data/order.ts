@@ -7,6 +7,7 @@ export type OrderItem = {
   product_sap_id: string | null;
 
   product_name: string; //max 100 chars
+  product_name_full: string;
   quantity: string;
   price: string;
   unit: string;
@@ -58,6 +59,7 @@ export type UpdateOrderPayload = {
     | "group_product_id"
     | "product_sap_id"
     | "product_name"
+    | "product_name_full"
     | "quantity"
     | "price"
     | "unit"
