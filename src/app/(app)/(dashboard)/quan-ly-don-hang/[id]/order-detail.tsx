@@ -258,6 +258,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         group_product_id: product.id,
         product_sap_id: product.product_sap_id,
         product_name: product.product_name,
+        product_name_full: product.product_name_full,
         quantity: "1", // Default quantity
         price: product.price,
         unit: product.unit,
@@ -304,7 +305,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                     >
                       <div className="flex flex-col gap-1 w-full">
                         <span className="font-medium">
-                          {product.product_name}
+                          {product.product_name_full || product.product_name}
                         </span>
                         <div className="flex gap-2 text-xs text-muted-foreground justify-between">
                           <span>SAP ID: {product.product_sap_id}</span>
@@ -417,7 +418,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         id: item.id,
         group_product_id: item.group_product_id,
         product_sap_id: item.product_sap_id,
-        product_name: item.product_name,
+        product_name: item.product_name_full || item.product_name,
+        product_name_full: item.product_name_full || item.product_name,
         quantity: item.quantity,
         price: item.price,
         unit: item.unit,
@@ -454,7 +456,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         const itemData = {
           group_product_id: item.group_product_id,
           product_sap_id: item.product_sap_id,
-          product_name: item.product_name,
+          product_name: item.product_name_full || item.product_name,
+          product_name_full: item.product_name_full || item.product_name,
           quantity: item.quantity,
           price: item.price,
           unit: item.unit,
@@ -700,7 +703,9 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                   <TableRow key={item.id}>
                     <TableCell className="text-center">{stt}</TableCell>
                     <TableCell>{item.product_sap_id || "-"}</TableCell>
-                    <TableCell>{item.product_name}</TableCell>
+                    <TableCell>
+                      {item.product_name_full || item.product_name}
+                    </TableCell>
                     <TableCell>
                       <Input
                         type="number"
@@ -728,7 +733,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                       ) : (
                         <DeleteProductDialog
                           itemId={item.id}
-                          itemName={item.product_name}
                           onDelete={handleDeleteProduct}
                           hasUnsavedChanges={hasUnsavedChanges(item.id)}
                           isDeleting={isSaving}
@@ -776,13 +780,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
 function DeleteProductDialog({
   itemId,
-  itemName,
   onDelete,
   hasUnsavedChanges,
   isDeleting,
 }: {
   itemId: string;
-  itemName: string;
   onDelete: (itemId: string) => Promise<void>;
   hasUnsavedChanges: boolean;
   isDeleting: boolean;

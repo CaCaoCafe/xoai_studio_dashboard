@@ -357,7 +357,7 @@ export function EditProductDialog({
     setOpen(isOpen);
     if (isOpen) {
       reset({
-        product_name_full: product.product_name_full,
+        product_name_full: product.product_name_full || product.product_name,
         product_sap_id: product.product_sap_id,
         dictionaries: product.dictionaries || "",
         unit: product.unit,
