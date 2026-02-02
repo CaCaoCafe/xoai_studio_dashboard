@@ -170,7 +170,8 @@ export default function ProductTab({
           <TableCell>{product.product_name_full || product.product_name}</TableCell>
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.dictionaries || "-"}</TableCell>
-          <TableCell>{product.unit}</TableCell>
+          <TableCell>{product.sap_unit || "-"}</TableCell>
+          <TableCell>{product.sell_unit || "-"}</TableCell>
           <TableCell>{formatPrice(product.price)}</TableCell>
           <TableCell>
             <ButtonGroup className="justify-self-center">
@@ -295,7 +296,8 @@ export default function ProductTab({
             <TableHead>Tên Sản phẩm</TableHead>
             <TableHead>Sản phẩm SAP ID</TableHead>
             <TableHead>Tên gọi khác</TableHead>
-            <TableHead>Đơn vị</TableHead>
+            <TableHead>Đơn vị SAP</TableHead>
+            <TableHead>Đơn vị bán hàng</TableHead>
             <TableHead>Giá tiền (VND)</TableHead>
             <TableHead className="w-[160px] text-center">Hành động</TableHead>
           </TableRow>

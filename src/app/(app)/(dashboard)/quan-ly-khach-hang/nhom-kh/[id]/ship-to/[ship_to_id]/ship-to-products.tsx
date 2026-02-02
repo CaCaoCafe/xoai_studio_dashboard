@@ -409,7 +409,7 @@ export default function ShipToProducts({
           <TableCell>{product.product_name}</TableCell>
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.dictionaries || "-"}</TableCell>
-          <TableCell>{product.unit}</TableCell>
+          <TableCell>{product.sap_unit || product.sell_unit || "-"}</TableCell>
           <TableCell>{formatPrice(product.price)}</TableCell>
           <TableCell>
             <DeleteShipToProductDialog

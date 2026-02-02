@@ -261,7 +261,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         product_name_full: product.product_name_full,
         quantity: "1", // Default quantity
         price: product.price,
-        unit: product.unit,
+        unit: product.sap_unit || product.sell_unit || "",
       };
 
       // Add the new item to the list

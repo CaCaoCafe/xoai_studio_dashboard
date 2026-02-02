@@ -7,7 +7,8 @@ export type GroupProduct = {
   product_name_full: string;
   product_sap_id: string;
   dictionaries: string | null; // max 255 chars
-  unit: string;
+  sap_unit: string | null;
+  sell_unit: string | null;
   price: string;
   is_active: boolean;
   created_at: string;
@@ -39,7 +40,8 @@ export type CreateGroupProductPayload = {
   product_sap_id: string; // max 100 chars
   dictionaries?: string; // max 255 chars
   price: string; // max 100 chars only numbers accepted
-  unit?: string;
+  sap_unit?: string;
+  sell_unit?: string;
   is_active?: boolean;
 };
 
@@ -49,7 +51,8 @@ export type UpdateGroupProductPayload = {
   product_sap_id?: string; // max 100 chars
   dictionaries?: string; // max 255 chars
   price?: string; // max 100 chars only numbers accepted
-  unit?: string;
+  sap_unit?: string;
+  sell_unit?: string;
   is_active?: boolean;
 };
 
