@@ -261,7 +261,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         product_name_full: product.product_name_full,
         quantity: "1", // Default quantity
         price: product.price,
-        unit: product.sap_unit || product.sell_unit || "",
+        sap_unit: product.sap_unit || "",
       };
 
       // Add the new item to the list
@@ -422,7 +422,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         product_name_full: item.product_name_full || item.product_name,
         quantity: item.quantity,
         price: item.price,
-        unit: item.unit,
+        sap_unit: item.sap_unit,
       }));
 
       await updateOrderById(order.id, {
@@ -460,7 +460,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           product_name_full: item.product_name_full || item.product_name,
           quantity: item.quantity,
           price: item.price,
-          unit: item.unit,
+          sap_unit: item.sap_unit,
         };
 
         // Only include id for existing items (not temporary ones)
@@ -678,7 +678,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <TableHead>SAP ID</TableHead>
               <TableHead>Tên sản phẩm</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
-              <TableHead>Đơn vị</TableHead>
+              <TableHead>Đơn vị SAP</TableHead>
               <TableHead>Giá</TableHead>
               <TableHead className="w-14"></TableHead>
             </TableRow>
@@ -717,7 +717,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                         className="shadow-none rounded h-9"
                       />
                     </TableCell>
-                    <TableCell className="capitalize">{item.unit}</TableCell>
+                    <TableCell className="capitalize">{item.sap_unit}</TableCell>
                     <TableCell>
                       {formatCurrency(parseFloat(item.price))}
                     </TableCell>
