@@ -678,7 +678,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <TableHead>SAP ID</TableHead>
               <TableHead>Tên sản phẩm</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
-              <TableHead>Đơn vị</TableHead>
+              <TableHead>Đơn vị SAP</TableHead>
               <TableHead>Giá</TableHead>
               <TableHead className="w-14"></TableHead>
             </TableRow>
