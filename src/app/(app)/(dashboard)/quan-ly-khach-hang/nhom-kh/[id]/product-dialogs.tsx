@@ -51,7 +51,8 @@ const createProductSchema = z.object({
     .min(1, "Vui lòng nhập SAP ID")
     .max(100, "SAP ID tối đa 100 ký tự"),
   dictionaries: z.string().max(255, "Tên gọi khác tối đa 255 ký tự").optional(),
-  unit: z.string().optional(),
+  sap_unit: z.string().optional(),
+  sell_unit: z.string().optional(),
   price: z
     .string()
     .min(1, "Vui lòng nhập giá tiền")
@@ -75,7 +76,8 @@ const updateProductSchema = z.object({
     .min(1, "Vui lòng nhập SAP ID")
     .max(100, "SAP ID tối đa 100 ký tự"),
   dictionaries: z.string().max(255, "Tên gọi khác tối đa 255 ký tự").optional(),
-  unit: z.string().optional(),
+  sap_unit: z.string().optional(),
+  sell_unit: z.string().optional(),
   price: z
     .string()
     .min(1, "Vui lòng nhập giá tiền")
@@ -114,7 +116,8 @@ export function CreateProductDialog({
       product_name_full: "",
       product_sap_id: "",
       dictionaries: "",
-      unit: "",
+      sap_unit: "",
+      sell_unit: "",
       price: "",
     },
   });
@@ -141,7 +144,8 @@ export function CreateProductDialog({
         product_name: data.product_name_full,
         product_sap_id: data.product_sap_id,
         dictionaries: data.dictionaries || undefined,
-        unit: data.unit || undefined,
+        sap_unit: data.sap_unit || undefined,
+        sell_unit: data.sell_unit || undefined,
         price: data.price,
       });
       toast.success("Tạo sản phẩm thành công!");
@@ -223,17 +227,30 @@ export function CreateProductDialog({
               <FieldError errors={[errors.dictionaries]} />
             </Field>
 
-            <Field data-invalid={!!errors.unit} className="gap-2">
-              <FieldLabel htmlFor="unit">Đơn vị</FieldLabel>
+            <Field data-invalid={!!errors.sap_unit} className="gap-2">
+              <FieldLabel htmlFor="sap_unit">Đơn vị SAP</FieldLabel>
               <Input
-                id="unit"
-                placeholder="Nhập đơn vị"
+                id="sap_unit"
+                placeholder="Nhập đơn vị SAP"
                 className="h-10"
                 disabled={isSubmitting}
-                aria-invalid={!!errors.unit}
-                {...register("unit")}
+                aria-invalid={!!errors.sap_unit}
+                {...register("sap_unit")}
               />
-              <FieldError errors={[errors.unit]} />
+              <FieldError errors={[errors.sap_unit]} />
+            </Field>
+
+            <Field data-invalid={!!errors.sell_unit} className="gap-2">
+              <FieldLabel htmlFor="sell_unit">Đơn vị bán hàng</FieldLabel>
+              <Input
+                id="sell_unit"
+                placeholder="Nhập đơn vị bán hàng"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.sell_unit}
+                {...register("sell_unit")}
+              />
+              <FieldError errors={[errors.sell_unit]} />
             </Field>
 
             <Field data-invalid={!!errors.price} className="gap-2">
@@ -314,7 +331,8 @@ export function EditProductDialog({
       product_name_full: product.product_name_full,
       product_sap_id: product.product_sap_id,
       dictionaries: product.dictionaries || "",
-      unit: product.unit,
+      sap_unit: product.sap_unit || "",
+      sell_unit: product.sell_unit || "",
       price: String(product.price),
     },
   });
@@ -337,7 +355,8 @@ export function EditProductDialog({
         product_name_full: data.product_name_full,
         product_sap_id: data.product_sap_id,
         dictionaries: data.dictionaries || undefined,
-        unit: data.unit || undefined,
+        sap_unit: data.sap_unit || undefined,
+        sell_unit: data.sell_unit || undefined,
         price: data.price,
       });
       toast.success("Cập nhật sản phẩm thành công!");
@@ -360,7 +379,8 @@ export function EditProductDialog({
         product_name_full: product.product_name_full || product.product_name,
         product_sap_id: product.product_sap_id,
         dictionaries: product.dictionaries || "",
-        unit: product.unit,
+        sap_unit: product.sap_unit || "",
+        sell_unit: product.sell_unit || "",
         price: String(product.price),
       });
       setDisplayPrice(formatPrice(product.price));
@@ -418,17 +438,30 @@ export function EditProductDialog({
               <FieldError errors={[errors.dictionaries]} />
             </Field>
 
-            <Field data-invalid={!!errors.unit} className="gap-2">
-              <FieldLabel htmlFor="edit_unit">Đơn vị</FieldLabel>
+            <Field data-invalid={!!errors.sap_unit} className="gap-2">
+              <FieldLabel htmlFor="edit_sap_unit">Đơn vị SAP</FieldLabel>
               <Input
-                id="edit_unit"
-                placeholder="Nhập đơn vị"
+                id="edit_sap_unit"
+                placeholder="Nhập đơn vị SAP"
                 className="h-10"
                 disabled={isSubmitting}
-                aria-invalid={!!errors.unit}
-                {...register("unit")}
+                aria-invalid={!!errors.sap_unit}
+                {...register("sap_unit")}
               />
-              <FieldError errors={[errors.unit]} />
+              <FieldError errors={[errors.sap_unit]} />
+            </Field>
+
+            <Field data-invalid={!!errors.sell_unit} className="gap-2">
+              <FieldLabel htmlFor="edit_sell_unit">Đơn vị bán hàng</FieldLabel>
+              <Input
+                id="edit_sell_unit"
+                placeholder="Nhập đơn vị bán hàng"
+                className="h-10"
+                disabled={isSubmitting}
+                aria-invalid={!!errors.sell_unit}
+                {...register("sell_unit")}
+              />
+              <FieldError errors={[errors.sell_unit]} />
             </Field>
 
             <Field data-invalid={!!errors.price} className="gap-2">
