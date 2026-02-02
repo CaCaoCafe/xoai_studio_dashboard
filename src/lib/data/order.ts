@@ -10,7 +10,7 @@ export type OrderItem = {
   product_name_full: string;
   quantity: string;
   price: string;
-  unit: string;
+  sap_unit: string;
 };
 
 export type Order = {
@@ -62,7 +62,7 @@ export type UpdateOrderPayload = {
     | "product_name_full"
     | "quantity"
     | "price"
-    | "unit"
+    | "sap_unit"
   > & {
     id?: string; // Optional id - omit for new items, include for updating existing items
   })[];
