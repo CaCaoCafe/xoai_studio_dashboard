@@ -679,7 +679,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <TableHead>Tên sản phẩm</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
               <TableHead>Đơn vị SAP</TableHead>
-              <TableHead>Giá</TableHead>
+              {/* <TableHead>Giá</TableHead> */}
               <TableHead className="w-14"></TableHead>
             </TableRow>
           </TableHeader>
@@ -718,9 +718,9 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                       />
                     </TableCell>
                     <TableCell className="capitalize">{item.sap_unit}</TableCell>
-                    <TableCell>
+                    {/* <TableCell>
                       {formatCurrency(parseFloat(item.price))}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell>
                       {item.id.startsWith("temp-") ? (
                         <Button

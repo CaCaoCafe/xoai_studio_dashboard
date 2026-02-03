@@ -353,7 +353,7 @@ export default function ShipToProducts({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -369,7 +369,7 @@ export default function ShipToProducts({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -385,7 +385,7 @@ export default function ShipToProducts({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -410,7 +410,6 @@ export default function ShipToProducts({
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.dictionaries || "-"}</TableCell>
           <TableCell>{product.sap_unit || product.sell_unit || "-"}</TableCell>
-          <TableCell>{formatPrice(product.price)}</TableCell>
           <TableCell>
             <DeleteShipToProductDialog
               id={item.id}
@@ -516,7 +515,6 @@ export default function ShipToProducts({
               <TableHead>Sản phẩm SAP ID</TableHead>
               <TableHead>Tên gọi khác</TableHead>
               <TableHead>Đơn vị</TableHead>
-              <TableHead>Giá tiền (VND)</TableHead>
               <TableHead className="w-14"></TableHead>
             </TableRow>
           </TableHeader>

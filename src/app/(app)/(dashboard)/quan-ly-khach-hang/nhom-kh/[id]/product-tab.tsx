@@ -118,7 +118,7 @@ export default function ProductTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -150,7 +150,7 @@ export default function ProductTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -172,7 +172,7 @@ export default function ProductTab({
           <TableCell>{product.dictionaries || "-"}</TableCell>
           <TableCell>{product.sap_unit || "-"}</TableCell>
           <TableCell>{product.sell_unit || "-"}</TableCell>
-          <TableCell>{formatPrice(product.price)}</TableCell>
+          {/* <TableCell>{formatPrice(product.price)}</TableCell> */}
           <TableCell>
             <ButtonGroup className="justify-self-center">
               <EditProductDialog
@@ -298,7 +298,7 @@ export default function ProductTab({
             <TableHead>Tên gọi khác</TableHead>
             <TableHead>Đơn vị SAP</TableHead>
             <TableHead>Đơn vị bán hàng</TableHead>
-            <TableHead>Giá tiền (VND)</TableHead>
+            {/* <TableHead>Giá tiền (VND)</TableHead> */}
             <TableHead className="w-[160px] text-center">Hành động</TableHead>
           </TableRow>
         </TableHeader>
