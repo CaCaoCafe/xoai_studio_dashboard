@@ -309,9 +309,9 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                         </span>
                         <div className="flex gap-2 text-xs text-muted-foreground justify-between">
                           <span>SAP ID: {product.product_sap_id}</span>
-                          <span>
+                          {/* <span>
                             {Number(product.price).toLocaleString("en-US")} VND
-                          </span>
+                          </span> */}
                         </div>
                       </div>
                     </CommandItem>
