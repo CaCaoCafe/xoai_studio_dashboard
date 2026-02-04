@@ -293,7 +293,7 @@ export default function ShipToProducts({
                     >
                       <div className="flex flex-col gap-1 w-full">
                         <span className="font-medium">
-                          {product.product_name}
+                          {product.product_name_full || product.product_name}
                         </span>
                         <div className="flex gap-2 text-xs text-muted-foreground justify-between">
                           <span>SAP ID: {product.product_sap_id}</span>
