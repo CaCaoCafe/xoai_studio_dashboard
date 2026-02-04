@@ -405,14 +405,14 @@ export default function ShipToProducts({
       return (
         <TableRow key={item.id}>
           <TableCell className="text-center">{rowIndex}</TableCell>
-          <TableCell>{product.product_name}</TableCell>
+          <TableCell>{product.product_name_full || product.product_name}</TableCell>
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.dictionaries || "-"}</TableCell>
           <TableCell>{product.sap_unit || product.sell_unit || "-"}</TableCell>
           <TableCell>
             <DeleteShipToProductDialog
               id={item.id}
-              productName={product.product_name}
+              productName={product.product_name_full || product.product_name}
               trigger={
                 <Button
                   size="icon-sm"
