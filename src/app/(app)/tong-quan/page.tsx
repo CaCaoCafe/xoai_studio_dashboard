@@ -5,5 +5,9 @@ export const metadata = {
 };
 
 export default function Page() {
-    return <AdminOverviewPage />;
+  return (
+    <div className="p-6">
+      <AdminOverviewPage />
+    </div>
+  );
 }

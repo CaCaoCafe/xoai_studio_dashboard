@@ -73,6 +73,7 @@ export async function getOrderList(
   size: number = 10,
   client_id?: string,
   status?: string,
+  q?: string
 ): Promise<OrderListResponse> {
   const res = await axiosInstance.get(`/orders`, {
     params: {
@@ -80,6 +81,7 @@ export async function getOrderList(
       size,
       status,
       client_id,
+      q,
     },
   });
   return res.data;

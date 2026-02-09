@@ -1,7 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FileInputIcon, Trash2 } from "lucide-react";
+import {
+  CalendarArrowDown,
+  CalendarArrowUp,
+  ChevronDown,
+  FileInputIcon,
+  SearchIcon,
+  Trash2,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -29,10 +36,14 @@ import {
 } from "@/components/ui/dialog";
 import PaginationControl from "@/components/pagination-control";
 // import OrderBadge from "./order-badge";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
-import { getOrderList, deleteOrderById, exportOrdersToExcel } from "@/lib/data/order";
+import {
+  getOrderList,
+  deleteOrderById,
+  exportOrdersToExcel,
+} from "@/lib/data/order";
 import { Spinner } from "@/components/ui/spinner";
 import { Icons } from "@/components/icons";
 import { getErrorMessage } from "@/lib/error-message";
@@ -40,6 +51,19 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useDebounceValue } from "usehooks-ts";
 
 interface OrderListProps {
   page: number;
@@ -50,14 +74,20 @@ export default function OrderList({ page }: OrderListProps) {
   const { mutate } = useSWRConfig();
   const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch] = useDebounceValue(searchQuery, 500);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch]);
+
   const { data, error, isLoading } = useSWR(
-    ["orders", currentPage, rowsPerPage],
-    ([, page, size]) => getOrderList(page, size),
+    ["orders", currentPage, rowsPerPage, debouncedSearch],
+    ([, page, size, q]) => getOrderList(page, size, undefined, undefined, q),
     {
       shouldRetryOnError: false,
     }
@@ -252,6 +282,71 @@ export default function OrderList({ page }: OrderListProps) {
               </>
             )}
           </Button>
+        </div>
+        <div className="px-4 pb-4 flex flex-col md:flex-row md:items-center gap-2 w-full">
+          <div className="flex flex-wrap gap-2 flex-1">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <ButtonGroup>
+                  <Button variant="outline" className="h-9" size="sm">
+                    Ngày tạo
+                  </Button>
+                  <Button size="icon-sm" variant="outline" className="h-9">
+                    <ChevronDown />
+                  </Button>
+                </ButtonGroup>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-0">
+                <DropdownMenuItem>
+                  <CalendarArrowDown />
+                  Mới nhất
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <CalendarArrowUp />
+                  Cũ nhất
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <ButtonGroup>
+                  <Button variant="outline" className="h-9" size="sm">
+                    Ngày cập nhật
+                  </Button>
+                  <Button size="icon-sm" variant="outline" className="h-9">
+                    <ChevronDown />
+                  </Button>
+                </ButtonGroup>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-0">
+                <DropdownMenuItem>
+                  <CalendarArrowDown />
+                  Mới nhất
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <CalendarArrowUp />
+                  Cũ nhất
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          <InputGroup className="w-full md:w-auto lg:w-[360px] shadow">
+            <InputGroupInput
+              placeholder="Tìm kiếm nhóm Zalo"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+            />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton variant="ghost" size="icon-sm">
+                <SearchIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
         </div>
 
         <Table
