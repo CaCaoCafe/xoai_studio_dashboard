@@ -20,10 +20,10 @@ import { LockIcon, LogOut } from "lucide-react";
 import { useIsClient } from "usehooks-ts";
 
 const navigationItems = [
-  {
-    href: "/tong-quan",
-    label: "Tổng quan",
-  },
+  // {
+  //   href: "/tong-quan",
+  //   label: "Tổng quan",
+  // },
   // {
   //   href: "/theo-doi-agent/nhat-ky-lam-viec",
   //   label: "Quản lý Agent",

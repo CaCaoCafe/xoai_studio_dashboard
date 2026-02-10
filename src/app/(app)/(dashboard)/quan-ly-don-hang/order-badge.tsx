@@ -14,9 +14,9 @@ const statusStyles: Record<OrderBadgeProps["variant"], string> = {
 };
 
 const statusLabels: Record<OrderBadgeProps["variant"], string> = {
-  pending: "Đang giao dịch",
+  pending: "Chờ xác nhận",
   shipped: "Đang vận chuyển",
-  confirmed: "Đã hoàn thành",
+  confirmed: "Đã xác nhận",
   cancelled: "Đã hủy",
 };
 

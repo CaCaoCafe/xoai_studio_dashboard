@@ -305,7 +305,7 @@ export default function ShipToTab({
             <DropdownMenuTrigger asChild>
               <ButtonGroup>
                 <Button variant="outline" size="sm">
-                  Địa chỉ Ship-to
+                  Lọc địa chỉ Ship-to
                 </Button>
                 <Button size="icon-sm" variant="outline">
                   <ChevronDown />

@@ -205,7 +205,7 @@ export default function ProductTab({
           <DropdownMenuTrigger asChild>
             <ButtonGroup>
               <Button variant="outline" size="sm">
-                Tên sản phẩm
+                Lọc tên sản phẩm
               </Button>
               <Button size="icon-sm" variant="outline">
                 <ChevronDown />
