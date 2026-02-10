@@ -2,7 +2,6 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Item, ItemFooter, ItemHeader, ItemTitle } from "@/components/ui/item";
 import {
   Box,
@@ -257,7 +256,6 @@ export default function AdminOverviewPage() {
     <>
       <div className="flex flex-col md:flex-row gap-2 justify-between items-start md:items-center pb-4">
         <div className="flex items-center gap-2">
-          <SidebarTrigger />
           <h1 className="text-[22px] leading-[28px]">Tổng quan</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
