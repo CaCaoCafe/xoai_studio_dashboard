@@ -86,7 +86,6 @@ import {
 import { useDebounceValue } from "usehooks-ts";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import {
-  searchGroupProductList,
   getGroupProductList,
   GroupProduct,
 } from "@/lib/data/group-products";
@@ -219,12 +218,10 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       open && order?.client_group_id
         ? ["products-search", order.client_group_id, debouncedSearch]
         : null,
-      ([, groupId, query]) => {
-        if (query.trim()) {
-          return searchGroupProductList(groupId, 1, 50, query);
-        }
-        return getGroupProductList(groupId, 1, 50);
-      },
+      ([, groupId, query]) =>
+        getGroupProductList(groupId, 1, 50, {
+          q: query.trim() || undefined,
+        }),
       {
         shouldRetryOnError: false,
         keepPreviousData: true,
