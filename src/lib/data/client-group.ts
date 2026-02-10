@@ -25,16 +25,26 @@ export type ClientGroupUpdatePayload = {
   external_id?: string;
 };
 
+export type ClientGroupListParams = {
+  q?: string;
+  created_at_from?: string;
+  created_at_to?: string;
+  updated_at_from?: string;
+  updated_at_to?: string;
+  sort_by?: "created_at" | "updated_at";
+  sort_order?: "asc" | "desc";
+};
+
 export async function getClientGroupList(
   page: number = 1,
   size: number = 10,
-  q?: string
+  params: ClientGroupListParams = {}
 ): Promise<ClientGroupListResponse> {
   const res = await axiosInstance.get(`/client-groups`, {
     params: {
       page,
       size,
-      q,
+      ...params,
     },
   });
   return res.data;

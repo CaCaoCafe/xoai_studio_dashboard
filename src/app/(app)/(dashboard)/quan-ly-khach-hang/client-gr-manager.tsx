@@ -5,6 +5,7 @@ import { ButtonGroup } from "@/components/ui/button-group";
 import {
   CalendarArrowDown,
   CalendarArrowUp,
+  CalendarRange,
   ChevronDown,
   PencilLineIcon,
   SearchIcon,
@@ -14,6 +15,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -46,12 +48,15 @@ import {
 } from "./client-gr-dialog";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
-import { getClientGroupList, searchClientGroups } from "@/lib/data/client-group";
+import { getClientGroupList } from "@/lib/data/client-group";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
+import { DateRange } from "react-day-picker";
+import { Calendar } from "@/components/ui/calendar";
+import { vi } from "date-fns/locale";
 import { TZDate } from "@date-fns/tz";
 
 interface ClientGrManagerProps {
@@ -64,20 +69,49 @@ export default function ClientGrManager({ page }: ClientGrManagerProps) {
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+  const [createdRange, setCreatedRange] = useState<DateRange | undefined>();
+  const [updatedRange, setUpdatedRange] = useState<DateRange | undefined>();
+  const [sortBy, setSortBy] = useState<"created_at" | "updated_at">("created_at");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   // Reset to page 1 when search query changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, createdRange, updatedRange, sortBy, sortOrder]);
 
   const { data, error, isLoading } = useSWR(
-    ["client-groups", currentPage, rowsPerPage, debouncedSearch],
-    ([, page, size, q]) => {
-      if (q) {
-        return searchClientGroups(page, size, q);
-      }
-      return getClientGroupList(page, size);
-    },
+    [
+      "client-groups",
+      currentPage,
+      rowsPerPage,
+      debouncedSearch,
+      createdRange?.from,
+      createdRange?.to,
+      updatedRange?.from,
+      updatedRange?.to,
+      sortBy,
+      sortOrder,
+    ],
+    ([, page, size, q]) =>
+      getClientGroupList(page, size, {
+        q: q || undefined,
+        created_at_from:
+          createdRange?.from && createdRange?.to
+            ? format(createdRange.from, "yyyy-MM-dd")
+            : undefined,
+        created_at_to: createdRange?.from
+          ? format(createdRange.to ?? createdRange.from, "yyyy-MM-dd")
+          : undefined,
+        updated_at_from:
+          updatedRange?.from && updatedRange?.to
+            ? format(updatedRange.from, "yyyy-MM-dd")
+            : undefined,
+        updated_at_to: updatedRange?.from
+          ? format(updatedRange.to ?? updatedRange.from, "yyyy-MM-dd")
+          : undefined,
+        sort_by: sortBy,
+        sort_order: sortOrder,
+      }),
     {
       shouldRetryOnError: false,
     }
@@ -221,15 +255,43 @@ export default function ClientGrManager({ page }: ClientGrManagerProps) {
                 </Button>
               </ButtonGroup>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-0">
-              <DropdownMenuItem>
+            <DropdownMenuContent align="end" className="min-w-0 ml-4">
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("created_at");
+                  setSortOrder("desc");
+                }}
+              >
                 <CalendarArrowDown />
                 Mới nhất
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("created_at");
+                  setSortOrder("asc");
+                }}
+              >
                 <CalendarArrowUp />
-                Cũ nhất
+                Cập nhật
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <CalendarRange />
+                Từ - đến
+              </DropdownMenuItem>
+              <div
+                className="px-2 pb-2"
+                onClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <Calendar
+                  mode="range"
+                  numberOfMonths={1}
+                  selected={createdRange}
+                  onSelect={setCreatedRange}
+                  locale={vi}
+                />
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -245,14 +307,42 @@ export default function ClientGrManager({ page }: ClientGrManagerProps) {
               </ButtonGroup>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-0">
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("updated_at");
+                  setSortOrder("desc");
+                }}
+              >
                 <CalendarArrowDown />
                 Mới nhất
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("updated_at");
+                  setSortOrder("asc");
+                }}
+              >
                 <CalendarArrowUp />
-                Cũ nhất
+                Cập nhật
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <CalendarRange />
+                Từ - đến
+              </DropdownMenuItem>
+              <div
+                className="px-2 pb-2"
+                onClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <Calendar
+                  mode="range"
+                  numberOfMonths={1}
+                  selected={updatedRange}
+                  onSelect={setUpdatedRange}
+                  locale={vi}
+                />
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -273,7 +363,6 @@ export default function ClientGrManager({ page }: ClientGrManagerProps) {
           </InputGroupAddon>
         </InputGroup>
       </div>
-
       <Table
         className={cn(
           isLoading ||

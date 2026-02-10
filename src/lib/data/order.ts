@@ -68,20 +68,28 @@ export type UpdateOrderPayload = {
   })[];
 };
 
+export type OrderListParams = {
+  client_id?: string;
+  status?: string;
+  q?: string;
+  delivery_date_from?: string;
+  delivery_date_to?: string;
+  created_at_from?: string;
+  created_at_to?: string;
+  sort_by?: "created_at" | "delivery_date";
+  sort_order?: "asc" | "desc";
+};
+
 export async function getOrderList(
   page: number = 1,
   size: number = 10,
-  client_id?: string,
-  status?: string,
-  q?: string
+  params: OrderListParams = {}
 ): Promise<OrderListResponse> {
   const res = await axiosInstance.get(`/orders`, {
     params: {
       page,
       size,
-      status,
-      client_id,
-      q,
+      ...params,
     },
   });
   return res.data;
