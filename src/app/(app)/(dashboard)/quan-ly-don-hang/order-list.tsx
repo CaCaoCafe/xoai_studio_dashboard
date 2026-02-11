@@ -36,7 +36,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import PaginationControl from "@/components/pagination-control";
-// import OrderBadge from "./order-badge";
+import OrderBadge from "./order-badge";
 import { useEffect, useState } from "react";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
@@ -218,7 +218,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -234,7 +234,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -250,7 +250,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -273,9 +273,9 @@ export default function OrderList({ page }: OrderListProps) {
           <TableCell className="text-center">{rowIndex}</TableCell>
           <TableCell>{order.client_group_name || "-"}</TableCell>
           <TableCell>{order.delivery_location || "-"}</TableCell>
-          {/* <TableCell>
+          <TableCell>
             <OrderBadge variant={order.status} />
-          </TableCell> */}
+          </TableCell>
           <TableCell>{order.ship_to_sap_id || "-"}</TableCell>
           <TableCell>
             {order.delivery_date ? format(new Date(order.delivery_date), "HH:mm - dd/MM/yyyy") : "-"}
@@ -457,6 +457,7 @@ export default function OrderList({ page }: OrderListProps) {
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>Tên nhóm khách hàng</TableHead>
               <TableHead>Địa chỉ Ship-to</TableHead>
+              <TableHead>Trạng thái</TableHead>
               <TableHead>Ship-to SAP ID</TableHead>
               <TableHead>Ngày giao hàng</TableHead>
               <TableHead>Ngày tạo</TableHead>

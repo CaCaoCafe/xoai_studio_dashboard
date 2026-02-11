@@ -67,7 +67,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import {
-  searchGroupProductList,
   getGroupProductList,
   GroupProduct,
 } from "@/lib/data/group-products";
@@ -201,12 +200,10 @@ export default function ShipToProducts({
 
     const { data: productsData, isLoading: isLoadingProducts } = useSWR(
       open ? ["group-products-search", clientGroupId, debouncedSearch] : null,
-      ([, groupId, query]) => {
-        if (query.trim()) {
-          return searchGroupProductList(groupId, 1, 50, query);
-        }
-        return getGroupProductList(groupId, 1, 50);
-      },
+      ([, groupId, query]) =>
+        getGroupProductList(groupId, 1, 50, {
+          q: query.trim() || undefined,
+        }),
       {
         shouldRetryOnError: false,
         keepPreviousData: true,

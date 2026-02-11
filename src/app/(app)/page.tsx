@@ -3,6 +3,6 @@ import { redirect, RedirectType } from "next/navigation";
 
 export default function Page() {
   //temporary redirect to order management page
-  redirect("/tong-quan", RedirectType.replace);
+  redirect("/quan-ly-don-hang", RedirectType.replace);
   // return <Home />;
 }

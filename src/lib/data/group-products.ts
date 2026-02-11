@@ -22,6 +22,11 @@ export type GroupProductListResponse = {
   size: number;
 };
 
+export type GroupProductListParams = {
+  q?: string;
+  sort_product?: "asc" | "desc";
+};
+
 export type GroupProductImportResult = {
   message: string;
   total_imported: number;
@@ -60,31 +65,14 @@ export async function getGroupProductList(
   client_group_id: string,
   page: number = 1,
   size: number = 10,
-  q?: string
+  params: GroupProductListParams = {}
 ): Promise<GroupProductListResponse> {
   const res = await axiosInstance.get(`/group-products`, {
     params: {
       client_group_id,
       page,
       size,
-      q,
-    },
-  });
-  return res.data;
-}
-
-export async function searchGroupProductList(
-  client_group_id: string,
-  page: number = 1,
-  size: number = 10,
-  q: string
-): Promise<GroupProductListResponse> {
-  const res = await axiosInstance.get(`/group-products/search`, {
-    params: {
-      client_group_id,
-      page,
-      size,
-      q,
+      ...params,
     },
   });
   return res.data;

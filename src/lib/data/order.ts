@@ -24,7 +24,7 @@ export type Order = {
   user_message_content: string | null;
   note: string; //max 100 chars
   total_amount: string;
-  status: "pending" | "confirmed" | "shipped" | "cancelled"; // default: "pending"
+  status: "pending" | "confirmed" | "done" | "cancelled"; // default: "pending"
   delivery_date: string | null; // ISO date string or null
   delivery_location: string | null;
 
@@ -120,5 +120,10 @@ export async function exportOrdersToExcel(
     params: payload,
     responseType: "blob",
   });
+  return res.data;
+}
+
+export async function confirmOrder(orderId: string): Promise<Order> {
+  const res = await axiosInstance.patch(`/orders/${orderId}/confirm`);
   return res.data;
 }

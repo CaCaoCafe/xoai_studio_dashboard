@@ -2,21 +2,21 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 interface OrderBadgeProps {
-  variant: "pending" | "shipped" | "confirmed" | "cancelled";
+  variant: "pending" | "done" | "confirmed" | "cancelled";
   className?: string;
 }
 
 const statusStyles: Record<OrderBadgeProps["variant"], string> = {
   pending: "bg-[#FFF4CE] text-[#B76E00]",
-  shipped: "bg-[#D9E8FF] text-[#1E65D6]",
+  done: "bg-[#D9E8FF] text-[#1E65D6]",
   confirmed: "bg-[#DFF5DF] text-[#2E7D32]",
   cancelled: "bg-red-100 text-destructive",
 };
 
 const statusLabels: Record<OrderBadgeProps["variant"], string> = {
-  pending: "Đang giao dịch",
-  shipped: "Đang vận chuyển",
-  confirmed: "Đã hoàn thành",
+  pending: "Chờ duyệt phản hồi",
+  confirmed: "Duyệt phản hồi",
+  done: "Đã phản hồi khách hàng",
   cancelled: "Đã hủy",
 };
 

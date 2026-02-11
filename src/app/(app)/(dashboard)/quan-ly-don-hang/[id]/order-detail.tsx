@@ -7,6 +7,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { DatePicker } from "@/components/ui/date-picker";
 import { type Order, type OrderItem } from "@/lib/data/order";
 import {
+  Check,
   ChevronLeft,
   MessageSquareTextIcon,
   MessageSquareWarningIcon,
@@ -20,7 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useState, useMemo } from "react";
 import useSWR from "swr";
-import { getOrderById, updateOrderById } from "@/lib/data/order";
+import { confirmOrder, getOrderById, updateOrderById } from "@/lib/data/order";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
@@ -85,8 +86,8 @@ import {
 } from "@/components/ui/drawer";
 import { useDebounceValue } from "usehooks-ts";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useRouter } from "next/navigation";
 import {
-  searchGroupProductList,
   getGroupProductList,
   GroupProduct,
 } from "@/lib/data/group-products";
@@ -108,15 +109,16 @@ type OrderFormData = z.infer<typeof orderFormSchema>;
 
 const getStatusLabel = (status: Order["status"]) => {
   const statusMap = {
-    pending: "Đang giao dịch",
-    shipped: "Đang vận chuyển",
-    confirmed: "Đã hoàn thành",
+    pending: "Chờ duyệt phản hồi",
+    done: "Đã phản hồi khách hàng",
+    confirmed: "Duyệt phản hồi",
     cancelled: "Đã hủy",
   };
   return statusMap[status] || status;
 };
 
 export default function OrderDetail({ id }: OrderDetailProps) {
+  const router = useRouter();
   const {
     data: order,
     error,
@@ -135,6 +137,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [originalItems, setOriginalItems] = useState<OrderItem[]>([]);
   const [totalAmount, setTotalAmount] = useState<string>("0");
   const [isSaving, setIsSaving] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const isMobile = useIsMobile();
 
   const {
@@ -188,6 +191,27 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     setCurrentPage(1);
   };
 
+  const handleConfirmOrder = async () => {
+    if (!order || status !== "pending") return;
+    setIsConfirming(true);
+    try {
+      await confirmOrder(order.id);
+      setStatus("confirmed");
+      toast.success("Duyệt đơn hàng thành công!");
+      await mutate();
+      router.refresh();
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail ||
+            "Có lỗi xảy ra khi Duyệt đơn hàng.",
+        ),
+      );
+    } finally {
+      setIsConfirming(false);
+    }
+  };
+
   const handleQuantityChange = (itemId: string, newQuantity: string) => {
     const updatedItems = items.map((item) =>
       item.id === itemId ? { ...item, quantity: newQuantity } : item,
@@ -219,12 +243,10 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       open && order?.client_group_id
         ? ["products-search", order.client_group_id, debouncedSearch]
         : null,
-      ([, groupId, query]) => {
-        if (query.trim()) {
-          return searchGroupProductList(groupId, 1, 50, query);
-        }
-        return getGroupProductList(groupId, 1, 50);
-      },
+      ([, groupId, query]) =>
+        getGroupProductList(groupId, 1, 50, {
+          q: query.trim() || undefined,
+        }),
       {
         shouldRetryOnError: false,
         keepPreviousData: true,
@@ -487,7 +509,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         items: updatedItems,
       });
       await mutate();
-      toast.success("Cập nhật đơn hàng thành công!");
+      toast.success("Lưu chỉnh sửa thành công!");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
@@ -553,8 +575,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                 Góp ý
               </Button>
             }
-          />
-
+          />          
           <FeedbackList
             orderId={order.id}
             trigger={
@@ -640,11 +661,21 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
           <Field className="gap-1">
             <FieldLabel>Trạng thái</FieldLabel>
-            <Input
-              value={getStatusLabel(status)}
-              disabled
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
-            />
+            <div className="flex gap-2">
+              <Input
+                value={getStatusLabel(status)}
+                disabled
+                className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
+              />
+              <Button
+                onClick={handleConfirmOrder}
+                disabled={isConfirming || status !== "pending"}
+                className="h-10 whitespace-nowrap"
+              >
+                {isConfirming && <Spinner />}
+                Duyệt đơn hàng
+              </Button>
+            </div>
           </Field>
 
           <Field className="gap-1">
