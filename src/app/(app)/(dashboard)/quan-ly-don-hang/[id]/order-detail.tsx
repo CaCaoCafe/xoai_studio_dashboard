@@ -109,9 +109,9 @@ type OrderFormData = z.infer<typeof orderFormSchema>;
 
 const getStatusLabel = (status: Order["status"]) => {
   const statusMap = {
-    pending: "Chờ duyệt đơn hàng",
-    shipped: "Đang vận chuyển",
-    confirmed: "Đã duyệt đơn hàng",
+    pending: "Chờ duyệt phản hồi",
+    done: "Đã phản hồi khách hàng",
+    confirmed: "Duyệt phản hồi",
     cancelled: "Đã hủy",
   };
   return statusMap[status] || status;
@@ -192,10 +192,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   };
 
   const handleConfirmOrder = async () => {
-    if (!order || order.status !== "pending") return;
+    if (!order || status !== "pending") return;
     setIsConfirming(true);
     try {
       await confirmOrder(order.id);
+      setStatus("confirmed");
       toast.success("Duyệt đơn hàng thành công!");
       await mutate();
       router.refresh();
@@ -452,7 +453,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       });
 
       await mutate();
-      toast.success("Duyệt đơn hàng thành công!");
+      toast.success("Xóa sản phẩm thành công!");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
@@ -508,7 +509,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         items: updatedItems,
       });
       await mutate();
-      toast.success("Duyệt đơn hàng thành công!");
+      toast.success("Lưu chỉnh sửa thành công!");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
@@ -668,7 +669,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               />
               <Button
                 onClick={handleConfirmOrder}
-                disabled={isConfirming || order.status !== "pending"}
+                disabled={isConfirming || status !== "pending"}
                 className="h-10 whitespace-nowrap"
               >
                 {isConfirming && <Spinner />}
