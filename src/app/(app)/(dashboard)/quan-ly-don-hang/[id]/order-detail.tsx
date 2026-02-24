@@ -281,6 +281,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         product_sap_id: product.product_sap_id,
         product_name: product.product_name,
         product_name_full: product.product_name_full,
+        customer_input_name: null,
         quantity: "1", // Default quantity
         price: product.price,
         sap_unit: product.sap_unit || "",
@@ -442,6 +443,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         product_sap_id: item.product_sap_id,
         product_name: item.product_name_full || item.product_name,
         product_name_full: item.product_name_full || item.product_name,
+        customer_input_name: item.customer_input_name,
         quantity: item.quantity,
         price: item.price,
         sap_unit: item.sap_unit,
@@ -480,6 +482,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           product_sap_id: item.product_sap_id,
           product_name: item.product_name_full || item.product_name,
           product_name_full: item.product_name_full || item.product_name,
+          customer_input_name: item.customer_input_name,
           quantity: item.quantity,
           price: item.price,
           sap_unit: item.sap_unit,
@@ -707,7 +710,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>SAP ID</TableHead>
-              <TableHead>Tên sản phẩm</TableHead>
+              <TableHead>Tên khách hàng nhắn</TableHead>
+              <TableHead>Tên sản phẩm AI chọn</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
               <TableHead>Đơn vị SAP</TableHead>
               {/* <TableHead>Giá</TableHead> */}
@@ -718,7 +722,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             {paginatedItems.length === 0 ? (
               <TableRow className="hover:bg-background">
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="text-center py-6 text-muted-foreground hover:bg-background"
                 >
                   <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -734,6 +738,9 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                   <TableRow key={item.id}>
                     <TableCell className="text-center">{stt}</TableCell>
                     <TableCell>{item.product_sap_id || "-"}</TableCell>
+                    <TableCell>
+                      {item.customer_input_name || "-"}
+                    </TableCell>
                     <TableCell>
                       {item.product_name_full || item.product_name}
                     </TableCell>
