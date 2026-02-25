@@ -354,7 +354,7 @@ export function EditProductDialog({
       await updateGroupProduct(product.id, {
         product_name_full: data.product_name_full,
         product_sap_id: data.product_sap_id,
-        dictionaries: data.dictionaries || undefined,
+        dictionaries: (data.dictionaries ?? "").trim(),
         sap_unit: data.sap_unit || undefined,
         sell_unit: data.sell_unit || undefined,
         price: data.price,
