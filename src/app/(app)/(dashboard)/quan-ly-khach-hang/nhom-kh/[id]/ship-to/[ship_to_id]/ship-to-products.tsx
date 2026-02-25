@@ -67,7 +67,6 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import {
-  searchGroupProductList,
   getGroupProductList,
   GroupProduct,
 } from "@/lib/data/group-products";
@@ -201,12 +200,10 @@ export default function ShipToProducts({
 
     const { data: productsData, isLoading: isLoadingProducts } = useSWR(
       open ? ["group-products-search", clientGroupId, debouncedSearch] : null,
-      ([, groupId, query]) => {
-        if (query.trim()) {
-          return searchGroupProductList(groupId, 1, 50, query);
-        }
-        return getGroupProductList(groupId, 1, 50);
-      },
+      ([, groupId, query]) =>
+        getGroupProductList(groupId, 1, 50, {
+          q: query.trim() || undefined,
+        }),
       {
         shouldRetryOnError: false,
         keepPreviousData: true,
@@ -293,14 +290,13 @@ export default function ShipToProducts({
                     >
                       <div className="flex flex-col gap-1 w-full">
                         <span className="font-medium">
-                          {product.product_name}
+                          {product.product_name_full || product.product_name}
                         </span>
                         <div className="flex gap-2 text-xs text-muted-foreground justify-between">
                           <span>SAP ID: {product.product_sap_id}</span>
-
-                          <span>
+                          {/* <span>
                             {Number(product.price).toLocaleString("en-US")} VND
-                          </span>
+                          </span> */}
                         </div>
                       </div>
                     </CommandItem>
@@ -353,7 +349,7 @@ export default function ShipToProducts({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -369,7 +365,7 @@ export default function ShipToProducts({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -385,7 +381,7 @@ export default function ShipToProducts({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -406,15 +402,14 @@ export default function ShipToProducts({
       return (
         <TableRow key={item.id}>
           <TableCell className="text-center">{rowIndex}</TableCell>
-          <TableCell>{product.product_name}</TableCell>
+          <TableCell>{product.product_name_full || product.product_name}</TableCell>
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.dictionaries || "-"}</TableCell>
-          <TableCell>{product.unit}</TableCell>
-          <TableCell>{formatPrice(product.price)}</TableCell>
+          <TableCell>{product.sap_unit || product.sell_unit || "-"}</TableCell>
           <TableCell>
             <DeleteShipToProductDialog
               id={item.id}
-              productName={product.product_name}
+              productName={product.product_name_full || product.product_name}
               trigger={
                 <Button
                   size="icon-sm"
@@ -516,7 +511,6 @@ export default function ShipToProducts({
               <TableHead>Sản phẩm SAP ID</TableHead>
               <TableHead>Tên gọi khác</TableHead>
               <TableHead>Đơn vị</TableHead>
-              <TableHead>Giá tiền (VND)</TableHead>
               <TableHead className="w-14"></TableHead>
             </TableRow>
           </TableHeader>

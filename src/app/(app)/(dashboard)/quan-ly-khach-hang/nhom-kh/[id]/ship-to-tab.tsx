@@ -6,6 +6,7 @@ import {
   ArrowDownZA,
   CalendarArrowDown,
   CalendarArrowUp,
+  CalendarRange,
   ChevronDown,
   ImportIcon,
   PencilLineIcon,
@@ -16,6 +17,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ButtonGroup } from "@/components/ui/button-group";
@@ -47,13 +49,15 @@ import useSWR from "swr";
 import {
   getGroupShipToList,
   ImportGroupShipTosFromExcel,
-  searchGroupShipToList,
 } from "@/lib/data/group-ship-tos";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
 import { Icons } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useDebounceValue } from "usehooks-ts";
+import { DateRange } from "react-day-picker";
+import { Calendar } from "@/components/ui/calendar";
+import { vi } from "date-fns/locale";
 import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 import { useRouter } from "@bprogress/next";
@@ -71,11 +75,15 @@ export default function ShipToTab({
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+  const [createdRange, setCreatedRange] = useState<DateRange | undefined>();
+  const [updatedRange, setUpdatedRange] = useState<DateRange | undefined>();
+  const [sortBy, setSortBy] = useState<"created_at" | "updated_at" | "ship_to_address">("created_at");
+  const [sortShipTos, setSortShipTos] = useState<"asc" | "desc">("desc");
 
   // Reset to page 1 when search query changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, createdRange, updatedRange, sortBy, sortShipTos]);
 
   const { data, error, isLoading, mutate } = useSWR(
     [
@@ -84,13 +92,33 @@ export default function ShipToTab({
       currentPage,
       rowsPerPage,
       debouncedSearch,
+      createdRange?.from,
+      createdRange?.to,
+      updatedRange?.from,
+      updatedRange?.to,
+      sortBy,
+      sortShipTos,
     ],
-    ([, groupId, page, size, q]) => {
-      if (q) {
-        return searchGroupShipToList(groupId, page, size, q);
-      }
-      return getGroupShipToList(groupId, page, size);
-    },
+    ([, groupId, page, size, q]) =>
+      getGroupShipToList(groupId, page, size, {
+        q: q || undefined,
+        created_at_from:
+          createdRange?.from && createdRange?.to
+            ? format(createdRange.from, "yyyy-MM-dd")
+            : undefined,
+        created_at_to: createdRange?.from
+          ? format(createdRange.to ?? createdRange.from, "yyyy-MM-dd")
+          : undefined,
+        updated_at_from:
+          updatedRange?.from && updatedRange?.to
+            ? format(updatedRange.from, "yyyy-MM-dd")
+            : undefined,
+        updated_at_to: updatedRange?.from
+          ? format(updatedRange.to ?? updatedRange.from, "yyyy-MM-dd")
+          : undefined,
+        sort_by: sortBy,
+        sort_ship_tos: sortShipTos,
+      }),
     {
       shouldRetryOnError: false,
     }
@@ -277,7 +305,7 @@ export default function ShipToTab({
             <DropdownMenuTrigger asChild>
               <ButtonGroup>
                 <Button variant="outline" size="sm">
-                  Địa chỉ Ship-to
+                  Lọc địa chỉ Ship-to
                 </Button>
                 <Button size="icon-sm" variant="outline">
                   <ChevronDown />
@@ -285,11 +313,21 @@ export default function ShipToTab({
               </ButtonGroup>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-[120px]">
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("ship_to_address");
+                  setSortShipTos("asc");
+                }}
+              >
                 <ArrowDownAz />
                 Từ A-Z
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("ship_to_address");
+                  setSortShipTos("desc");
+                }}
+              >
                 <ArrowDownZA />
                 Từ Z-A
               </DropdownMenuItem>
@@ -307,14 +345,42 @@ export default function ShipToTab({
               </ButtonGroup>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-0">
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("created_at");
+                  setSortShipTos("desc");
+                }}
+              >
                 <CalendarArrowDown />
                 Mới nhất
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("created_at");
+                  setSortShipTos("asc");
+                }}
+              >
                 <CalendarArrowUp />
                 Cũ nhất
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <CalendarRange />
+                Từ - đến
+              </DropdownMenuItem>
+              <div
+                className="px-2 pb-2"
+                onClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <Calendar
+                  mode="range"
+                  numberOfMonths={1}
+                  selected={createdRange}
+                  onSelect={setCreatedRange}
+                  locale={vi}
+                />
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -330,14 +396,42 @@ export default function ShipToTab({
               </ButtonGroup>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-0">
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("updated_at");
+                  setSortShipTos("desc");
+                }}
+              >
                 <CalendarArrowDown />
                 Mới nhất
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setSortBy("updated_at");
+                  setSortShipTos("asc");
+                }}
+              >
                 <CalendarArrowUp />
                 Cũ nhất
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                <CalendarRange />
+                Từ - đến
+              </DropdownMenuItem>
+              <div
+                className="px-2 pb-2"
+                onClick={(e) => e.stopPropagation()}
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <Calendar
+                  mode="range"
+                  numberOfMonths={1}
+                  selected={updatedRange}
+                  onSelect={setUpdatedRange}
+                  locale={vi}
+                />
+              </div>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -396,7 +490,6 @@ export default function ShipToTab({
           />
         </div>
       </div>
-
       {/* Ship-to Table */}
       <Table
         className={cn(

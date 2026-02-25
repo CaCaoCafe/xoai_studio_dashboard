@@ -45,7 +45,6 @@ import useSWR from "swr";
 import {
   getGroupProductList,
   ImportGroupProductsFromExcel,
-  searchGroupProductList,
 } from "@/lib/data/group-products";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
@@ -65,11 +64,12 @@ export default function ProductTab({
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(50);
   const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+  const [sortProduct, setSortProduct] = useState<"asc" | "desc">("desc");
 
   // Reset to page 1 when search query changes
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, sortProduct]);
 
   const { data, error, isLoading, mutate } = useSWR(
     [
@@ -78,13 +78,13 @@ export default function ProductTab({
       currentPage,
       rowsPerPage,
       debouncedSearch,
+      sortProduct,
     ],
-    ([, groupId, page, size, q]) => {
-      if (q) {
-        return searchGroupProductList(groupId, page, size, q);
-      }
-      return getGroupProductList(groupId, page, size);
-    },
+    ([, groupId, page, size, q]) =>
+      getGroupProductList(groupId, page, size, {
+        q: q || undefined,
+        sort_product: sortProduct,
+      }),
     {
       shouldRetryOnError: false,
     }
@@ -118,7 +118,7 @@ export default function ProductTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -150,7 +150,7 @@ export default function ProductTab({
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={7}
+            colSpan={6}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -167,11 +167,12 @@ export default function ProductTab({
       return (
         <TableRow key={product.id}>
           <TableCell className="text-center">{rowIndex}</TableCell>
-          <TableCell>{product.product_name}</TableCell>
+          <TableCell>{product.product_name_full || product.product_name}</TableCell>
           <TableCell>{product.product_sap_id}</TableCell>
           <TableCell>{product.dictionaries || "-"}</TableCell>
-          <TableCell>{product.unit}</TableCell>
-          <TableCell>{formatPrice(product.price)}</TableCell>
+          <TableCell>{product.sap_unit || "-"}</TableCell>
+          <TableCell>{product.sell_unit || "-"}</TableCell>
+          {/* <TableCell>{formatPrice(product.price)}</TableCell> */}
           <TableCell>
             <ButtonGroup className="justify-self-center">
               <EditProductDialog
@@ -204,7 +205,7 @@ export default function ProductTab({
           <DropdownMenuTrigger asChild>
             <ButtonGroup>
               <Button variant="outline" size="sm">
-                Tên sản phẩm
+                Lọc tên sản phẩm
               </Button>
               <Button size="icon-sm" variant="outline">
                 <ChevronDown />
@@ -212,11 +213,19 @@ export default function ProductTab({
             </ButtonGroup>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-[120px]">
-            <DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setSortProduct("asc");
+              }}
+            >
               <ArrowDownAz />
               Từ A-Z
             </DropdownMenuItem>
-            <DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setSortProduct("desc");
+              }}
+            >
               <ArrowDownZA />
               Từ Z-A
             </DropdownMenuItem>
@@ -295,8 +304,9 @@ export default function ProductTab({
             <TableHead>Tên Sản phẩm</TableHead>
             <TableHead>Sản phẩm SAP ID</TableHead>
             <TableHead>Tên gọi khác</TableHead>
-            <TableHead>Đơn vị</TableHead>
-            <TableHead>Giá tiền (VND)</TableHead>
+            <TableHead>Đơn vị SAP</TableHead>
+            <TableHead>Đơn vị bán hàng</TableHead>
+            {/* <TableHead>Giá tiền (VND)</TableHead> */}
             <TableHead className="w-[160px] text-center">Hành động</TableHead>
           </TableRow>
         </TableHeader>

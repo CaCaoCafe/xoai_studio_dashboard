@@ -1,7 +1,15 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FileInputIcon, Trash2 } from "lucide-react";
+import {
+  CalendarArrowDown,
+  CalendarArrowUp,
+  ChevronDown,
+  FileInputIcon,
+  SearchIcon,
+  Trash2,
+  CalendarRange,
+} from "lucide-react";
 import {
   Table,
   TableBody,
@@ -28,19 +36,39 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import PaginationControl from "@/components/pagination-control";
-// import OrderBadge from "./order-badge";
-import { useState } from "react";
+import OrderBadge from "./order-badge";
+import { useEffect, useState } from "react";
 import { useRouter } from "@bprogress/next";
 import useSWR from "swr";
-import { getOrderList, deleteOrderById } from "@/lib/data/order";
+import {
+  getOrderList,
+  deleteOrderById,
+  exportOrdersToExcel,
+} from "@/lib/data/order";
 import { Spinner } from "@/components/ui/spinner";
 import { Icons } from "@/components/icons";
 import { getErrorMessage } from "@/lib/error-message";
 import { format } from "date-fns";
-import { TZDate } from "@date-fns/tz";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { useDebounceValue } from "usehooks-ts";
+import { Calendar } from "@/components/ui/calendar";
+import { vi } from "date-fns/locale";
+import { DateRange } from "react-day-picker";
 
 interface OrderListProps {
   page: number;
@@ -51,13 +79,61 @@ export default function OrderList({ page }: OrderListProps) {
   const { mutate } = useSWRConfig();
   const [currentPage, setCurrentPage] = useState(page);
   const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch] = useDebounceValue(searchQuery, 500);
+  const [createdRange, setCreatedRange] = useState<DateRange | undefined>();
+  const [deliveryRange, setDeliveryRange] = useState<DateRange | undefined>();
+  const [sortBy, setSortBy] = useState<"created_at" | "delivery_date">(
+    "created_at"
+  );
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedSearch, createdRange, deliveryRange, sortBy, sortOrder]);
+
+  const createdFrom =
+    createdRange?.from && createdRange?.to
+      ? format(createdRange.from, "yyyy-MM-dd")
+      : undefined;
+  const createdTo = createdRange?.from
+    ? format(createdRange.to ?? createdRange.from, "yyyy-MM-dd")
+    : undefined;
+  const deliveryFrom =
+    deliveryRange?.from && deliveryRange?.to
+      ? format(deliveryRange.from, "yyyy-MM-dd")
+      : undefined;
+  const deliveryTo = deliveryRange?.from
+    ? format(deliveryRange.to ?? deliveryRange.from, "yyyy-MM-dd")
+    : undefined;
 
   const { data, error, isLoading } = useSWR(
-    ["orders", currentPage, rowsPerPage],
-    ([, page, size]) => getOrderList(page, size),
+    [
+      "orders",
+      currentPage,
+      rowsPerPage,
+      debouncedSearch,
+      createdFrom,
+      createdTo,
+      deliveryFrom,
+      deliveryTo,
+      sortBy,
+      sortOrder,
+    ],
+    ([, page, size, q]) =>
+      getOrderList(page, size, {
+        q: q || undefined,
+        created_at_from: createdFrom,
+        created_at_to: createdTo,
+        delivery_date_from: deliveryFrom,
+        delivery_date_to: deliveryTo,
+        sort_by: sortBy,
+        sort_order: sortOrder,
+      }),
     {
       shouldRetryOnError: false,
     }
@@ -105,17 +181,44 @@ export default function OrderList({ page }: OrderListProps) {
       setIsDeleting(false);
     }
   };
-  const formatCurrency = (amount: number | string) => {
-    const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
-    return new Intl.NumberFormat("en-US").format(numAmount);
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    try {
+      const blob = await exportOrdersToExcel({});
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Danh-sach-don-hang_${format(new Date(), "dd-MM-yyyy")}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast.success("Xuất file thành công!");
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail || "Có lỗi xảy ra, vui lòng thử lại sau."
+        )
+      );
+    } finally {
+      setIsExporting(false);
+    }
   };
+  // const formatCurrency = (amount: number | string) => {
+  //   const numAmount = typeof amount === "string" ? parseFloat(amount) : amount;
+  //   return new Intl.NumberFormat("en-US").format(numAmount);
+  // };
 
   const renderTableBody = () => {
     if (isLoading) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -131,7 +234,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -147,7 +250,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={8}
+            colSpan={9}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -170,9 +273,9 @@ export default function OrderList({ page }: OrderListProps) {
           <TableCell className="text-center">{rowIndex}</TableCell>
           <TableCell>{order.client_group_name || "-"}</TableCell>
           <TableCell>{order.delivery_location || "-"}</TableCell>
-          {/* <TableCell>
+          <TableCell>
             <OrderBadge variant={order.status} />
-          </TableCell> */}
+          </TableCell>
           <TableCell>{order.ship_to_sap_id || "-"}</TableCell>
           <TableCell>
             {order.delivery_date ? format(new Date(order.delivery_date), "HH:mm - dd/MM/yyyy") : "-"}
@@ -207,12 +310,138 @@ export default function OrderList({ page }: OrderListProps) {
       <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex flex-col">
         <div className="flex items-center justify-between gap-2 p-4">
           <h1 className="text-[22px]">Quản lý đơn hàng</h1>
-          <Button variant="outline" className="text-primary border-[#0000003B]">
-            <FileInputIcon />
-            Xuất file
+          <Button 
+            variant="outline" 
+            className="text-primary border-[#0000003B]"
+            onClick={handleExport}
+            disabled={isExporting}
+          >
+            {isExporting ? (
+              <>
+                <Spinner className="mr-2" />
+                Đang xử lý...
+              </>
+            ) : (
+              <>
+                <FileInputIcon />
+                Xuất file
+              </>
+            )}
           </Button>
         </div>
+        <div className="px-4 pb-4 flex flex-col md:flex-row md:items-center gap-2 w-full">
+          <div className="flex flex-wrap gap-2 flex-1">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <ButtonGroup>
+                  <Button variant="outline" className="h-9" size="sm">
+                    Ngày tạo
+                  </Button>
+                  <Button size="icon-sm" variant="outline" className="h-9">
+                    <ChevronDown />
+                  </Button>
+                </ButtonGroup>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-0 ml-4">
+                <DropdownMenuItem
+                  onClick={() => {
+                    setSortBy("created_at");
+                    setSortOrder("desc");
+                  }}
+                >
+                  <CalendarArrowDown />
+                  Mới nhất
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setSortBy("created_at");
+                    setSortOrder("asc");
+                  }}
+                >
+                  <CalendarArrowUp />
+                  Cũ nhất
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                  <CalendarRange />
+                  Từ - Đến
+                </DropdownMenuItem>
+                <div className="px-2 pb-2" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+                  <Calendar
+                    mode="range"
+                    numberOfMonths={1}
+                    selected={createdRange}
+                    onSelect={setCreatedRange}
+                    locale={vi}
+                  />
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <ButtonGroup>
+                  <Button variant="outline" className="h-9" size="sm">
+                    Ngày giao hàng
+                  </Button>
+                  <Button size="icon-sm" variant="outline" className="h-9">
+                    <ChevronDown />
+                  </Button>
+                </ButtonGroup>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-0">
+                <DropdownMenuItem
+                  onClick={() => {
+                    setSortBy("delivery_date");
+                    setSortOrder("desc");
+                  }}
+                >
+                  <CalendarArrowDown />
+                  Mới nhất
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setSortBy("delivery_date");
+                    setSortOrder("asc");
+                  }}
+                >
+                  <CalendarArrowUp />
+                  Cũ nhất
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
+                  <CalendarRange />
+                  Từ - Đến
+                </DropdownMenuItem>
+                <div className="px-2 pb-2" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+                  <Calendar
+                    mode="range"
+                    numberOfMonths={1}
+                    selected={deliveryRange}
+                    onSelect={setDeliveryRange}
+                    locale={vi}
+                  />
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+
+          <InputGroup className="w-full md:w-auto lg:w-[360px] shadow">
+            <InputGroupInput
+              placeholder="Tìm kiếm đơn hàng"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setCurrentPage(1);
+              }}
+            />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton variant="ghost" size="icon-sm">
+                <SearchIcon />
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </div>
         <Table
           className={cn(
             isLoading ||
@@ -228,6 +457,7 @@ export default function OrderList({ page }: OrderListProps) {
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>Tên nhóm khách hàng</TableHead>
               <TableHead>Địa chỉ Ship-to</TableHead>
+              <TableHead>Trạng thái</TableHead>
               <TableHead>Ship-to SAP ID</TableHead>
               <TableHead>Ngày giao hàng</TableHead>
               <TableHead>Ngày tạo</TableHead>

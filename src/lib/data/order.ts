@@ -7,9 +7,11 @@ export type OrderItem = {
   product_sap_id: string | null;
 
   product_name: string; //max 100 chars
+  product_name_full: string;
+  customer_input_name: string | null;
   quantity: string;
   price: string;
-  unit: string;
+  sap_unit: string;
 };
 
 export type Order = {
@@ -23,7 +25,7 @@ export type Order = {
   user_message_content: string | null;
   note: string; //max 100 chars
   total_amount: string;
-  status: "pending" | "confirmed" | "shipped" | "cancelled"; // default: "pending"
+  status: "pending" | "confirmed" | "done" | "cancelled"; // default: "pending"
   delivery_date: string | null; // ISO date string or null
   delivery_location: string | null;
 
@@ -41,6 +43,11 @@ export type OrderListResponse = {
   size: number;
 };
 
+export type ExportOrderPayload = {
+  order_ids?: string; // Comma-separated list of order IDs
+  status?: string;
+};
+
 export type UpdateOrderPayload = {
   delivery_date?: string; // e.g. "2025-12-18T09:36:54.909Z"
   // status?: "pending" | "confirmed" | "shipped" | "cancelled";
@@ -53,26 +60,38 @@ export type UpdateOrderPayload = {
     | "group_product_id"
     | "product_sap_id"
     | "product_name"
+    | "product_name_full"
+    | "customer_input_name"
     | "quantity"
     | "price"
-    | "unit"
+    | "sap_unit"
   > & {
     id?: string; // Optional id - omit for new items, include for updating existing items
   })[];
 };
 
+export type OrderListParams = {
+  client_id?: string;
+  status?: string;
+  q?: string;
+  delivery_date_from?: string;
+  delivery_date_to?: string;
+  created_at_from?: string;
+  created_at_to?: string;
+  sort_by?: "created_at" | "delivery_date";
+  sort_order?: "asc" | "desc";
+};
+
 export async function getOrderList(
   page: number = 1,
   size: number = 10,
-  client_id?: string,
-  status?: string
+  params: OrderListParams = {}
 ): Promise<OrderListResponse> {
   const res = await axiosInstance.get(`/orders`, {
     params: {
       page,
       size,
-      status,
-      client_id,
+      ...params,
     },
   });
   return res.data;
@@ -85,7 +104,7 @@ export async function getOrderById(orderId: string): Promise<Order> {
 
 export async function updateOrderById(
   orderId: string,
-  payload: UpdateOrderPayload
+  payload: UpdateOrderPayload,
 ): Promise<Order> {
   const res = await axiosInstance.put(`/orders/${orderId}`, payload);
   return res.data;
@@ -93,5 +112,20 @@ export async function updateOrderById(
 
 export async function deleteOrderById(orderId: string) {
   const res = await axiosInstance.delete(`/orders/${orderId}`);
+  return res.data;
+}
+
+export async function exportOrdersToExcel(
+  payload: ExportOrderPayload,
+): Promise<Blob> {
+  const res = await axiosInstance.get(`/orders/export/excel`, {
+    params: payload,
+    responseType: "blob",
+  });
+  return res.data;
+}
+
+export async function confirmOrder(orderId: string): Promise<Order> {
+  const res = await axiosInstance.patch(`/orders/${orderId}/confirm`);
   return res.data;
 }

@@ -21,7 +21,7 @@ import { useIsClient } from "usehooks-ts";
 
 const navigationItems = [
   // {
-  //   href: "/",
+  //   href: "/tong-quan",
   //   label: "Tổng quan",
   // },
   // {

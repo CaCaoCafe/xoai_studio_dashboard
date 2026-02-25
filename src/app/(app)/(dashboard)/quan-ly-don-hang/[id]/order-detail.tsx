@@ -7,7 +7,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { DatePicker } from "@/components/ui/date-picker";
 import { type Order, type OrderItem } from "@/lib/data/order";
 import {
+  Check,
   ChevronLeft,
+  MessageSquareTextIcon,
   MessageSquareWarningIcon,
   PlusIcon,
   SearchIcon,
@@ -19,7 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useState, useMemo } from "react";
 import useSWR from "swr";
-import { getOrderById, updateOrderById } from "@/lib/data/order";
+import { confirmOrder, getOrderById, updateOrderById } from "@/lib/data/order";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
@@ -58,7 +60,10 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
-import { CreateFeedbackDialog } from "@/components/feedback-dialogs";
+import {
+  CreateFeedbackDialog,
+  FeedbackList,
+} from "@/components/feedback-dialogs";
 import {
   Command,
   CommandEmpty,
@@ -81,8 +86,8 @@ import {
 } from "@/components/ui/drawer";
 import { useDebounceValue } from "usehooks-ts";
 import { useIsMobile } from "@/hooks/use-is-mobile";
+import { useRouter } from "next/navigation";
 import {
-  searchGroupProductList,
   getGroupProductList,
   GroupProduct,
 } from "@/lib/data/group-products";
@@ -104,15 +109,16 @@ type OrderFormData = z.infer<typeof orderFormSchema>;
 
 const getStatusLabel = (status: Order["status"]) => {
   const statusMap = {
-    pending: "Đang giao dịch",
-    shipped: "Đang vận chuyển",
-    confirmed: "Đã hoàn thành",
+    pending: "Chờ duyệt phản hồi",
+    done: "Đã phản hồi khách hàng",
+    confirmed: "Duyệt phản hồi",
     cancelled: "Đã hủy",
   };
   return statusMap[status] || status;
 };
 
 export default function OrderDetail({ id }: OrderDetailProps) {
+  const router = useRouter();
   const {
     data: order,
     error,
@@ -131,6 +137,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [originalItems, setOriginalItems] = useState<OrderItem[]>([]);
   const [totalAmount, setTotalAmount] = useState<string>("0");
   const [isSaving, setIsSaving] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const isMobile = useIsMobile();
 
   const {
@@ -158,7 +165,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       reset({
         orderDeliveryLocation: order.delivery_location || "",
         deliveryDate: dateObj as Date,
-        note: order.note === "-1" ? "" : (order.note || ""),
+        note: order.note === "-1" ? "" : order.note || "",
       });
     }
   }, [order, reset]);
@@ -182,6 +189,27 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const handleRowsPerPageChange = (value: string) => {
     setRowsPerPage(Number(value));
     setCurrentPage(1);
+  };
+
+  const handleConfirmOrder = async () => {
+    if (!order || status !== "pending") return;
+    setIsConfirming(true);
+    try {
+      await confirmOrder(order.id);
+      setStatus("confirmed");
+      toast.success("Duyệt đơn hàng thành công!");
+      await mutate();
+      router.refresh();
+    } catch (error: any) {
+      toast.error(
+        getErrorMessage(
+          error?.response?.data?.detail ||
+            "Có lỗi xảy ra khi Duyệt đơn hàng.",
+        ),
+      );
+    } finally {
+      setIsConfirming(false);
+    }
   };
 
   const handleQuantityChange = (itemId: string, newQuantity: string) => {
@@ -215,12 +243,10 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       open && order?.client_group_id
         ? ["products-search", order.client_group_id, debouncedSearch]
         : null,
-      ([, groupId, query]) => {
-        if (query.trim()) {
-          return searchGroupProductList(groupId, 1, 50, query);
-        }
-        return getGroupProductList(groupId, 1, 50);
-      },
+      ([, groupId, query]) =>
+        getGroupProductList(groupId, 1, 50, {
+          q: query.trim() || undefined,
+        }),
       {
         shouldRetryOnError: false,
         keepPreviousData: true,
@@ -254,9 +280,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         group_product_id: product.id,
         product_sap_id: product.product_sap_id,
         product_name: product.product_name,
+        product_name_full: product.product_name_full,
+        customer_input_name: null,
         quantity: "1", // Default quantity
         price: product.price,
-        unit: product.unit,
+        sap_unit: product.sap_unit || "",
       };
 
       // Add the new item to the list
@@ -300,13 +328,13 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                     >
                       <div className="flex flex-col gap-1 w-full">
                         <span className="font-medium">
-                          {product.product_name}
+                          {product.product_name_full || product.product_name}
                         </span>
                         <div className="flex gap-2 text-xs text-muted-foreground justify-between">
                           <span>SAP ID: {product.product_sap_id}</span>
-                          <span>
+                          {/* <span>
                             {Number(product.price).toLocaleString("en-US")} VND
-                          </span>
+                          </span> */}
                         </div>
                       </div>
                     </CommandItem>
@@ -413,10 +441,12 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         id: item.id,
         group_product_id: item.group_product_id,
         product_sap_id: item.product_sap_id,
-        product_name: item.product_name,
+        product_name: item.product_name_full || item.product_name,
+        product_name_full: item.product_name_full || item.product_name,
+        customer_input_name: item.customer_input_name,
         quantity: item.quantity,
         price: item.price,
-        unit: item.unit,
+        sap_unit: item.sap_unit,
       }));
 
       await updateOrderById(order.id, {
@@ -450,10 +480,12 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         const itemData = {
           group_product_id: item.group_product_id,
           product_sap_id: item.product_sap_id,
-          product_name: item.product_name,
+          product_name: item.product_name_full || item.product_name,
+          product_name_full: item.product_name_full || item.product_name,
+          customer_input_name: item.customer_input_name,
           quantity: item.quantity,
           price: item.price,
-          unit: item.unit,
+          sap_unit: item.sap_unit,
         };
 
         // Only include id for existing items (not temporary ones)
@@ -468,7 +500,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       });
 
       // If note is empty and original note was "-1", keep it as "-1"
-      const noteValue = (data.note === "" && order.note === "-1") ? "-1" : data.note;
+      const noteValue =
+        data.note === "" && order.note === "-1" ? "-1" : data.note;
 
       await updateOrderById(order.id, {
         delivery_location: data.orderDeliveryLocation,
@@ -479,7 +512,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         items: updatedItems,
       });
       await mutate();
-      toast.success("Cập nhật đơn hàng thành công!");
+      toast.success("Lưu chỉnh sửa thành công!");
     } catch (error: any) {
       toast.error(
         getErrorMessage(
@@ -545,8 +578,19 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                 Góp ý
               </Button>
             }
+          />          
+          <FeedbackList
+            orderId={order.id}
+            trigger={
+              <Button
+                variant="outline"
+                className="border-[#0000003B] text-primary w-full md:w-auto whitespace-normal"
+              >
+                <MessageSquareTextIcon />
+                Xem danh sách đã góp ý
+              </Button>
+            }
           />
-
           <Button
             onClick={handleSubmit(onSubmit)}
             disabled={isSaving}
@@ -620,11 +664,21 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
           <Field className="gap-1">
             <FieldLabel>Trạng thái</FieldLabel>
-            <Input
-              value={getStatusLabel(status)}
-              disabled
-              className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
-            />
+            <div className="flex gap-2">
+              <Input
+                value={getStatusLabel(status)}
+                disabled
+                className="h-10 disabled:bg-[#0000000D] border-[#0000001A]"
+              />
+              <Button
+                onClick={handleConfirmOrder}
+                disabled={isConfirming || status !== "pending"}
+                className="h-10 whitespace-nowrap"
+              >
+                {isConfirming && <Spinner />}
+                Duyệt đơn hàng
+              </Button>
+            </div>
           </Field>
 
           <Field className="gap-1">
@@ -656,10 +710,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>SAP ID</TableHead>
-              <TableHead>Tên sản phẩm</TableHead>
+              <TableHead>Tên khách hàng nhắn</TableHead>
+              <TableHead>Tên sản phẩm AI chọn</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
-              <TableHead>Đơn vị</TableHead>
-              <TableHead>Giá</TableHead>
+              <TableHead>Đơn vị SAP</TableHead>
+              {/* <TableHead>Giá</TableHead> */}
               <TableHead className="w-14"></TableHead>
             </TableRow>
           </TableHeader>
@@ -667,7 +722,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             {paginatedItems.length === 0 ? (
               <TableRow className="hover:bg-background">
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="text-center py-6 text-muted-foreground hover:bg-background"
                 >
                   <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -683,7 +738,12 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                   <TableRow key={item.id}>
                     <TableCell className="text-center">{stt}</TableCell>
                     <TableCell>{item.product_sap_id || "-"}</TableCell>
-                    <TableCell>{item.product_name}</TableCell>
+                    <TableCell>
+                      {item.customer_input_name || "-"}
+                    </TableCell>
+                    <TableCell>
+                      {item.product_name_full || item.product_name}
+                    </TableCell>
                     <TableCell>
                       <Input
                         type="number"
@@ -695,10 +755,10 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                         className="shadow-none rounded h-9"
                       />
                     </TableCell>
-                    <TableCell className="capitalize">{item.unit}</TableCell>
-                    <TableCell>
+                    <TableCell className="capitalize">{item.sap_unit}</TableCell>
+                    {/* <TableCell>
                       {formatCurrency(parseFloat(item.price))}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell>
                       {item.id.startsWith("temp-") ? (
                         <Button
@@ -711,7 +771,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                       ) : (
                         <DeleteProductDialog
                           itemId={item.id}
-                          itemName={item.product_name}
                           onDelete={handleDeleteProduct}
                           hasUnsavedChanges={hasUnsavedChanges(item.id)}
                           isDeleting={isSaving}
@@ -759,13 +818,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
 function DeleteProductDialog({
   itemId,
-  itemName,
   onDelete,
   hasUnsavedChanges,
   isDeleting,
 }: {
   itemId: string;
-  itemName: string;
   onDelete: (itemId: string) => Promise<void>;
   hasUnsavedChanges: boolean;
   isDeleting: boolean;

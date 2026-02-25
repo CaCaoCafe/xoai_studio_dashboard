@@ -24,6 +24,16 @@ export type GroupShipToListResponse = {
   size: number;
 };
 
+export type GroupShipToListParams = {
+  q?: string;
+  created_at_from?: string;
+  created_at_to?: string;
+  updated_at_from?: string;
+  updated_at_to?: string;
+  sort_by?: "created_at" | "updated_at" | "ship_to_address";
+  sort_ship_tos?: "asc" | "desc";
+};
+
 export type GroupShipToImportResult = {
   message: string;
   total_imported: number;
@@ -61,30 +71,15 @@ export type UpdateGroupShipToPayload = {
 export async function getGroupShipToList(
   client_group_id: string,
   page: number = 1,
-  size: number = 10
+  size: number = 10,
+  params: GroupShipToListParams = {}
 ): Promise<GroupShipToListResponse> {
   const res = await axiosInstance.get(`/group-ship-tos`, {
     params: {
       client_group_id,
       page,
       size,
-    },
-  });
-  return res.data;
-}
-
-export async function searchGroupShipToList(
-  client_group_id: string,
-  page: number = 1,
-  size: number = 10,
-  q: string
-): Promise<GroupShipToListResponse> {
-  const res = await axiosInstance.get(`/group-ship-tos/search`, {
-    params: {
-      client_group_id,
-      page,
-      size,
-      q,
+      ...params,
     },
   });
   return res.data;

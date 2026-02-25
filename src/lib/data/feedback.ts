@@ -20,8 +20,19 @@ export type CreateFeedbackPayload = {
 };
 
 export async function createFeedback(
-  payload: CreateFeedbackPayload
+  payload: CreateFeedbackPayload,
 ): Promise<Feedback> {
   const res = await axiosInstance.post(`/order-feedbacks/`, payload);
+  return res.data;
+}
+
+export async function getFeedbacksByOrderId(
+  orderId: string,
+  page: number = 1,
+  size: number = 10,
+): Promise<FeedbackListResponse> {
+  const res = await axiosInstance.get(`/order-feedbacks`, {
+    params: { order_id: orderId, page, size },
+  });
   return res.data;
 }

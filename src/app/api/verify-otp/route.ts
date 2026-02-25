@@ -82,6 +82,14 @@ export async function POST(req: Request) {
   (session as any).tokenExpiresAt = exp ? exp * 1000 : undefined;
   await session.save();
 
+  const c = await cookies();
+  c.set("auth.token", accessToken, {
+    path: "/",
+    httpOnly: false, // Allow JavaScript to read
+    secure: process.env.NODE_ENV === "production",
+    maxAge: ttlSec,
+  });
+
   if (exp) {
     const c = await cookies();
     c.set("auth.exp", String(exp), {
