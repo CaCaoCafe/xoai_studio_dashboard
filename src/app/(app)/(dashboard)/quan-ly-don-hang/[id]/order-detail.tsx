@@ -742,16 +742,17 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                       {item.customer_input_name || "-"}
                     </TableCell>
                     <TableCell>
-                      {item.product_name_full || item.product_name}
+                      {item.product_sap_id ? (item.product_name_full || item.product_name) : "-"}
                     </TableCell>
                     <TableCell>
                       <Input
-                        type="number"
+                        type={item.product_sap_id ? "number" : "text"}
                         min={1}
-                        value={item.quantity}
+                        value={item.product_sap_id ? item.quantity : "-"}
                         onChange={(e) =>
                           handleQuantityChange(item.id, e.target.value)
                         }
+                        disabled={!item.product_sap_id}
                         className="shadow-none rounded h-9"
                       />
                     </TableCell>
