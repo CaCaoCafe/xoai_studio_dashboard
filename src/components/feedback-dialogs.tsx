@@ -46,12 +46,20 @@ interface CreateFeedbackDialogProps {
   orderId: string;
   userMessageContent: string | null;
   trigger?: React.ReactNode;
+  disabled?: boolean;
+  onCreated?: () => void | Promise<void>;
+  onSubmitStart?: () => void;
+  onSubmitResult?: (success: boolean) => void;
 }
 
 export function CreateFeedbackDialog({
   orderId,
   userMessageContent,
   trigger,
+  disabled = false,
+  onCreated,
+  onSubmitStart,
+  onSubmitResult,
 }: CreateFeedbackDialogProps) {
   //const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
@@ -69,16 +77,19 @@ export function CreateFeedbackDialog({
   });
 
   const onSubmit = async (data: CreateFeedbackFormData) => {
+    onSubmitStart?.();
     try {
       await createFeedback({
         order_id: orderId,
         comment: data.comment,
       });
+      await onCreated?.();
+      onSubmitResult?.(true);
       toast.success("Gửi góp ý thành công!");
-      setOpen(false);
       reset();
       //mutate((key) => Array.isArray(key) && key[0] === "order-feedbacks");
     } catch (error: any) {
+      onSubmitResult?.(false);
       toast.error(
         getErrorMessage(
           error?.response?.data?.detail ||
@@ -92,6 +103,9 @@ export function CreateFeedbackDialog({
     <Dialog
       open={open}
       onOpenChange={(isOpen) => {
+        if (disabled && isOpen) {
+          return;
+        }
         setOpen(isOpen);
         if (!isOpen) {
           reset();
@@ -141,11 +155,7 @@ export function CreateFeedbackDialog({
 
           <DialogFooter className="mt-4">
             <DialogClose asChild>
-              <Button
-                variant="outline"
-                disabled={isSubmitting}
-                className="md:min-w-20"
-              >
+              <Button variant="outline" className="md:min-w-20">
                 Hủy
               </Button>
             </DialogClose>

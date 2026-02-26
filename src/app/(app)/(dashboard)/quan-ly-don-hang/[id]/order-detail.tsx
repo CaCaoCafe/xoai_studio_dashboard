@@ -19,7 +19,7 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import { confirmOrder, getOrderById, updateOrderById } from "@/lib/data/order";
 import { toast } from "sonner";
@@ -109,6 +109,7 @@ type OrderFormData = z.infer<typeof orderFormSchema>;
 
 const getStatusLabel = (status: Order["status"]) => {
   const statusMap = {
+    creating: "Đang tạo phản hồi",
     pending: "Chờ duyệt phản hồi",
     done: "Đã phản hồi khách hàng",
     confirmed: "Duyệt phản hồi",
@@ -138,7 +139,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   const [totalAmount, setTotalAmount] = useState<string>("0");
   const [isSaving, setIsSaving] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isFeedbackProcessing, setIsFeedbackProcessing] = useState(false);
   const isMobile = useIsMobile();
+  const isCreating = status === "creating" || isFeedbackProcessing;
+  const pollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const {
     register,
@@ -191,6 +196,46 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     setCurrentPage(1);
   };
 
+  const clearRealtimePolling = () => {
+    if (pollTimeoutRef.current) {
+      clearTimeout(pollTimeoutRef.current);
+      pollTimeoutRef.current = null;
+    }
+
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
+  };
+
+  const startDelayedRealtimeCheck = () => {
+    clearRealtimePolling();
+
+    pollTimeoutRef.current = setTimeout(() => {
+      const pollOrderStatus = async () => {
+        try {
+          const latest = await mutate();
+          if (latest?.status && latest.status !== "creating") {
+            setIsFeedbackProcessing(false);
+            clearRealtimePolling();
+            router.refresh();
+          }
+        } catch {
+          // keep polling on next interval tick
+        }
+      };
+
+      pollOrderStatus();
+      pollIntervalRef.current = setInterval(pollOrderStatus, 3000);
+    }, 10000);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearRealtimePolling();
+    };
+  }, []);
+
   const handleConfirmOrder = async () => {
     if (!order || status !== "pending") return;
     setIsConfirming(true);
@@ -233,7 +278,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return new Intl.NumberFormat("en-US").format(amount);
   };
 
-  const AddProductCombobox = () => {
+  const AddProductCombobox = ({ disabled }: { disabled?: boolean }) => {
     const [open, setOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [isAdding, setIsAdding] = useState(false);
@@ -350,9 +395,15 @@ export default function OrderDetail({ id }: OrderDetailProps) {
 
     if (isMobile) {
       return (
-        <Drawer open={open} onOpenChange={setOpen}>
+        <Drawer
+          open={open}
+          onOpenChange={(nextOpen) => {
+            if (disabled) return;
+            setOpen(nextOpen);
+          }}
+        >
           <DrawerTrigger asChild>
-            <Button className="w-full md:w-auto">
+            <Button className="w-full md:w-auto" disabled={disabled}>
               <PlusIcon />
               Thêm sản phẩm
             </Button>
@@ -369,9 +420,15 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     }
 
     return (
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (disabled) return;
+          setOpen(nextOpen);
+        }}
+      >
         <PopoverTrigger asChild>
-          <Button className="w-full md:w-auto">
+          <Button className="w-full md:w-auto" disabled={disabled}>
             <PlusIcon />
             Thêm sản phẩm
           </Button>
@@ -569,12 +626,29 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           <CreateFeedbackDialog
             orderId={id}
             userMessageContent={order.user_message_content || null}
+            disabled={isCreating}
+            onSubmitStart={() => {
+              setIsFeedbackProcessing(true);
+            }}
+            onSubmitResult={(success) => {
+              if (!success) {
+                setIsFeedbackProcessing(false);
+                clearRealtimePolling();
+                return;
+              }
+              clearRealtimePolling();
+              router.replace("/quan-ly-don-hang");
+            }}
+            onCreated={async () => {
+              await mutate();
+            }}
             trigger={
               <Button
                 variant="outline"
                 className="border-[#0000003B] text-primary w-full md:w-auto"
+                disabled={isCreating}
               >
-                <MessageSquareWarningIcon />
+                {isCreating ? <Spinner /> : <MessageSquareWarningIcon />}
                 Góp ý
               </Button>
             }
@@ -585,6 +659,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <Button
                 variant="outline"
                 className="border-[#0000003B] text-primary w-full md:w-auto whitespace-normal"
+                disabled={isCreating}
               >
                 <MessageSquareTextIcon />
                 Xem danh sách đã góp ý
@@ -593,7 +668,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           />
           <Button
             onClick={handleSubmit(onSubmit)}
-            disabled={isSaving}
+            disabled={isSaving || isCreating}
             className="w-full md:w-auto"
           >
             {isSaving && <Spinner />}
@@ -672,7 +747,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               />
               <Button
                 onClick={handleConfirmOrder}
-                disabled={isConfirming || status !== "pending"}
+                disabled={isConfirming || status !== "pending" || isCreating}
                 className="h-10 whitespace-nowrap"
               >
                 {isConfirming && <Spinner />}
@@ -697,7 +772,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         <div className="p-4 rounded-t-xl flex flex-col md:flex-row items-center justify-between gap-4">
           <h2 className="text-lg font-medium shrink-0">Danh sách sản phẩm</h2>
           <div className="w-full flex flex-col md:flex-row gap-2 items-center justify-end">
-            <AddProductCombobox />
+            <AddProductCombobox disabled={isCreating} />
           </div>
         </div>
         <Table
@@ -765,6 +840,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                         <Button
                           size="icon"
                           variant="ghost"
+                          disabled={isCreating}
                           onClick={() => handleDeleteTempProduct(item.id)}
                         >
                           <Trash2 className="text-destructive" />
@@ -775,6 +851,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                           onDelete={handleDeleteProduct}
                           hasUnsavedChanges={hasUnsavedChanges(item.id)}
                           isDeleting={isSaving}
+                          disabled={isCreating}
                         />
                       )}
                     </TableCell>
@@ -792,6 +869,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             </Button>
             <Select
               value={rowsPerPage.toString()}
+              disabled={isCreating}
               onValueChange={handleRowsPerPageChange}
             >
               <SelectTrigger className="px-2">
@@ -806,11 +884,13 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             </Select>
           </ButtonGroup>
 
-          <PaginationControl
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-          />
+          <div className={cn(isCreating && "pointer-events-none opacity-50")}>
+            <PaginationControl
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -822,15 +902,20 @@ function DeleteProductDialog({
   onDelete,
   hasUnsavedChanges,
   isDeleting,
+  disabled,
 }: {
   itemId: string;
   onDelete: (itemId: string) => Promise<void>;
   hasUnsavedChanges: boolean;
   isDeleting: boolean;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
   const handleTriggerClick = () => {
+    if (disabled) {
+      return;
+    }
     if (hasUnsavedChanges) {
       toast.warning("Vui lòng lưu các thay đổi trước khi xóa sản phẩm!");
       return;
@@ -848,7 +933,7 @@ function DeleteProductDialog({
       <Button
         size="icon"
         variant="ghost"
-        disabled={isDeleting}
+        disabled={isDeleting || disabled}
         onClick={handleTriggerClick}
       >
         <Trash2 className="text-destructive" />
