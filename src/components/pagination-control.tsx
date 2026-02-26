@@ -14,14 +14,17 @@ interface PaginationControlProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  disabled?: boolean;
 }
 
 export default function PaginationControl({
   currentPage,
   totalPages,
   onPageChange,
+  disabled = false,
 }: PaginationControlProps) {
   const handlePageChange = (newPage: number) => {
+    if (disabled) return;
     if (newPage < 1 || newPage > totalPages) return;
     onPageChange(newPage);
   };
@@ -88,8 +91,10 @@ export default function PaginationControl({
       <PaginationContent>
         <PaginationPrevious
           onClick={() => handlePageChange(currentPage - 1)}
-          aria-disabled={currentPage === 1}
-          className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
+          aria-disabled={disabled || currentPage === 1}
+          className={
+            disabled || currentPage === 1 ? "pointer-events-none opacity-50" : ""
+          }
         >
           Previous
         </PaginationPrevious>
@@ -105,6 +110,7 @@ export default function PaginationControl({
                 className="cursor-pointer"
                 onClick={() => handlePageChange(pageNumber)}
                 isActive={pageNumber === currentPage}
+                aria-disabled={disabled}
               >
                 {pageNumber}
               </PaginationLink>
@@ -114,9 +120,11 @@ export default function PaginationControl({
 
         <PaginationNext
           onClick={() => handlePageChange(currentPage + 1)}
-          aria-disabled={currentPage === totalPages}
+          aria-disabled={disabled || currentPage === totalPages}
           className={
-            currentPage === totalPages ? "pointer-events-none opacity-50" : ""
+            disabled || currentPage === totalPages
+              ? "pointer-events-none opacity-50"
+              : ""
           }
         >
           Next

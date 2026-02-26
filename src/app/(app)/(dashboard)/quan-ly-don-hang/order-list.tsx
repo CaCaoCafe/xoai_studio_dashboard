@@ -218,7 +218,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={9}
+            colSpan={10}
             className="text-center py-6 text-muted-foreground hover:bg-background"
           >
             <div className="flex items-center justify-center gap-2 w-full">
@@ -234,7 +234,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={9}
+            colSpan={10}
             className="text-center py-6 text-red-500 hover:bg-background"
           >
             {getErrorMessage(
@@ -250,7 +250,7 @@ export default function OrderList({ page }: OrderListProps) {
       return (
         <TableRow className="hover:bg-background">
           <TableCell
-            colSpan={9}
+            colSpan={10}
             className="text-center p-4 hover:bg-background"
           >
             <div className="flex flex-col items-center gap-4 text-muted-foreground">
@@ -272,6 +272,7 @@ export default function OrderList({ page }: OrderListProps) {
         >
           <TableCell className="text-center">{rowIndex}</TableCell>
           <TableCell>{order.client_group_name || "-"}</TableCell>
+          <TableCell>{order.client_zalo_name || "-"}</TableCell>
           <TableCell>{order.delivery_location || "-"}</TableCell>
           <TableCell>
             <OrderBadge variant={order.status} />
@@ -456,6 +457,7 @@ export default function OrderList({ page }: OrderListProps) {
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>Tên nhóm khách hàng</TableHead>
+              <TableHead>Tên khách hàng</TableHead>
               <TableHead>Địa chỉ Ship-to</TableHead>
               <TableHead>Trạng thái</TableHead>
               <TableHead>Ship-to SAP ID</TableHead>
