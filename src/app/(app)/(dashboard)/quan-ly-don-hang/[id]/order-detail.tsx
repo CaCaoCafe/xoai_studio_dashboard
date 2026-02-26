@@ -831,7 +831,9 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                         className="shadow-none rounded h-9"
                       />
                     </TableCell>
-                    <TableCell className="capitalize">{item.sap_unit}</TableCell>
+                    <TableCell className="capitalize">
+                      {item.product_sap_id ? item.sap_unit : "-"}
+                    </TableCell>
                     {/* <TableCell>
                       {formatCurrency(parseFloat(item.price))}
                     </TableCell> */}
