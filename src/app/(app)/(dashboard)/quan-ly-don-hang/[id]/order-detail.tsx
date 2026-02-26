@@ -785,8 +785,8 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             <TableRow>
               <TableHead className="text-center w-14">STT</TableHead>
               <TableHead>SAP ID</TableHead>
-              <TableHead>Tên khách hàng nhắn</TableHead>
-              <TableHead>Tên sản phẩm AI chọn</TableHead>
+              <TableHead>Tên SP khách đặt</TableHead>
+              <TableHead>Tên SP Agent chọn</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
               <TableHead>Đơn vị SAP</TableHead>
               {/* <TableHead>Giá</TableHead> */}
