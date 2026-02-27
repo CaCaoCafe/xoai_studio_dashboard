@@ -218,7 +218,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           if (latest?.status && latest.status !== "creating") {
             setIsFeedbackProcessing(false);
             clearRealtimePolling();
-            router.refresh();
+            router.replace("/quan-ly-don-hang");
           }
         } catch {
           // keep polling on next interval tick
@@ -629,6 +629,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             disabled={isCreating}
             onSubmitStart={() => {
               setIsFeedbackProcessing(true);
+              startDelayedRealtimeCheck();
             }}
             onSubmitResult={(success) => {
               if (!success) {
@@ -636,8 +637,6 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                 clearRealtimePolling();
                 return;
               }
-              clearRealtimePolling();
-              router.replace("/quan-ly-don-hang");
             }}
             onCreated={async () => {
               await mutate();
