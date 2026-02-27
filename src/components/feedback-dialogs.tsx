@@ -86,7 +86,7 @@ export function CreateFeedbackDialog({
         order_id: orderId,
         comment: data.comment,
       });
-      await onCreated?.();
+
       onSubmitResult?.(true);
       toast.success("Gửi góp ý thành công!");
       reset();
@@ -99,6 +99,12 @@ export function CreateFeedbackDialog({
         setOpen(false);
         autoCloseTimeoutRef.current = null;
       }, 5000);
+
+      if (onCreated) {
+        Promise.resolve(onCreated()).catch(() => {
+          // Do not block success UI flow if refresh callback fails
+        });
+      }
       //mutate((key) => Array.isArray(key) && key[0] === "order-feedbacks");
     } catch (error: any) {
       onSubmitResult?.(false);
