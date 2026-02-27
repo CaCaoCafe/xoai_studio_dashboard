@@ -81,6 +81,16 @@ export function CreateFeedbackDialog({
 
   const onSubmit = async (data: CreateFeedbackFormData) => {
     onSubmitStart?.();
+
+    if (autoCloseTimeoutRef.current) {
+      clearTimeout(autoCloseTimeoutRef.current);
+    }
+
+    autoCloseTimeoutRef.current = setTimeout(() => {
+      setOpen(false);
+      autoCloseTimeoutRef.current = null;
+    }, 5000);
+
     try {
       await createFeedback({
         order_id: orderId,
@@ -90,15 +100,6 @@ export function CreateFeedbackDialog({
       onSubmitResult?.(true);
       toast.success("Gửi góp ý thành công!");
       reset();
-
-      if (autoCloseTimeoutRef.current) {
-        clearTimeout(autoCloseTimeoutRef.current);
-      }
-
-      autoCloseTimeoutRef.current = setTimeout(() => {
-        setOpen(false);
-        autoCloseTimeoutRef.current = null;
-      }, 5000);
 
       if (onCreated) {
         Promise.resolve(onCreated()).catch(() => {
