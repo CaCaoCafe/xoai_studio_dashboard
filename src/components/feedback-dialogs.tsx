@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -63,6 +63,9 @@ export function CreateFeedbackDialog({
 }: CreateFeedbackDialogProps) {
   //const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
+  const autoCloseTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
 
   const {
     register,
@@ -87,6 +90,15 @@ export function CreateFeedbackDialog({
       onSubmitResult?.(true);
       toast.success("Gửi góp ý thành công!");
       reset();
+
+      if (autoCloseTimeoutRef.current) {
+        clearTimeout(autoCloseTimeoutRef.current);
+      }
+
+      autoCloseTimeoutRef.current = setTimeout(() => {
+        setOpen(false);
+        autoCloseTimeoutRef.current = null;
+      }, 5000);
       //mutate((key) => Array.isArray(key) && key[0] === "order-feedbacks");
     } catch (error: any) {
       onSubmitResult?.(false);
@@ -99,6 +111,14 @@ export function CreateFeedbackDialog({
     }
   };
 
+  useEffect(() => {
+    return () => {
+      if (autoCloseTimeoutRef.current) {
+        clearTimeout(autoCloseTimeoutRef.current);
+      }
+    };
+  }, []);
+
   return (
     <Dialog
       open={open}
@@ -108,6 +128,10 @@ export function CreateFeedbackDialog({
         }
         setOpen(isOpen);
         if (!isOpen) {
+          if (autoCloseTimeoutRef.current) {
+            clearTimeout(autoCloseTimeoutRef.current);
+            autoCloseTimeoutRef.current = null;
+          }
           reset();
         }
       }}
