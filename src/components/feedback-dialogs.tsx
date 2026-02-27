@@ -158,7 +158,7 @@ VD góp ý sai số lượng: Dầu ăn 5t, t phải là túi`
           <DialogFooter className="mt-4">
             <DialogClose asChild>
               <Button variant="outline" className="md:min-w-20">
-                Hủy
+                Đóng
               </Button>
             </DialogClose>
             <Button
