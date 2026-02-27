@@ -143,7 +143,9 @@ export function CreateFeedbackDialog({
               <Textarea
                 autoFocus
                 id="comment"
-                placeholder="Nhập nội dung góp ý"
+                placeholder={`VD góp ý sai tên: Dầu ăn phải là Dầu ăn Olita Tường An bịch 18kg
+VD góp ý sai số lượng: Dầu ăn 5t, t phải là túi`
+                }
                 className="min-h-32 max-h-[45vh] resize-none"
                 disabled={isSubmitting}
                 aria-invalid={!!errors.comment}
