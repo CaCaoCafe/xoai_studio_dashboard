@@ -7,7 +7,7 @@ interface OrderBadgeProps {
 }
 
 const statusStyles: Record<OrderBadgeProps["variant"], string> = {
-  creating: "bg-[#FDEACF] text-[#A15800]",
+  creating: "bg-[#F3E8FF] text-[#7C3AED]",
   pending: "bg-[#FFF4CE] text-[#B76E00]",
   done: "bg-[#D9E8FF] text-[#1E65D6]",
   confirmed: "bg-[#DFF5DF] text-[#2E7D32]",
