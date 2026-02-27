@@ -208,6 +208,18 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     }
   };
 
+  const isOrderNotFoundError = (error: any) => {
+    const statusCode = error?.response?.status;
+    const detail = error?.response?.data?.detail;
+
+    if (statusCode === 404) return true;
+    if (typeof detail === "string" && detail.includes("ORDER_NOT_FOUND")) {
+      return true;
+    }
+
+    return false;
+  };
+
   const startDelayedRealtimeCheck = () => {
     clearRealtimePolling();
 
@@ -220,8 +232,15 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             clearRealtimePolling();
             router.replace("/quan-ly-don-hang");
           }
-        } catch {
-          // keep polling on next interval tick
+        } catch (error: any) {
+          if (isOrderNotFoundError(error)) {
+            setIsFeedbackProcessing(false);
+            clearRealtimePolling();
+            router.replace("/quan-ly-don-hang");
+            return;
+          }
+
+          // keep polling on next interval tick for transient errors
         }
       };
 
