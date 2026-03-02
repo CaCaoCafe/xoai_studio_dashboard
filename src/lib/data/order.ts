@@ -88,7 +88,7 @@ export async function getOrderList(
   size: number = 10,
   params: OrderListParams = {}
 ): Promise<OrderListResponse> {
-  const res = await axiosInstance.get(`/orders`, {
+  const res = await axiosInstance.get(`/orders/`, {
     params: {
       page,
       size,
@@ -99,7 +99,7 @@ export async function getOrderList(
 }
 
 export async function getOrderById(orderId: string): Promise<Order> {
-  const res = await axiosInstance.get(`/orders/${orderId}`);
+  const res = await axiosInstance.get(`/orders/${orderId}/`);
   return res.data;
 }
 
@@ -107,19 +107,19 @@ export async function updateOrderById(
   orderId: string,
   payload: UpdateOrderPayload,
 ): Promise<Order> {
-  const res = await axiosInstance.put(`/orders/${orderId}`, payload);
+  const res = await axiosInstance.put(`/orders/${orderId}/`, payload);
   return res.data;
 }
 
 export async function deleteOrderById(orderId: string) {
-  const res = await axiosInstance.delete(`/orders/${orderId}`);
+  const res = await axiosInstance.delete(`/orders/${orderId}/`);
   return res.data;
 }
 
 export async function exportOrdersToExcel(
   payload: ExportOrderPayload,
 ): Promise<Blob> {
-  const res = await axiosInstance.get(`/orders/export/excel`, {
+  const res = await axiosInstance.get(`/orders/export/excel/`, {
     params: payload,
     responseType: "blob",
   });
@@ -127,6 +127,6 @@ export async function exportOrdersToExcel(
 }
 
 export async function confirmOrder(orderId: string): Promise<Order> {
-  const res = await axiosInstance.patch(`/orders/${orderId}/confirm`);
+  const res = await axiosInstance.patch(`/orders/${orderId}/confirm/`);
   return res.data;
 }
