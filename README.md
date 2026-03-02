@@ -1,4 +1,4 @@
-# senvang_dashboard 
+# senvang_dashboard
 
 ## Installation
 
@@ -8,20 +8,36 @@ Install dependencies:
 bun install
 ```
 
-Environment variables:
+## Environment variables
 
-Create a `.env` file in the root directory.
+Create `.env` in the project root (or copy from `example.env`):
 
-Add the following variables to the `.env` file:
+```bash
+cp example.env .env
+```
 
- ```
- SESSION_PASSWORD=your_session_password
- NODE_TLS_REJECT_UNAUTHORIZED = '0' // add this line if API calls not working in development
- NEXT_PUBLIC_FRONTEND_URL=your_frontend_url
- NEXT_PUBLIC_API_BASE_URL=your_api_url
- ```
+Required variables:
 
-Run the development server:
+```env
+SESSION_PASSWORD=replace-with-a-long-random-secret
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3000
+```
+
+Optional:
+
+```env
+# Not currently used in source code.
+NEXT_PUBLIC_FRONTEND_URL=http://localhost:3001
+```
+
+If you have TLS certificate issues when calling the API in local development, you can temporarily run:
+
+```bash
+NODE_TLS_REJECT_UNAUTHORIZED=0 bun dev
+```
+
+## Run
+
 ```bash
 bun dev
 ```
