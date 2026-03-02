@@ -220,6 +220,17 @@ export default function OrderDetail({ id }: OrderDetailProps) {
     return false;
   };
 
+  const OrderNotFoundState = () => (
+    <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex items-center justify-center">
+      <div className="text-center space-y-4 px-4">
+        <h2 className="text-xl font-semibold">Đơn hàng không tồn tại</h2>
+        <Button asChild>
+          <Link href="/quan-ly-don-hang">Quay về danh sách đơn hàng</Link>
+        </Button>
+      </div>
+    </div>
+  );
+
   const startDelayedRealtimeCheck = () => {
     clearRealtimePolling();
 
@@ -613,6 +624,10 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   }
 
   if (error) {
+    if (isOrderNotFoundError(error)) {
+      return <OrderNotFoundState />;
+    }
+
     return (
       <div className="md:ml-4 md:rounded-xl mb-4 bg-background flex-1 flex items-center justify-center">
         <div className="text-red-500">
@@ -626,7 +641,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   }
 
   if (!order) {
-    return <NotFound />;
+    return <OrderNotFoundState />;
   }
 
   return (
