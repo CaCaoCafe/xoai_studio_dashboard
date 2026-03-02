@@ -5,6 +5,11 @@ const SID = "auth.sid"; // cookie iron-session
 const EXP = "auth.exp"; // cookie exp (giây)
 
 export function middleware(req: NextRequest) {
+  // Local/dev toggle to bypass middleware without removing auth logic from source.
+  if (process.env.DISABLE_MIDDLEWARE === "true") {
+    return NextResponse.next();
+  }
+
   const { pathname, search } = req.nextUrl;
 
   if (

@@ -28,6 +28,10 @@ Optional:
 ```env
 # Not currently used in source code.
 NEXT_PUBLIC_FRONTEND_URL=http://localhost:3001
+
+# Set true to bypass route-protection middleware in local debugging.
+# Keep this disabled in production.
+DISABLE_MIDDLEWARE=false
 ```
 
 If you have TLS certificate issues when calling the API in local development, you can temporarily run:
