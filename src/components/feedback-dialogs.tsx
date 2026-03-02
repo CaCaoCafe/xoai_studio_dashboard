@@ -42,6 +42,24 @@ const createFeedbackSchema = z.object({
 
 type CreateFeedbackFormData = z.infer<typeof createFeedbackSchema>;
 
+const isGatewayTimeoutLikeError = (error: any) => {
+  const statusCode = error?.response?.status;
+  const responseData = error?.response?.data;
+  const responseText =
+    typeof responseData === "string"
+      ? responseData
+      : JSON.stringify(responseData ?? "");
+  const messageText = String(error?.message ?? "");
+
+  if (statusCode === 502 || statusCode === 503 || statusCode === 504) {
+    return true;
+  }
+
+  return /gateway\s*time-?out|upstream\s+timed\s+out|nginx/i.test(
+    `${responseText} ${messageText}`,
+  );
+};
+
 interface CreateFeedbackDialogProps {
   orderId: string;
   userMessageContent: string | null;
@@ -108,6 +126,13 @@ export function CreateFeedbackDialog({
       }
       //mutate((key) => Array.isArray(key) && key[0] === "order-feedbacks");
     } catch (error: any) {
+      if (isGatewayTimeoutLikeError(error)) {
+        onSubmitResult?.(true);
+        toast.warning("Yêu cầu đang được xử lý, vui lòng đợi trong giây lát.");
+        reset();
+        return;
+      }
+
       onSubmitResult?.(false);
       toast.error(
         getErrorMessage(
