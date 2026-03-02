@@ -42,12 +42,12 @@ export async function getAllUsers(
   page?: number,
   size?: number
 ): Promise<TatCaNguoiDungResponse> {
-  const params = new URLSearchParams();
-  if (page !== undefined) params.append("page", page.toString());
-  if (size !== undefined) params.append("size", size.toString());
-  const queryString = params.toString() ? `?${params.toString()}` : "";
-
-  const res = await axiosInstance.get(`/nguoi-dung/${queryString}`);
+  const res = await axiosInstance.get(`/nguoi-dung/`, {
+    params: {
+      ...(page !== undefined ? { page } : {}),
+      ...(size !== undefined ? { size } : {}),
+    },
+  });
   return res.data;
 }
 
@@ -59,7 +59,7 @@ export async function createUser(
 }
 
 export async function getUserById(id: string): Promise<NguoiDung> {
-  const res = await axiosInstance.get(`/nguoi-dung/${id}`);
+  const res = await axiosInstance.get(`/nguoi-dung/${id}/`);
   return res.data;
 }
 
@@ -67,17 +67,17 @@ export async function updateUser(
   id: string,
   payload: CapNhatNguoiDungPayload
 ): Promise<NguoiDung> {
-  const res = await axiosInstance.put(`/nguoi-dung/${id}`, payload);
+  const res = await axiosInstance.put(`/nguoi-dung/${id}/`, payload);
   return res.data;
 }
 
 export async function deleteUser(id: string) {
-  const res = await axiosInstance.delete(`/nguoi-dung/${id}`);
+  const res = await axiosInstance.delete(`/nguoi-dung/${id}/`);
   return res.data;
 }
 
 export async function resendOTP(email: string) {
-  const res = await axiosInstance.post(`/nguoi-dung/resend-otp`, { email });
+  const res = await axiosInstance.post(`/nguoi-dung/resend-otp/`, { email });
   return res.data;
 }
 
@@ -86,7 +86,7 @@ export async function assignTacnhanToNguoidung(
   tacnhanIds: string
 ) {
   const res = await axiosInstance.post(
-    `/nguoi-dung-tac-nhan/${nguoiDungId}/assign/${tacnhanIds}`
+    `/nguoi-dung-tac-nhan/${nguoiDungId}/assign/${tacnhanIds}/`
   );
   return res.data;
 };
@@ -96,7 +96,7 @@ export async function unassignTacnhanFromNguoidung(
   tacnhanIds: string
 ) {
   const res = await axiosInstance.post(
-    `/nguoi-dung-tac-nhan/${nguoiDungId}/unassign/${tacnhanIds}`
+    `/nguoi-dung-tac-nhan/${nguoiDungId}/unassign/${tacnhanIds}/`
   );
   return res.data;
 };

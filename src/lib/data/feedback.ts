@@ -31,7 +31,7 @@ export async function getFeedbacksByOrderId(
   page: number = 1,
   size: number = 10,
 ): Promise<FeedbackListResponse> {
-  const res = await axiosInstance.get(`/order-feedbacks`, {
+  const res = await axiosInstance.get(`/order-feedbacks/`, {
     params: { order_id: orderId, page, size },
   });
   return res.data;

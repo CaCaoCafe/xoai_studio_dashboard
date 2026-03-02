@@ -29,6 +29,6 @@ export type CreateZaloClientPayload = {
 export async function createZaloClient(
   payload: CreateZaloClientPayload
 ): Promise<ZaloClient> {
-  const res = await axiosInstance.post(`/clients`, payload);
+  const res = await axiosInstance.post(`/clients/`, payload);
   return res.data;
 }

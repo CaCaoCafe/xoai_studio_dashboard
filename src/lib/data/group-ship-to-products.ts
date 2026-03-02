@@ -41,7 +41,7 @@ export async function getGroupShipToProductList(
   group_ship_to_id?: string,
   group_product_id?: string
 ): Promise<GroupShipToProductListResponse> {
-  const res = await axiosInstance.get(`/group-ship-to-products`, {
+  const res = await axiosInstance.get(`/group-ship-to-products/`, {
     params: {
       page,
       size,
@@ -55,12 +55,12 @@ export async function getGroupShipToProductList(
 export async function createGroupShipToProduct(
   payload: CreateGroupShipToProductPayload
 ): Promise<GroupShipToProduct> {
-  const res = await axiosInstance.post(`/group-ship-to-products`, payload);
+  const res = await axiosInstance.post(`/group-ship-to-products/`, payload);
   return res.data;
 }
 
 export async function deleteGroupShipToProduct(id: string) {
-  const res = await axiosInstance.delete(`/group-ship-to-products/${id}`);
+  const res = await axiosInstance.delete(`/group-ship-to-products/${id}/`);
   return res.data;
 }
 
@@ -72,6 +72,6 @@ export async function importGroupShipToProductsFromExcel(
   data.append("client_group_id", formData.client_group_id);
   data.append("group_ship_to_id", formData.group_ship_to_id);
   data.append("file", formData.file);
-  const res = await axiosInstance.post(`/imports/history-orders`, data);
+  const res = await axiosInstance.post(`/imports/history-orders/`, data);
   return res.data;
 }

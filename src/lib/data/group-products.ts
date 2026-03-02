@@ -67,7 +67,7 @@ export async function getGroupProductList(
   size: number = 10,
   params: GroupProductListParams = {}
 ): Promise<GroupProductListResponse> {
-  const res = await axiosInstance.get(`/group-products`, {
+  const res = await axiosInstance.get(`/group-products/`, {
     params: {
       client_group_id,
       page,
@@ -81,7 +81,7 @@ export async function getGroupProductList(
 export async function createGroupProduct(
   payload: CreateGroupProductPayload
 ): Promise<GroupProduct> {
-  const res = await axiosInstance.post(`/group-products`, payload);
+  const res = await axiosInstance.post(`/group-products/`, payload);
   return res.data;
 }
 
@@ -89,12 +89,12 @@ export async function updateGroupProduct(
   id: string,
   payload: UpdateGroupProductPayload
 ): Promise<GroupProduct> {
-  const res = await axiosInstance.put(`/group-products/${id}`, payload);
+  const res = await axiosInstance.put(`/group-products/${id}/`, payload);
   return res.data;
 }
 
 export async function deleteGroupProduct(id: string) {
-  const res = await axiosInstance.delete(`/group-products/${id}`);
+  const res = await axiosInstance.delete(`/group-products/${id}/`);
   return res.data;
 }
 
@@ -104,7 +104,7 @@ export async function ImportGroupProductsFromExcel(
   const data = new FormData();
   data.append("client_group_id", formData.client_group_id);
   data.append("file", formData.file);
-  const res = await axiosInstance.post(`/imports/products`, data, {
+  const res = await axiosInstance.post(`/imports/products/`, data, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
