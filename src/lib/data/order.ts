@@ -99,7 +99,7 @@ export async function getOrderList(
 }
 
 export async function getOrderById(orderId: string): Promise<Order> {
-  const res = await axiosInstance.get(`/orders/${orderId}/`);
+  const res = await axiosInstance.get(`/orders/${orderId}`);
   return res.data;
 }
 
@@ -107,12 +107,12 @@ export async function updateOrderById(
   orderId: string,
   payload: UpdateOrderPayload,
 ): Promise<Order> {
-  const res = await axiosInstance.put(`/orders/${orderId}/`, payload);
+  const res = await axiosInstance.put(`/orders/${orderId}`, payload);
   return res.data;
 }
 
 export async function deleteOrderById(orderId: string) {
-  const res = await axiosInstance.delete(`/orders/${orderId}/`);
+  const res = await axiosInstance.delete(`/orders/${orderId}`);
   return res.data;
 }
 
