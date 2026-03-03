@@ -127,6 +127,6 @@ export async function exportOrdersToExcel(
 }
 
 export async function confirmOrder(orderId: string): Promise<Order> {
-  const res = await axiosInstance.patch(`/orders/${orderId}/confirm/`);
+  const res = await axiosInstance.patch(`/orders/${orderId}/confirm`);
   return res.data;
 }
