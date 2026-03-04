@@ -357,6 +357,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         product_name: product.product_name,
         product_name_full: product.product_name_full,
         customer_input_name: null,
+        agent_input_package: null,
         quantity: "1", // Default quantity
         price: product.price,
         sap_unit: product.sap_unit || "",
@@ -531,6 +532,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
         product_name: item.product_name_full || item.product_name,
         product_name_full: item.product_name_full || item.product_name,
         customer_input_name: item.customer_input_name,
+        agent_input_package: item.agent_input_package,
         quantity: item.quantity,
         price: item.price,
         sap_unit: item.sap_unit,
@@ -570,6 +572,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
           product_name: item.product_name_full || item.product_name,
           product_name_full: item.product_name_full || item.product_name,
           customer_input_name: item.customer_input_name,
+          agent_input_package: item.agent_input_package,
           quantity: item.quantity,
           price: item.price,
           sap_unit: item.sap_unit,
@@ -821,6 +824,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               <TableHead>Tên SP khách đặt</TableHead>
               <TableHead>Tên SP Agent chọn</TableHead>
               <TableHead className="w-28 md:w-3xs">Số lượng</TableHead>
+              <TableHead>Đơn vị Agent chọn</TableHead>
               <TableHead>Đơn vị SAP</TableHead>
               {/* <TableHead>Giá</TableHead> */}
               <TableHead className="w-14"></TableHead>
@@ -864,6 +868,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
                         className="shadow-none rounded h-9"
                       />
                     </TableCell>
+                    <TableCell>{item.agent_input_package || "-"}</TableCell>
                     <TableCell className="capitalize">
                       {item.product_sap_id ? item.sap_unit : "-"}
                     </TableCell>

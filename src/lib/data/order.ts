@@ -9,6 +9,7 @@ export type OrderItem = {
   product_name: string; //max 100 chars
   product_name_full: string;
   customer_input_name: string | null;
+  agent_input_package: string | null;
   quantity: string;
   price: string;
   sap_unit: string;
@@ -63,6 +64,7 @@ export type UpdateOrderPayload = {
     | "product_name"
     | "product_name_full"
     | "customer_input_name"
+    | "agent_input_package"
     | "quantity"
     | "price"
     | "sap_unit"
