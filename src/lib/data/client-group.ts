@@ -81,11 +81,11 @@ export async function updateClientGroup(
   id: string,
   payload: ClientGroupUpdatePayload
 ): Promise<ClientGroup> {
-  const res = await axiosInstance.put(`/client-groups/${id}/`, payload);
+  const res = await axiosInstance.put(`/client-groups/${id}`, payload);
   return res.data;
 }
 
 export async function deleteClientGroup(id: string) {
-  const res = await axiosInstance.delete(`/client-groups/${id}/`);
+  const res = await axiosInstance.delete(`/client-groups/${id}`);
   return res.data;
 }

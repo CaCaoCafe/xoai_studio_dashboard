@@ -89,12 +89,12 @@ export async function updateGroupProduct(
   id: string,
   payload: UpdateGroupProductPayload
 ): Promise<GroupProduct> {
-  const res = await axiosInstance.put(`/group-products/${id}/`, payload);
+  const res = await axiosInstance.put(`/group-products/${id}`, payload);
   return res.data;
 }
 
 export async function deleteGroupProduct(id: string) {
-  const res = await axiosInstance.delete(`/group-products/${id}/`);
+  const res = await axiosInstance.delete(`/group-products/${id}`);
   return res.data;
 }
 
