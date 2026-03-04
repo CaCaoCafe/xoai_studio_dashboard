@@ -59,7 +59,7 @@ export async function createUser(
 }
 
 export async function getUserById(id: string): Promise<NguoiDung> {
-  const res = await axiosInstance.get(`/nguoi-dung/${id}/`);
+  const res = await axiosInstance.get(`/nguoi-dung/${id}`);
   return res.data;
 }
 
@@ -67,12 +67,12 @@ export async function updateUser(
   id: string,
   payload: CapNhatNguoiDungPayload
 ): Promise<NguoiDung> {
-  const res = await axiosInstance.put(`/nguoi-dung/${id}/`, payload);
+  const res = await axiosInstance.put(`/nguoi-dung/${id}`, payload);
   return res.data;
 }
 
 export async function deleteUser(id: string) {
-  const res = await axiosInstance.delete(`/nguoi-dung/${id}/`);
+  const res = await axiosInstance.delete(`/nguoi-dung/${id}`);
   return res.data;
 }
 
