@@ -8,7 +8,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
-import { getErrorMessage } from "@/lib/error-message";
+import { PageErrorState } from "@/components/error-state";
 import { Agent, getAgentById } from "@/lib/data/agent";
 import {
   agentStatusClass,
@@ -64,14 +64,7 @@ export default function AgentStatusDetailPage({ agentId }: AgentStatusDetailPage
   }
 
   if (error) {
-    return (
-      <div className="flex flex-1 items-center justify-center rounded-t-xl bg-background p-6 text-red-500">
-        {getErrorMessage(
-          (error as any)?.response?.data?.detail ||
-            "Co loi xay ra, vui long thu lai."
-        )}
-      </div>
-    );
+    return <PageErrorState error={error} />;
   }
 
   if (!agent) {

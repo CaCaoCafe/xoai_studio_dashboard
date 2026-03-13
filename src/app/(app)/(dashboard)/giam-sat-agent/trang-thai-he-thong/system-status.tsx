@@ -8,7 +8,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { Icons } from "@/components/icons";
-import { getErrorMessage } from "@/lib/error-message";
+import { TableErrorRow } from "@/components/error-state";
 import {
   Select,
   SelectContent,
@@ -84,19 +84,7 @@ export default function SystemStatusPage() {
     }
 
     if (error) {
-      return (
-        <TableRow className="hover:bg-background">
-          <TableCell
-            colSpan={7}
-            className="text-center py-6 text-red-500 hover:bg-background"
-          >
-            {getErrorMessage(
-              (error as any)?.response?.data?.detail ||
-                "Co loi xay ra, vui long thu lai."
-            )}
-          </TableCell>
-        </TableRow>
-      );
+      return <TableErrorRow error={error} colSpan={7} />;
     }
 
     if (!data?.items?.length) {
