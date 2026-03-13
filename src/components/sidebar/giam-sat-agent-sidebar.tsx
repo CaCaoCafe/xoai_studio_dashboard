@@ -18,10 +18,6 @@ const items = [
     title: "Trang thai he thong",
     url: "/giam-sat-agent/trang-thai-he-thong",
   },
-  {
-    title: "Nhat ky lam viec cua Agent",
-    url: "/giam-sat-agent/nhat-ky-lam-viec",
-  },
 ];
 
 export function GiamSatAgentSidebar(

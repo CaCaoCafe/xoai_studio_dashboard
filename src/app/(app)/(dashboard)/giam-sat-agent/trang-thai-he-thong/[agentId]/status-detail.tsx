@@ -1,19 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronUp, CircleX } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
+import useSWR from "swr";
 import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { getAgentById } from "@/lib/mock_data/mock_agent_monitor";
+import { Spinner } from "@/components/ui/spinner";
+import { getErrorMessage } from "@/lib/error-message";
+import { Agent, getAgentById } from "@/lib/data/agent";
+import {
+  agentStatusClass,
+  formatAgentStatus,
+} from "@/lib/agent-status";
 
 interface AgentStatusDetailPageProps {
   agentId: string;
 }
 
+function displayValue(value?: string | null) {
+  if (!value) return "-";
+  return value;
+}
+
+function formatDateTime(value?: string | null) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  return date.toLocaleString("vi-VN", {
+    hour12: false,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatGroupNames(names?: string[]) {
+  if (!names || names.length === 0) return "-";
+  return names.join(", ");
+}
+
 export default function AgentStatusDetailPage({ agentId }: AgentStatusDetailPageProps) {
-  const agent = getAgentById(agentId);
+  const { data: agent, error, isLoading } = useSWR(
+    ["agent-detail", agentId],
+    ([, id]) => getAgentById(id),
+    {
+      shouldRetryOnError: false,
+    }
+  );
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-1 items-center justify-center rounded-t-xl bg-background p-6">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Spinner />
+          Dang tai du lieu...
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex flex-1 items-center justify-center rounded-t-xl bg-background p-6 text-red-500">
+        {getErrorMessage(
+          (error as any)?.response?.data?.detail ||
+            "Co loi xay ra, vui long thu lai."
+        )}
+      </div>
+    );
+  }
 
   if (!agent) {
     return (
@@ -31,60 +90,45 @@ export default function AgentStatusDetailPage({ agentId }: AgentStatusDetailPage
           <Link href="/giam-sat-agent/trang-thai-he-thong" className="rounded-md p-1 hover:bg-muted">
             <ChevronLeft className="size-5" />
           </Link>
-          <h1 className="text-3xl leading-none">{agent.name}</h1>
-          <Badge className="bg-red-100 text-red-800 hover:bg-red-100">Loi</Badge>
+          <h1 className="text-3xl leading-none">{displayValue(agent.name)}</h1>
+          <Badge
+            className={
+              agentStatusClass[agent.status] ||
+              "bg-muted text-muted-foreground hover:bg-muted"
+            }
+          >
+            {formatAgentStatus(agent.status)}
+          </Badge>
         </div>
       </SitebarHeader>
 
-      <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 p-4">
         <Card className="p-3">
           <div className="grid grid-cols-2 gap-y-3 text-sm">
-            <span>Tien do</span>
-            <span className="text-right">{agent.progressPercent}%</span>
+            <span>Tên Agent</span>
+            <span className="text-right">{displayValue(agent.name)}</span>
 
-            <span>Thoi gian hoat dong</span>
-            <span className="text-right">{agent.activeDuration}</span>
+            <span>IP</span>
+            <span className="text-right">{displayValue(agent.ip)}</span>
 
-            <span>Lan khoi dong gan nhat</span>
-            <span className="text-right">{agent.lastBoot}</span>
+            <span>Nhóm Zalo</span>
+            <span className="text-right">{formatGroupNames(agent.client_group_names)}</span>
 
-            <span>Lan quet gan nhat</span>
-            <span className="text-right">{agent.lastScan}</span>
+            <span>Trạng thái</span>
+            <span className="text-right">{formatAgentStatus(agent.status)}</span>
 
-            <span>Loi gan nhat</span>
-            <span className="text-right text-red-700">{agent.latestError}</span>
+            <span>Thời gian hoạt động</span>
+            <span className="text-right">{formatDateTime(agent.start_time)}</span>
 
-            <span>Ket noi voi Zalo</span>
-            <span className="flex items-center justify-end gap-1 text-red-700">
-              <CircleX className="size-4" />
-              Zalo bi dang xuat
-            </span>
-          </div>
-        </Card>
+            <span>Lần quét dữ liệu gần nhất</span>
+            <span className="text-right">{formatDateTime(agent.updated_at)}</span>
 
-        <Card className="p-3">
-          <div className="grid grid-cols-2 gap-y-3 text-sm">
-            <span>So don da xu ly</span>
-            <span className="text-right">{agent.processedOrders}</span>
+            <span>Lỗi gần nhất</span>
+            <span className="text-right text-red-700">{displayValue(agent.error_value)}</span>
 
-            <span>So tin nhan da doc</span>
-            <span className="text-right">{agent.readMessages}</span>
-          </div>
+            <span>Ngày tạo</span>
+            <span className="text-right">{formatDateTime(agent.created_at)}</span>
 
-          <div className="mt-4 rounded-lg bg-muted/60 p-3">
-            <div className="flex items-center justify-between text-primary">
-              <span className="font-medium">{agent.missingDataTitle || "Khong co du lieu thieu"}</span>
-              <ChevronUp className="size-4" />
-            </div>
-
-            <div className="mt-3 rounded-lg border bg-background p-3 text-sm">
-              <p className="mb-2 font-medium">Nhom Zalo: {agent.zaloGroup}</p>
-              <ul className="list-disc space-y-1 pl-5">
-                {(agent.missingDataItems || []).map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
           </div>
         </Card>
       </div>

@@ -1,4 +1,3 @@
-export type AgentConnectionStatus = "connected" | "disconnected" | "unknown";
 export type AgentRuntimeStatus = "running" | "scanning" | "error" | "paused";
 
 export interface AgentSystemRow {
@@ -9,7 +8,6 @@ export interface AgentSystemRow {
   activeDuration: string;
   lastScan: string;
   latestError: string;
-  connectionStatus: AgentConnectionStatus;
   progressPercent: number;
   processedOrders: number;
   readMessages: number;
@@ -42,7 +40,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "1 gio 12 phut",
     lastScan: "Dang xu ly...",
     latestError: "--",
-    connectionStatus: "connected",
     progressPercent: 72,
     processedOrders: 18,
     readMessages: 134,
@@ -56,7 +53,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "4 gio 21 phut",
     lastScan: "10:42 06/11/2025",
     latestError: "Khong co loi",
-    connectionStatus: "connected",
     progressPercent: 100,
     processedOrders: 29,
     readMessages: 161,
@@ -70,7 +66,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "12 gio 36 phut",
     lastScan: "09:10 06/11/2025",
     latestError: "Zalo bi dang xuat",
-    connectionStatus: "disconnected",
     progressPercent: 80,
     processedOrders: 25,
     readMessages: 161,
@@ -94,7 +89,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "--",
     lastScan: "--",
     latestError: "Mat ket noi Internet",
-    connectionStatus: "unknown",
     progressPercent: 0,
     processedOrders: 0,
     readMessages: 0,
@@ -108,7 +102,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "--",
     lastScan: "--",
     latestError: "Nguoi dung tat thu cong",
-    connectionStatus: "connected",
     progressPercent: 0,
     processedOrders: 12,
     readMessages: 48,
@@ -122,7 +115,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "2 gio 12 phut",
     lastScan: "21:55 05/11/2025",
     latestError: "Khong co loi",
-    connectionStatus: "connected",
     progressPercent: 100,
     processedOrders: 20,
     readMessages: 95,
@@ -136,7 +128,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "5 gio 44 phut",
     lastScan: "15:22 05/11/2025",
     latestError: "Khong doc duoc dia chi",
-    connectionStatus: "connected",
     progressPercent: 57,
     processedOrders: 9,
     readMessages: 88,
@@ -150,7 +141,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "35 phut",
     lastScan: "Dang xu ly...",
     latestError: "--",
-    connectionStatus: "connected",
     progressPercent: 64,
     processedOrders: 6,
     readMessages: 23,
@@ -164,7 +154,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "--",
     lastScan: "11:02 05/11/2025",
     latestError: "Token Zalo het han",
-    connectionStatus: "disconnected",
     progressPercent: 12,
     processedOrders: 2,
     readMessages: 14,
@@ -178,7 +167,6 @@ export const agentSystemRows: AgentSystemRow[] = [
     activeDuration: "9 gio 30 phut",
     lastScan: "08:50 05/11/2025",
     latestError: "Khong co loi",
-    connectionStatus: "connected",
     progressPercent: 100,
     processedOrders: 31,
     readMessages: 210,

@@ -11,6 +11,7 @@ export type Agent = {
   error_value: string | null;
   created_at: string;
   updated_at: string;
+  client_group_names?: string[];
 };
 
 export type AgentListResponse = {
