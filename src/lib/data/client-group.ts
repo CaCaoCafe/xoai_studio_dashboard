@@ -4,6 +4,7 @@ export type ClientGroup = {
   id: string;
   external_id: string;
   client_group_name: string;
+  agent_id?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -18,11 +19,13 @@ export type ClientGroupListResponse = {
 export type ClientGroupCreatePayload = {
   client_group_name: string;
   external_id?: string;
+  agent_id?: string;
 };
 
 export type ClientGroupUpdatePayload = {
   client_group_name?: string;
   external_id?: string;
+  agent_id?: string;
 };
 
 export type ClientGroupListParams = {

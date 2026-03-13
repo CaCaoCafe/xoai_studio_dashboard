@@ -37,6 +37,10 @@ const navigationItems = [
     label: "Quản lý khách hàng",
   },
   {
+    href: "/giam-sat-agent/trang-thai-he-thong",
+    label: "Giám sát Agent",
+  },
+  {
     href: "/quan-tri-he-thong",
     label: "Quản trị hệ thống",
   },

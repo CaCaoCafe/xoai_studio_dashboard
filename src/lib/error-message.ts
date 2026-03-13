@@ -36,4 +36,12 @@ export const getErrorMessage = (error: string | ValidationError[]): string => {
   return errorMessages[errorMsg] || errorMsg;
 };
 
+export const getApiErrorMessage = (
+  error: unknown,
+  fallbackMessage: string = "Có lỗi xảy ra, vui lòng thử lại."
+): string => {
+  const detail = (error as any)?.response?.data?.detail;
+  return getErrorMessage(detail || fallbackMessage);
+};
+
 export default errorMessages;

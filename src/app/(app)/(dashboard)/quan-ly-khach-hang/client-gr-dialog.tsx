@@ -14,13 +14,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   ClientGroup,
   createClientGroup,
   updateClientGroup,
   deleteClientGroup,
 } from "@/lib/data/client-group";
+import { Agent, getAgents } from "@/lib/data/agent";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
 import { Spinner } from "@/components/ui/spinner";
@@ -29,14 +37,40 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
-const clientGrSchema = z.object({
+const createClientGrSchema = z.object({
   client_group_name: z
     .string()
     .min(1, "Vui lòng nhập tên nhóm Zalo")
     .max(100, "Tên nhóm Zalo tối đa 100 ký tự"),
+  agent_id: z.string().min(1, "Vui lòng chọn agent tương tác"),
 });
 
-type ClientGrFormData = z.infer<typeof clientGrSchema>;
+const editClientGrSchema = z.object({
+  client_group_name: z
+    .string()
+    .min(1, "Vui lòng nhập tên nhóm Zalo")
+    .max(100, "Tên nhóm Zalo tối đa 100 ký tự"),
+  agent_id: z.string().min(1, "Vui lòng chọn agent tương tác"),
+});
+
+type CreateClientGrFormData = z.infer<typeof createClientGrSchema>;
+type EditClientGrFormData = z.infer<typeof editClientGrSchema>;
+
+async function fetchAllAgents(): Promise<Agent[]> {
+  const size = 100;
+  let page = 1;
+  let total = 0;
+  let allAgents: Agent[] = [];
+
+  do {
+    const response = await getAgents(page, size);
+    allAgents = [...allAgents, ...(response.items || [])];
+    total = response.total;
+    page += 1;
+  } while (allAgents.length < total);
+
+  return allAgents;
+}
 
 interface CreateClientGrDialogProps {
   trigger?: React.ReactNode;
@@ -45,22 +79,48 @@ interface CreateClientGrDialogProps {
 export function CreateClientGrDialog({ trigger }: CreateClientGrDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [isLoadingAgents, setIsLoadingAgents] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<ClientGrFormData>({
-    resolver: zodResolver(clientGrSchema),
+  } = useForm<CreateClientGrFormData>({
+    resolver: zodResolver(createClientGrSchema),
     defaultValues: {
       client_group_name: "",
+      agent_id: "",
     },
   });
 
-  const onSubmit = async (data: ClientGrFormData) => {
+  useEffect(() => {
+    if (!open) return;
+
+    const fetchAgents = async () => {
+      setIsLoadingAgents(true);
+      try {
+        const allAgents = await fetchAllAgents();
+        setAgents(allAgents);
+      } catch {
+        toast.error("Không thể tải danh sách agent tương tác.");
+      } finally {
+        setIsLoadingAgents(false);
+      }
+    };
+
+    fetchAgents();
+  }, [open]);
+
+  const onSubmit = async (data: CreateClientGrFormData) => {
     try {
-      await createClientGroup({ client_group_name: data.client_group_name });
+      await createClientGroup({
+        client_group_name: data.client_group_name,
+        agent_id: data.agent_id,
+      });
       toast.success("Tạo nhóm Zalo thành công!");
       setOpen(false);
       reset();
@@ -111,6 +171,29 @@ export function CreateClientGrDialog({ trigger }: CreateClientGrDialogProps) {
             <FieldError errors={[errors.client_group_name]} />
           </Field>
 
+          <Field data-invalid={!!errors.agent_id} className="mt-3">
+            <FieldLabel htmlFor="agent_id">Chọn agent tương tác</FieldLabel>
+            <Select
+              disabled={isSubmitting || isLoadingAgents}
+              onValueChange={(value) => setValue("agent_id", value, { shouldValidate: true })}
+              value={watch("agent_id")}
+            >
+              <SelectTrigger id="agent_id" className="h-10 w-full" aria-invalid={!!errors.agent_id}>
+                <SelectValue
+                  placeholder={isLoadingAgents ? "Đang tải danh sách agent..." : "Chọn agent tương tác"}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {agents.map((agent) => (
+                  <SelectItem key={agent.id} value={agent.id}>
+                    {agent.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldError errors={[errors.agent_id]} />
+          </Field>
+
           <DialogFooter className="mt-4">
             <DialogClose asChild>
               <Button type="button" variant="outline" disabled={isSubmitting}>
@@ -146,20 +229,43 @@ interface EditClientGrDialogProps {
 export function EditClientGrDialog({ clientGr, trigger }: EditClientGrDialogProps) {
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [isLoadingAgents, setIsLoadingAgents] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setValue,
+    watch,
     reset,
     formState: { errors, isSubmitting, isDirty },
-  } = useForm<ClientGrFormData>({
-    resolver: zodResolver(clientGrSchema),
+  } = useForm<EditClientGrFormData>({
+    resolver: zodResolver(editClientGrSchema),
     defaultValues: {
       client_group_name: clientGr.client_group_name,
+      agent_id: clientGr.agent_id ?? "",
     },
   });
 
-  const onSubmit = async (data: ClientGrFormData) => {
+  useEffect(() => {
+    if (!open) return;
+
+    const fetchAgents = async () => {
+      setIsLoadingAgents(true);
+      try {
+        const allAgents = await fetchAllAgents();
+        setAgents(allAgents);
+      } catch {
+        toast.error("Không thể tải danh sách agent tương tác.");
+      } finally {
+        setIsLoadingAgents(false);
+      }
+    };
+
+    fetchAgents();
+  }, [open]);
+
+  const onSubmit = async (data: EditClientGrFormData) => {
     if (!isDirty) {
       setOpen(false);
       return;
@@ -168,6 +274,7 @@ export function EditClientGrDialog({ clientGr, trigger }: EditClientGrDialogProp
     try {
       await updateClientGroup(clientGr.id, {
         client_group_name: data.client_group_name,
+        agent_id: data.agent_id,
       });
       toast.success("Cập nhật nhóm Zalo thành công!");
       setOpen(false);
@@ -187,7 +294,12 @@ export function EditClientGrDialog({ clientGr, trigger }: EditClientGrDialogProp
       open={open}
       onOpenChange={(isOpen) => {
         setOpen(isOpen);
-        if (!isOpen) reset({ client_group_name: clientGr.client_group_name });
+        if (!isOpen) {
+          reset({
+            client_group_name: clientGr.client_group_name,
+            agent_id: clientGr.agent_id ?? "",
+          });
+        }
       }}
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
@@ -210,6 +322,42 @@ export function EditClientGrDialog({ clientGr, trigger }: EditClientGrDialogProp
               {...register("client_group_name")}
             />
             <FieldError errors={[errors.client_group_name]} />
+          </Field>
+
+          <Field data-invalid={!!errors.agent_id} className="mt-3">
+            <FieldLabel htmlFor="edit_agent_id">Chọn agent tương tác</FieldLabel>
+            <Select
+              disabled={isSubmitting || isLoadingAgents}
+              onValueChange={(value) =>
+                setValue("agent_id", value, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                })
+              }
+              value={watch("agent_id")}
+            >
+              <SelectTrigger
+                id="edit_agent_id"
+                className="h-10 w-full"
+                aria-invalid={!!errors.agent_id}
+              >
+                <SelectValue
+                  placeholder={
+                    isLoadingAgents
+                      ? "Đang tải danh sách agent..."
+                      : "Chọn agent tương tác"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {agents.map((agent) => (
+                  <SelectItem key={agent.id} value={agent.id}>
+                    {agent.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldError errors={[errors.agent_id]} />
           </Field>
 
           <DialogFooter className="mt-4">
