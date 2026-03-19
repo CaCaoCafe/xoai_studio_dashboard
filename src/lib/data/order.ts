@@ -48,6 +48,10 @@ export type OrderListResponse = {
 export type ExportOrderPayload = {
   order_ids?: string; // Comma-separated list of order IDs
   status?: string;
+  created_at_from?: string;
+  created_at_to?: string;
+  delivery_date_from?: string;
+  delivery_date_to?: string;
 };
 
 export type UpdateOrderPayload = {
@@ -121,7 +125,7 @@ export async function deleteOrderById(orderId: string) {
 export async function exportOrdersToExcel(
   payload: ExportOrderPayload,
 ): Promise<Blob> {
-  const res = await axiosInstance.get(`/orders/export/excel/`, {
+  const res = await axiosInstance.get(`/order-exports/export/excel`, {
     params: payload,
     responseType: "blob",
   });
