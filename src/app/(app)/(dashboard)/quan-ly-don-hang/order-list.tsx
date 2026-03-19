@@ -91,6 +91,11 @@ export default function OrderList({ page }: OrderListProps) {
   const [orderToDelete, setOrderToDelete] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [exportDateField, setExportDateField] = useState<
+    "created_at" | "delivery_date"
+  >("created_at");
+  const [exportRange, setExportRange] = useState<DateRange | undefined>();
 
   useEffect(() => {
     setCurrentPage(1);
@@ -183,10 +188,33 @@ export default function OrderList({ page }: OrderListProps) {
   };
 
   const handleExport = async () => {
+    setExportDialogOpen(true);
+  };
+
+  const handleConfirmExport = async () => {
+    if (!exportRange?.from || !exportRange?.to) {
+      toast.error("Vui lòng chọn đầy đủ khoảng ngày từ - đến trước khi xuất file.");
+      return;
+    }
+
+    const formattedFrom = format(exportRange.from, "yyyy-MM-dd");
+    const formattedTo = format(exportRange.to, "yyyy-MM-dd");
+
+    const payload =
+      exportDateField === "created_at"
+        ? {
+            created_at_from: formattedFrom,
+            created_at_to: formattedTo,
+          }
+        : {
+            delivery_date_from: formattedFrom,
+            delivery_date_to: formattedTo,
+          };
+
     setIsExporting(true);
     try {
-      const blob = await exportOrdersToExcel({});
-      
+      const blob = await exportOrdersToExcel(payload);
+
       // Create download link
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -196,7 +224,8 @@ export default function OrderList({ page }: OrderListProps) {
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      
+
+      setExportDialogOpen(false);
       toast.success("Xuất file thành công!");
     } catch (error: any) {
       toast.error(
@@ -528,6 +557,79 @@ export default function OrderList({ page }: OrderListProps) {
                 </>
               ) : (
                 "Xóa đơn hàng"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={exportDialogOpen}
+        onOpenChange={(open) => {
+          setExportDialogOpen(open);
+          if (!open) {
+            setExportRange(undefined);
+            setExportDateField("created_at");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[450px]">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Xuất file đơn hàng</DialogTitle>
+            <DialogDescription>
+              Chọn loại ngày và khoảng thời gian để xuất dữ liệu.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">Loại ngày</p>
+              <Select
+                value={exportDateField}
+                onValueChange={(value: "created_at" | "delivery_date") =>
+                  setExportDateField(value)
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="created_at">Ngày tạo</SelectItem>
+                  <SelectItem value="delivery_date">Ngày giao hàng</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">
+                Khoảng thời gian từ - đến
+              </p>
+              <div className="rounded-md border p-2 flex justify-center">
+                <Calendar
+                  mode="range"
+                  numberOfMonths={1}
+                  selected={exportRange}
+                  onSelect={setExportRange}
+                  locale={vi}
+                />
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline" disabled={isExporting}>
+                Hủy
+              </Button>
+            </DialogClose>
+            <Button onClick={handleConfirmExport} disabled={isExporting}>
+              {isExporting ? (
+                <>
+                  <Spinner className="mr-2" />
+                  Đang xử lý...
+                </>
+              ) : (
+                "Xuất file"
               )}
             </Button>
           </DialogFooter>
