@@ -104,7 +104,7 @@ export async function ImportGroupProductsFromExcel(
   const data = new FormData();
   data.append("client_group_id", formData.client_group_id);
   data.append("file", formData.file);
-  const res = await axiosInstance.post(`/imports/products/`, data, {
+  const res = await axiosInstance.post(`/imports/products`, data, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
