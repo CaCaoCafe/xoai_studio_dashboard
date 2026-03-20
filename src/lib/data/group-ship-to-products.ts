@@ -72,6 +72,6 @@ export async function importGroupShipToProductsFromExcel(
   data.append("client_group_id", formData.client_group_id);
   data.append("group_ship_to_id", formData.group_ship_to_id);
   data.append("file", formData.file);
-  const res = await axiosInstance.post(`/imports/history-orders/`, data);
+  const res = await axiosInstance.post(`/imports/history-orders`, data);
   return res.data;
 }
