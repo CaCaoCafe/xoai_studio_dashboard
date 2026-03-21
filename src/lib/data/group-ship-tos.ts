@@ -86,7 +86,7 @@ export async function getGroupShipToList(
 }
 
 export async function getGroupShipToById(id: string): Promise<GroupShipTo> {
-  const res = await axiosInstance.get(`/group-ship-tos/${id}/`);
+  const res = await axiosInstance.get(`/group-ship-tos/${id}`);
   return res.data;
 }
 
@@ -101,12 +101,12 @@ export async function updateGroupShipTo(
   id: string,
   payload: UpdateGroupShipToPayload
 ): Promise<GroupShipTo> {
-  const res = await axiosInstance.put(`/group-ship-tos/${id}/`, payload);
+  const res = await axiosInstance.put(`/group-ship-tos/${id}`, payload);
   return res.data;
 }
 
 export async function deleteGroupShipTo(id: string) {
-  const res = await axiosInstance.delete(`/group-ship-tos/${id}/`);
+  const res = await axiosInstance.delete(`/group-ship-tos/${id}`);
   return res.data;
 }
 
