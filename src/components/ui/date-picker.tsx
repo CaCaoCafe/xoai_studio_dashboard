@@ -18,11 +18,13 @@ export function DatePicker({
   placeholder,
   value,
   onChange,
+  displayFormat = "dd/MM/yyyy",
 }: {
   className?: string
   placeholder?: string
   value?: Date
   onChange?: (date: Date | undefined) => void
+  displayFormat?: string
 }) {
   const [date, setDate] = React.useState<Date | undefined>(undefined);
 
@@ -38,14 +40,14 @@ export function DatePicker({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          data-empty={!date}
+          data-empty={!current}
           className={cn(
             "data-[empty=true]:text-muted-foreground w-[280px] justify-between text-left font-normal",
             className
           )}
         >
           {current ? (
-            format(current, "dd/MM/yyyy")
+            format(current, displayFormat)
           ) : (
             <span>{placeholder || "Pick a date"}</span>
           )}

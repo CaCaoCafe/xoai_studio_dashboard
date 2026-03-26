@@ -25,7 +25,6 @@ import { confirmOrder, getOrderById, updateOrderById } from "@/lib/data/order";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/lib/error-message";
-import { TZDate } from "@date-fns/tz";
 import {
   Table,
   TableBody,
@@ -91,6 +90,7 @@ import {
   getGroupProductList,
   GroupProduct,
 } from "@/lib/data/group-products";
+import { format } from "date-fns";
 
 interface OrderDetailProps {
   id: string;
@@ -117,6 +117,35 @@ const getStatusLabel = (status: Order["status"]) => {
   };
   return statusMap[status] || status;
 };
+
+function parseApiDateTimeWithoutTimezone(value?: string | null): Date | undefined {
+  if (!value) return undefined;
+
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2})(?::(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?)?/
+  );
+
+  if (!match) {
+    const fallback = new Date(value);
+    return Number.isNaN(fallback.getTime()) ? undefined : fallback;
+  }
+
+  const [, y, m, d, hh = "0", mm = "0", ss = "0", ms = "0"] = match;
+  return new Date(
+    Number(y),
+    Number(m) - 1,
+    Number(d),
+    Number(hh),
+    Number(mm),
+    Number(ss),
+    Number(ms.padEnd(3, "0"))
+  );
+}
+
+function formatDateTimeWithoutTimezone(value?: Date): string | undefined {
+  if (!value) return undefined;
+  return format(value, "yyyy-MM-dd'T'HH:mm:ss");
+}
 
 export default function OrderDetail({ id }: OrderDetailProps) {
   const router = useRouter();
@@ -159,9 +188,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   // Update form when order data is loaded
   useMemo(() => {
     if (order) {
-      const dateObj = order.delivery_date
-        ? new TZDate(order.delivery_date + "Z", "Asia/Ho_Chi_Minh")
-        : undefined;
+      const dateObj = parseApiDateTimeWithoutTimezone(order.delivery_date);
       setDeliveryDate(dateObj);
       setStatus(order.status);
       setItems(order.items || []);
@@ -596,7 +623,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
       await updateOrderById(order.id, {
         delivery_location: data.orderDeliveryLocation,
         // status: status,
-        delivery_date: deliveryDate?.toISOString(),
+        delivery_date: formatDateTimeWithoutTimezone(deliveryDate),
         // total_amount: totalAmount,
         note: noteValue,
         items: updatedItems,
@@ -737,11 +764,26 @@ export default function OrderDetail({ id }: OrderDetailProps) {
             <DatePicker
               placeholder="Chọn ngày"
               value={deliveryDate}
+              displayFormat="HH:mm - dd/MM/yyyy"
               onChange={(date) => {
-                setDeliveryDate(date);
-                if (date) {
-                  setValue("deliveryDate", date);
+                if (!date) {
+                  setDeliveryDate(undefined);
+                  return;
                 }
+
+                const nextDate = new Date(date);
+                if (deliveryDate) {
+                  // Preserve existing time because picker only changes date.
+                  nextDate.setHours(
+                    deliveryDate.getHours(),
+                    deliveryDate.getMinutes(),
+                    deliveryDate.getSeconds(),
+                    deliveryDate.getMilliseconds()
+                  );
+                }
+
+                setDeliveryDate(nextDate);
+                setValue("deliveryDate", nextDate);
               }}
               className="h-10"
             />
