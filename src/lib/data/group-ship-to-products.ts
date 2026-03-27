@@ -6,6 +6,7 @@ export type GroupShipToProduct = {
   id: string;
   group_ship_to: GroupShipTo | null;
   group_product: GroupProduct | null;
+  max_qty: number | null;
 
   created_at: string;
   updated_at: string;
