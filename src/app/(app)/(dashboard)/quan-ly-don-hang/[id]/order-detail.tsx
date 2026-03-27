@@ -114,6 +114,7 @@ const getStatusLabel = (status: Order["status"]) => {
     done: "Đã phản hồi khách hàng",
     confirmed: "Duyệt phản hồi",
     cancelled: "Đã hủy",
+    quantity_warning: "Cảnh báo số lượng",
   };
   return statusMap[status] || status;
 };

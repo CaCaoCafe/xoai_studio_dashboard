@@ -2,7 +2,13 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 interface OrderBadgeProps {
-  variant: "creating" | "pending" | "done" | "confirmed" | "cancelled";
+  variant:
+    | "creating"
+    | "pending"
+    | "done"
+    | "confirmed"
+    | "cancelled"
+    | "quantity_warning";
   className?: string;
 }
 
@@ -12,6 +18,7 @@ const statusStyles: Record<OrderBadgeProps["variant"], string> = {
   done: "bg-[#D9E8FF] text-[#1E65D6]",
   confirmed: "bg-[#DFF5DF] text-[#2E7D32]",
   cancelled: "bg-red-100 text-destructive",
+  quantity_warning: "bg-[#FFF0F0] text-[#D14343]",
 };
 
 const statusLabels: Record<OrderBadgeProps["variant"], string> = {
@@ -20,6 +27,7 @@ const statusLabels: Record<OrderBadgeProps["variant"], string> = {
   confirmed: "Duyệt phản hồi",
   done: "Đã phản hồi khách hàng",
   cancelled: "Đã hủy",
+  quantity_warning: "Cảnh báo số lượng",
 };
 
 export default function OrderBadge({ variant, className }: OrderBadgeProps) {
