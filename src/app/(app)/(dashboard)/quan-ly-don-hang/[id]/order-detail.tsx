@@ -295,7 +295,7 @@ export default function OrderDetail({ id }: OrderDetailProps) {
   }, []);
 
   const handleConfirmOrder = async () => {
-    if (!order || status !== "pending") return;
+    if (!order || !["pending", "quantity_warning"].includes(status)) return;
     setIsConfirming(true);
     try {
       await confirmOrder(order.id);
@@ -826,7 +826,11 @@ export default function OrderDetail({ id }: OrderDetailProps) {
               />
               <Button
                 onClick={handleConfirmOrder}
-                disabled={isConfirming || status !== "pending" || isCreating}
+                disabled={
+                  isConfirming ||
+                  !["pending", "quantity_warning"].includes(status) ||
+                  isCreating
+                }
                 className="h-10 whitespace-nowrap"
               >
                 {isConfirming && <Spinner />}
