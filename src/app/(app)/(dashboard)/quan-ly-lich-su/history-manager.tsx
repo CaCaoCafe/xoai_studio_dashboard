@@ -36,7 +36,7 @@ import {
 
 interface HistoryManagerProps {
   initialPage: number;
-  initialQuery: string;
+  initialKeyword: string;
   initialInterestStatus: ChatInterestStatus | "all";
 }
 
@@ -44,23 +44,23 @@ const PAGE_SIZE = 10;
 
 export default function HistoryManager({
   initialPage,
-  initialQuery,
+  initialKeyword,
   initialInterestStatus,
 }: HistoryManagerProps) {
   const router = useRouter();
   const [currentPage, setCurrentPage] = useState(initialPage);
-  const [query, setQuery] = useState(initialQuery);
+  const [keyword, setKeyword] = useState(initialKeyword);
   const [interestStatus, setInterestStatus] = useState<
     ChatInterestStatus | "all"
   >(initialInterestStatus);
-  const [debouncedQuery] = useDebounceValue(query, 300);
+  const [debouncedKeyword] = useDebounceValue(keyword, 300);
 
   const { data, error, isLoading } = useSWR(
-    ["chat-history", currentPage, PAGE_SIZE, debouncedQuery, interestStatus],
-    ([, page, size, q, status]) =>
+    ["chat-history", currentPage, PAGE_SIZE, debouncedKeyword, interestStatus],
+    ([, page, size, searchKeyword, status]) =>
       getChatHistoryList(page, size, {
-        q: q || undefined,
-        trang_thai_quan_tam: status,
+        keyword: searchKeyword || undefined,
+        status,
       }),
     {
       revalidateOnFocus: false,
@@ -78,9 +78,9 @@ export default function HistoryManager({
     statusValue: ChatInterestStatus | "all"
   ) => {
     const params = new URLSearchParams();
-    if (page > 1) params.set("trang", String(page));
-    if (searchValue.trim().length > 0) params.set("q", searchValue.trim());
-    if (statusValue !== "all") params.set("trang-thai", statusValue);
+    if (page > 1) params.set("page", String(page));
+    if (searchValue.trim().length > 0) params.set("keyword", searchValue.trim());
+    if (statusValue !== "all") params.set("status", statusValue);
 
     const queryString = params.toString();
     router.replace(
@@ -102,11 +102,11 @@ export default function HistoryManager({
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    updateUrl(newPage, debouncedQuery, interestStatus);
+    updateUrl(newPage, keyword, interestStatus);
   };
 
   const handleSearchChange = (value: string) => {
-    setQuery(value);
+    setKeyword(value);
     setCurrentPage(1);
     updateUrl(1, value, interestStatus);
   };
@@ -118,7 +118,7 @@ export default function HistoryManager({
         : "all";
     setInterestStatus(nextValue);
     setCurrentPage(1);
-    updateUrl(1, debouncedQuery, nextValue);
+    updateUrl(1, keyword, nextValue);
   };
 
   return (
@@ -128,8 +128,8 @@ export default function HistoryManager({
           <h1 className="text-xl font-medium">Quản lý lịch sử chat</h1>
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
             <Input
-              placeholder="Tìm theo tên khách hàng, channel, nội dung..."
-              value={query}
+              placeholder="Tìm theo keyword, tên khách hàng, channel..."
+              value={keyword}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full sm:w-[360px]"
             />

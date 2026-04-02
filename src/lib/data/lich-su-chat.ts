@@ -1,11 +1,11 @@
-import { MOCK_CHAT_HISTORY_DETAILS } from "@/lib/mock_data/mock-chat-history";
+import { AxiosError } from "axios";
+import axiosInstance from "../axios";
 
 export const CHAT_INTEREST_STATUS_VALUES = [
-  "moi",
-  "dang-tu-van",
-  "quan-tam-cao",
-  "da-chot",
-  "khong-quan-tam",
+  "new",
+  "not_interested",
+  "highly_interested",
+  "confirmed",
 ] as const;
 
 export type ChatInterestStatus = (typeof CHAT_INTEREST_STATUS_VALUES)[number];
@@ -38,8 +38,8 @@ export type ChatConversationDetail = ChatConversationSummary & {
 };
 
 export type ChatHistoryListParams = {
-  q?: string;
-  trang_thai_quan_tam?: ChatInterestStatus | "all";
+  keyword?: string;
+  status?: ChatInterestStatus | "all";
 };
 
 export type ChatHistoryListResponse = {
@@ -49,50 +49,147 @@ export type ChatHistoryListResponse = {
   size: number;
 };
 
-const MOCK_LATENCY_MS = 200;
+type ApiConversationBase = {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  channel: string | null;
+  customer_name: string | null;
+  customer_id: string | null;
+  status: string | null;
+  summaries: unknown;
+};
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+type ApiConversationListItem = ApiConversationBase & {
+  message_count: number;
+};
+
+type ApiConversationListResponse = {
+  items: ApiConversationListItem[];
+  total: number;
+  page: number;
+  size: number;
+};
+
+type ApiConversationDetailResponse = {
+  conversation: ApiConversationBase | null;
+  messages: ApiConversationMessage[] | null;
+  conversation_states: unknown[];
+};
+
+type ApiConversationMessage = {
+  id: string;
+  role: string;
+  content: string;
+  created_at: string;
+};
 
 const statusLabelMap: Record<ChatInterestStatus, string> = {
-  moi: "Mới",
-  "dang-tu-van": "Đang tư vấn",
-  "quan-tam-cao": "Quan tâm cao",
-  "da-chot": "Đã chốt",
-  "khong-quan-tam": "Không quan tâm",
+  new: "Mới",
+  not_interested: "Không quan tâm",
+  highly_interested: "Quan tâm cao",
+  confirmed: "Đã xác nhận",
 };
 
 const statusBadgeMap: Record<ChatInterestStatus, string> = {
-  moi: "bg-sky-100 text-sky-700",
-  "dang-tu-van": "bg-amber-100 text-amber-700",
-  "quan-tam-cao": "bg-purple-100 text-purple-700",
-  "da-chot": "bg-emerald-100 text-emerald-700",
-  "khong-quan-tam": "bg-zinc-200 text-zinc-700",
+  new: "bg-sky-100 text-sky-700",
+  not_interested: "bg-zinc-200 text-zinc-700",
+  highly_interested: "bg-purple-100 text-purple-700",
+  confirmed: "bg-emerald-100 text-emerald-700",
 };
 
-const normalizeText = (value: string | null | undefined) =>
-  (value ?? "").toLowerCase().normalize("NFC");
+const fallbackSummary = "Chưa có tóm tắt.";
 
-const getLastMessageAt = (messages: ChatMessage[]) => {
-  if (messages.length === 0) return new Date(0).toISOString();
-  return [...messages]
-    .sort(
-      (a, b) =>
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-    )
-    .at(-1)?.created_at as string;
+const isChatInterestStatus = (status: string | null | undefined): status is ChatInterestStatus => {
+  return CHAT_INTEREST_STATUS_VALUES.includes(status as ChatInterestStatus);
 };
 
-const toSummary = (conversation: ChatConversationDetail): ChatConversationSummary => ({
-  id: conversation.id,
-  ten_khach_hang: conversation.ten_khach_hang,
-  ten_kenh: conversation.ten_kenh,
-  trang_thai_quan_tam: conversation.trang_thai_quan_tam,
-  thoi_diem_tin_nhan_cuoi: getLastMessageAt(conversation.messages),
-  tom_tat_hoi_thoai: conversation.tom_tat_hoi_thoai,
-  tong_so_tin_nhan: conversation.messages.length,
-  created_at: conversation.created_at,
-  updated_at: conversation.updated_at,
-});
+const toChatInterestStatus = (status: string | null | undefined): ChatInterestStatus => {
+  if (isChatInterestStatus(status)) {
+    return status;
+  }
+  return "new";
+};
+
+const toSummaryText = (summaries: unknown): string => {
+  if (typeof summaries === "string" && summaries.trim().length > 0) {
+    return summaries.trim();
+  }
+  return fallbackSummary;
+};
+
+const toCustomerName = (
+  customerName: string | null | undefined,
+  customerId: string | null | undefined
+): string => {
+  if (typeof customerName === "string" && customerName.trim().length > 0) {
+    return customerName.trim();
+  }
+  if (typeof customerId === "string" && customerId.trim().length > 0) {
+    return customerId.trim();
+  }
+  return "Khách hàng chưa xác định";
+};
+
+const toChannelName = (channel: string | null | undefined): string | null => {
+  if (typeof channel === "string" && channel.trim().length > 0) {
+    return channel.trim();
+  }
+  return null;
+};
+
+const mapListItemToSummary = (conversation: ApiConversationListItem): ChatConversationSummary => {
+  return {
+    id: conversation.id,
+    ten_khach_hang: toCustomerName(conversation.customer_name, conversation.customer_id),
+    ten_kenh: toChannelName(conversation.channel),
+    trang_thai_quan_tam: toChatInterestStatus(conversation.status),
+    thoi_diem_tin_nhan_cuoi: conversation.updated_at,
+    tom_tat_hoi_thoai: toSummaryText(conversation.summaries),
+    tong_so_tin_nhan: conversation.message_count ?? 0,
+    created_at: conversation.created_at,
+    updated_at: conversation.updated_at,
+  };
+};
+
+const mapApiMessage = (message: ApiConversationMessage): ChatMessage => {
+  const senderType: ChatSenderType = message.role === "user" ? "user" : "system";
+  return {
+    id: message.id,
+    sender_type: senderType,
+    sender_name: senderType === "user" ? "Khách hàng" : "Agent",
+    content: message.content ?? "",
+    created_at: message.created_at,
+  };
+};
+
+const mapDetailResponse = (
+  response: ApiConversationDetailResponse
+): ChatConversationDetail | null => {
+  if (!response.conversation) {
+    return null;
+  }
+
+  const conversation = response.conversation;
+  const messages = Array.isArray(response.messages)
+    ? response.messages.map(mapApiMessage)
+    : [];
+
+  return {
+    id: conversation.id,
+    ten_khach_hang: toCustomerName(conversation.customer_name, conversation.customer_id),
+    ten_kenh: toChannelName(conversation.channel),
+    trang_thai_quan_tam: toChatInterestStatus(conversation.status),
+    thoi_diem_tin_nhan_cuoi: conversation.updated_at,
+    tom_tat_hoi_thoai: toSummaryText(conversation.summaries),
+    tong_so_tin_nhan: messages.length,
+    created_at: conversation.created_at,
+    updated_at: conversation.updated_at,
+    conversation_started_at: conversation.created_at,
+    tags: [],
+    messages,
+  };
+};
 
 export function getChatInterestStatusLabel(status: ChatInterestStatus): string {
   return statusLabelMap[status];
@@ -107,53 +204,52 @@ export async function getChatHistoryList(
   size: number = 10,
   params: ChatHistoryListParams = {}
 ): Promise<ChatHistoryListResponse> {
-  await wait(MOCK_LATENCY_MS);
-
-  const query = normalizeText(params.q);
-
-  let filtered = MOCK_CHAT_HISTORY_DETAILS.filter((conversation) => {
-    if (
-      params.trang_thai_quan_tam &&
-      params.trang_thai_quan_tam !== "all" &&
-      conversation.trang_thai_quan_tam !== params.trang_thai_quan_tam
-    ) {
-      return false;
-    }
-
-    if (!query) return true;
-
-    const searchableFields = [
-      conversation.ten_khach_hang,
-      conversation.ten_kenh,
-      conversation.tom_tat_hoi_thoai,
-      ...conversation.messages.map((message) => message.content),
-    ];
-
-    return searchableFields.some((field) => normalizeText(field).includes(query));
-  });
-
-  filtered = filtered.sort(
-    (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
-  );
-
-  const total = filtered.length;
-  const start = Math.max(0, (page - 1) * size);
-  const end = start + size;
-
-  return {
-    items: filtered.slice(start, end).map(toSummary),
-    total,
+  const queryParams: Record<string, string | number> = {
     page,
     size,
+  };
+
+  const keyword = params.keyword?.trim();
+  if (keyword) {
+    queryParams.keyword = keyword;
+  }
+
+  if (params.status && params.status !== "all") {
+    queryParams.status = params.status;
+  }
+
+  const res = await axiosInstance.get<ApiConversationListResponse>("/conversations/", {
+    params: queryParams,
+  });
+
+  const payload = res.data;
+
+  return {
+    items: Array.isArray(payload.items) ? payload.items.map(mapListItemToSummary) : [],
+    total: payload.total ?? 0,
+    page: payload.page ?? page,
+    size: payload.size ?? size,
   };
 }
 
 export async function getChatHistoryById(
   conversationId: string
 ): Promise<ChatConversationDetail | null> {
-  await wait(MOCK_LATENCY_MS);
-  return (
-    MOCK_CHAT_HISTORY_DETAILS.find((conversation) => conversation.id === conversationId) ??
-    null
-  );
+  try {
+    const res = await axiosInstance.get<ApiConversationDetailResponse>(
+      `/conversations/${conversationId}`,
+      {
+        params: {
+          include_inactive: true,
+        },
+      }
+    );
+    return mapDetailResponse(res.data);
+  } catch (error) {
+    const axiosError = error as AxiosError;
+    if (axiosError.response?.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }

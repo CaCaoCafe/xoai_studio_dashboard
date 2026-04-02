@@ -15,11 +15,11 @@ interface PageProps {
 }
 
 export default async function Page({ searchParams }: PageProps) {
-  const { page, q, trangThaiQuanTam } = await getSearchParams(searchParams);
+  const { page, keyword, trangThaiQuanTam } = await getSearchParams(searchParams);
   return (
     <HistoryManager
       initialPage={page}
-      initialQuery={q}
+      initialKeyword={keyword}
       initialInterestStatus={trangThaiQuanTam}
     />
   );
@@ -27,9 +27,10 @@ export default async function Page({ searchParams }: PageProps) {
 
 const getSearchParams = async (searchParams: PageProps["searchParams"]) => {
   const params = await searchParams;
-  const page = params["trang"] ? parseInt(params["trang"], 10) : 1;
-  const q = (params["q"] ?? "").trim();
-  const statusParam = (params["trang-thai"] ?? "all").trim();
+  const pageParam = params["page"] ?? params["trang"];
+  const page = pageParam ? parseInt(pageParam, 10) : 1;
+  const keyword = (params["keyword"] ?? params["q"] ?? "").trim();
+  const statusParam = (params["status"] ?? params["trang-thai"] ?? "all").trim();
 
   const trangThaiQuanTam: ChatInterestStatus | "all" =
     CHAT_INTEREST_STATUS_VALUES.includes(statusParam as ChatInterestStatus)
@@ -38,7 +39,7 @@ const getSearchParams = async (searchParams: PageProps["searchParams"]) => {
 
   return {
     page: Number.isNaN(page) || page < 1 ? 1 : page,
-    q,
+    keyword,
     trangThaiQuanTam,
   };
 };
