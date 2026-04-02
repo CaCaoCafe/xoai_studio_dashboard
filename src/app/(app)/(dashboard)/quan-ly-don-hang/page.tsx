@@ -1,23 +1,9 @@
-import OrderList from "./order-list";
+import { redirect, RedirectType } from "next/navigation";
 
 export const metadata = {
-  title: "Quản lý đơn hàng",
+  title: "Quản lý đơn hàng (Đã ngừng)",
 };
 
-interface pageProps {
-  searchParams: Promise<{
-    [key: string]: string | undefined;
-  }>;
+export default function Page() {
+  redirect("/quan-ly-lich-su", RedirectType.replace);
 }
-
-export default async function Page({ searchParams }: pageProps) {
-  const { page } = await getSearchParams({ searchParams });
-  return <OrderList page={page} />;
-}
-
-const getSearchParams = async ({ searchParams }: pageProps) => {
-  const params = await searchParams;
-  const page = params["trang"] ? parseInt(params["trang"]) : 1;
-
-  return { page };
-};

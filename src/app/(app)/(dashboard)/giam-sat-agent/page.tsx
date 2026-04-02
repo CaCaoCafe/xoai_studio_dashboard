@@ -1,9 +1,9 @@
 import { redirect, RedirectType } from "next/navigation";
 
 export const metadata = {
-  title: "Giam sat Agent",
+  title: "Giám sát Agent (Đã ngừng)",
 };
 
 export default function Page() {
-  redirect("/giam-sat-agent/trang-thai-he-thong", RedirectType.replace);
+  redirect("/quan-ly-lich-su", RedirectType.replace);
 }

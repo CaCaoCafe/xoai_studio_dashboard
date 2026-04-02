@@ -2,7 +2,6 @@
 import { redirect, RedirectType } from "next/navigation";
 
 export default function Page() {
-  //temporary redirect to order management page
-  redirect("/quan-ly-don-hang", RedirectType.replace);
+  redirect("/quan-ly-lich-su", RedirectType.replace);
   // return <Home />;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { AgentMonitorSidebar } from "@/components/sidebar/agent-monitor-sidebar";
-import { GiamSatAgentSidebar } from "@/components/sidebar/giam-sat-agent-sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 
@@ -23,10 +22,6 @@ export default function DashboardProvider({
     >
       {pathName.startsWith("/theo-doi-agent") && (
         <AgentMonitorSidebar variant="inset" />
-      )}
-
-      {pathName.startsWith("/giam-sat-agent") && (
-        <GiamSatAgentSidebar variant="inset" />
       )}
 
       <SidebarInset className="shadow-none! flex flex-row gap-4 bg-sidebar md:mr-4 mt-2! md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-4 md:rounded-t-xl">

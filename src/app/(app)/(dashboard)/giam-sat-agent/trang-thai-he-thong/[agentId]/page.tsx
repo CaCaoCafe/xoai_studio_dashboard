@@ -1,16 +1,9 @@
-import AgentStatusDetailPage from "./status-detail";
+import { redirect, RedirectType } from "next/navigation";
 
 export const metadata = {
-  title: "Chi tiet agent",
+  title: "Chi tiết agent (Đã ngừng)",
 };
 
-interface PageProps {
-  params: Promise<{
-    agentId: string;
-  }>;
-}
-
-export default async function Page({ params }: PageProps) {
-  const { agentId } = await params;
-  return <AgentStatusDetailPage agentId={agentId} />;
+export default function Page() {
+  redirect("/quan-ly-lich-su", RedirectType.replace);
 }
