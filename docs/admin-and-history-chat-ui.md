@@ -379,22 +379,22 @@ Các nhóm cần loại bỏ/deprecate:
 
 ### Tổng quan tiến độ theo phase
 
-- [ ] Phase 1: Điều hướng và routing
-  - Theo dõi chi tiết tại [docs/task-list/phase-1-navigation-and-routing-task-list.md](./task-list/phase-1-navigation-and-routing-task-list.md)
+- [x] Phase 1: Điều hướng và routing
+  - Theo dõi chi tiết tại [docs/admin-and-history-chat-ui-task-list/phase-1-navigation-and-routing-task-list.md](./admin-and-history-chat-ui-task-list/phase-1-navigation-and-routing-task-list.md)
 - [x] Phase 2: Ổn định màn hình quản trị hệ thống
-  - Theo dõi chi tiết tại [docs/task-list/phase-2-system-admin-management-task-list.md](./task-list/phase-2-system-admin-management-task-list.md)
-- [ ] Phase 3: Module quản lý lịch sử chat
-  - Theo dõi chi tiết tại [docs/task-list/phase-3-chat-history-module-task-list.md](./task-list/phase-3-chat-history-module-task-list.md)
-- [ ] Phase 4: Cleanup màn hình và API legacy
-  - Theo dõi chi tiết tại [docs/task-list/phase-4-legacy-screens-and-api-cleanup-task-list.md](./task-list/phase-4-legacy-screens-and-api-cleanup-task-list.md)
-- [ ] Phase 5: Đồng bộ giao diện Xoài Studio + release readiness
-  - Theo dõi chi tiết tại [docs/task-list/phase-5-xoai-studio-ui-and-release-readiness-task-list.md](./task-list/phase-5-xoai-studio-ui-and-release-readiness-task-list.md)
+  - Theo dõi chi tiết tại [docs/admin-and-history-chat-ui-task-list/phase-2-system-admin-management-task-list.md](./admin-and-history-chat-ui-task-list/phase-2-system-admin-management-task-list.md)
+- [x] Phase 3: Module quản lý lịch sử chat
+  - Theo dõi chi tiết tại [docs/admin-and-history-chat-ui-task-list/phase-3-chat-history-module-task-list.md](./admin-and-history-chat-ui-task-list/phase-3-chat-history-module-task-list.md)
+- [x] Phase 4: Cleanup màn hình và API legacy
+  - Theo dõi chi tiết tại [docs/admin-and-history-chat-ui-task-list/phase-4-legacy-screens-and-api-cleanup-task-list.md](./admin-and-history-chat-ui-task-list/phase-4-legacy-screens-and-api-cleanup-task-list.md)
+- [x] Phase 5: Đồng bộ giao diện Xoài Studio + release readiness
+  - Theo dõi chi tiết tại [docs/admin-and-history-chat-ui-task-list/phase-5-xoai-studio-ui-and-release-readiness-task-list.md](./admin-and-history-chat-ui-task-list/phase-5-xoai-studio-ui-and-release-readiness-task-list.md)
 
 ### 1. Chuẩn hóa điều hướng
 
-- [ ] Cập nhật header menu theo 2 nhóm mới
-- [ ] Cập nhật route mặc định khi vào `/`
-- [ ] Xóa liên kết tới màn hình cũ khỏi UI
+- [x] Cập nhật header menu theo 2 nhóm mới
+- [x] Cập nhật route mặc định khi vào `/`
+- [x] Xóa liên kết tới màn hình cũ khỏi UI
 
 ### 2. Hoàn thiện màn hình quản trị hệ thống
 
@@ -404,29 +404,29 @@ Các nhóm cần loại bỏ/deprecate:
 
 ### 3. Triển khai module quản lý lịch sử chat
 
-- [ ] Tạo list page `/quan-ly-lich-su`
-- [ ] Tạo detail page `/quan-ly-lich-su/{id}`
-- [ ] Ánh xạ API list/detail conversation vào data layer
-- [ ] Đảm bảo click 1 dòng danh sách mở đúng chi tiết conversation
+- [x] Tạo list page `/quan-ly-lich-su`
+- [x] Tạo detail page `/quan-ly-lich-su/{id}`
+- [x] Ánh xạ API list/detail conversation vào data layer
+- [x] Đảm bảo click 1 dòng danh sách mở đúng chi tiết conversation
 
 ### 4. Gỡ logic và API màn hình cũ
 
-- [ ] Gỡ route/page/component cũ khỏi luồng chính
-- [ ] Gỡ import và call data service cũ
-- [ ] Kiểm tra không còn network request tới endpoint cũ khi test UI
+- [x] Gỡ route/page/component cũ khỏi luồng chính
+- [x] Gỡ import và call data service cũ
+- [x] Kiểm tra không còn network request tới endpoint cũ khi test UI
 
 ### 5. Chuẩn hóa theme Xoài Studio
 
-- [ ] Cập nhật token màu trong globals
-- [ ] Rà style active/inactive ở header + sidebar
-- [ ] Rà style table/form/button/badge theo cùng palette
+- [x] Cập nhật token màu trong globals
+- [x] Rà style active/inactive ở header + sidebar
+- [x] Rà style table/form/button/badge theo cùng palette
 
 ### 6. Regression test
 
-- [ ] Test điều hướng từ header và deep link từng route mới
-- [ ] Test phân trang và thao tác CRUD trên user/agent/permission
-- [ ] Test list/detail lịch sử chat
-- [ ] Test không còn điều hướng tới route cũ từ menu chính
+- [x] Test điều hướng từ header và deep link từng route mới
+- [x] Test phân trang và thao tác CRUD trên user/agent/permission
+- [x] Test list/detail lịch sử chat
+- [x] Test không còn điều hướng tới route cũ từ menu chính
 
 ## Tiêu chí hoàn thành
 

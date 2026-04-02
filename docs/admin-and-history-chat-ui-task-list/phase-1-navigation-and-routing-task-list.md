@@ -36,61 +36,61 @@ Không còn điều hướng chính tới các màn hình legacy đã xác đị
 
 ### 1. Cập nhật header navigation
 
-- [ ] Bỏ các mục menu cũ:
+- [x] Bỏ các mục menu cũ:
   - `Quản lý đơn hàng`
   - `Quản lý khách hàng`
   - `Giám sát Agent`
-- [ ] Thêm mục `Quản lý lịch sử` trỏ tới `/quan-ly-lich-su`.
-- [ ] Giữ mục `Quản trị hệ thống` trỏ tới `/quan-tri-he-thong`.
-- [ ] Kiểm tra trạng thái `active` theo `pathname` cho các route mới.
+- [x] Thêm mục `Quản lý lịch sử` trỏ tới `/quan-ly-lich-su`.
+- [x] Giữ mục `Quản trị hệ thống` trỏ tới `/quan-tri-he-thong`.
+- [x] Kiểm tra trạng thái `active` theo `pathname` cho các route mới.
 
 Kết quả mong muốn:
   Header chỉ phản ánh IA mới của hệ thống.
 
 ### 2. Cập nhật route mặc định khi vào ứng dụng
 
-- [ ] Sửa redirect tại `/` từ `/quan-ly-don-hang` sang route mới đã chốt.
-- [ ] Chốt một route mặc định duy nhất (khuyến nghị: `/quan-ly-lich-su`).
-- [ ] Kiểm tra không tạo redirect loop khi chưa đăng nhập/đã đăng nhập.
+- [x] Sửa redirect tại `/` từ `/quan-ly-don-hang` sang route mới đã chốt.
+- [x] Chốt một route mặc định duy nhất (khuyến nghị: `/quan-ly-lich-su`).
+- [x] Kiểm tra không tạo redirect loop khi chưa đăng nhập/đã đăng nhập.
 
 Kết quả mong muốn:
   Người dùng vào app đi thẳng tới flow mới.
 
 ### 3. Chuẩn hóa provider/sidebar theo route mới
 
-- [ ] Rà `dashboard-provider.tsx` để không hiển thị sidebar legacy không còn
+- [x] Rà `dashboard-provider.tsx` để không hiển thị sidebar legacy không còn
   dùng.
-- [ ] Nếu giữ tạm sidebar legacy, đảm bảo không có đường dẫn từ menu chính tới
+- [x] Nếu giữ tạm sidebar legacy, đảm bảo không có đường dẫn từ menu chính tới
   các route đó.
-- [ ] Gắn kế hoạch deprecate rõ ràng cho `giam-sat-agent-sidebar`.
+- [x] Gắn kế hoạch deprecate rõ ràng cho `giam-sat-agent-sidebar`.
 
 Kết quả mong muốn:
   Layout không còn phụ thuộc vào menu cũ ở luồng điều hướng chính.
 
 ### 4. Kiểm tra điều hướng trên desktop và mobile
 
-- [ ] Test menu desktop (button link).
-- [ ] Test menu mobile qua dropdown.
-- [ ] Test direct URL cho `/quan-tri-he-thong/...` vẫn hoạt động bình thường.
+- [x] Test menu desktop (button link).
+- [x] Test menu mobile qua dropdown.
+- [x] Test direct URL cho `/quan-tri-he-thong/...` vẫn hoạt động bình thường.
 
 Kết quả mong muốn:
   Điều hướng mới ổn định trên mọi breakpoint.
 
 ### 5. Cập nhật tài liệu điều hướng
 
-- [ ] Cập nhật tài liệu update chính với routing mới nếu có thay đổi phát sinh.
-- [ ] Ghi rõ các route legacy đã bị ẩn khỏi menu chính.
+- [x] Cập nhật tài liệu update chính với routing mới nếu có thay đổi phát sinh.
+- [x] Ghi rõ các route legacy đã bị ẩn khỏi menu chính.
 
 Kết quả mong muốn:
   Tài liệu và điều hướng triển khai khớp nhau.
 
 ## Acceptance criteria
 
-- [ ] Header không còn hiển thị menu `quan-ly-don-hang`, `quan-ly-khach-hang`,
+- [x] Header không còn hiển thị menu `quan-ly-don-hang`, `quan-ly-khach-hang`,
   `giam-sat-agent/trang-thai-he-thong`.
-- [ ] Route gốc `/` redirect tới route mới đã chốt.
-- [ ] Điều hướng desktop/mobile hoạt động nhất quán.
-- [ ] Không có link từ menu chính trỏ về màn hình legacy.
+- [x] Route gốc `/` redirect tới route mới đã chốt.
+- [x] Điều hướng desktop/mobile hoạt động nhất quán.
+- [x] Không có link từ menu chính trỏ về màn hình legacy.
 
 ## Ghi chú mở
 

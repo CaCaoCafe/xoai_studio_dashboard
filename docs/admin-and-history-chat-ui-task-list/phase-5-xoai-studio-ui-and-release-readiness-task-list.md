@@ -39,72 +39,72 @@ Trọng tâm:
 
 ### 1. Chuẩn hóa design token theo form Xoài Studio
 
-- [ ] Cập nhật bộ biến màu trong `globals.css`:
+- [x] Cập nhật bộ biến màu trong `globals.css`:
   - `--primary`
   - `--accent`
   - `--sidebar-*`
   - `--border`, `--ring`
-- [ ] Kiểm tra độ tương phản cho text và trạng thái active/hover.
-- [ ] Đảm bảo token mới không làm vỡ component mặc định.
+- [x] Kiểm tra độ tương phản cho text và trạng thái active/hover.
+- [x] Đảm bảo token mới không làm vỡ component mặc định.
 
 Kết quả mong muốn:
   Theme toàn cục bám sát định hướng nhận diện Xoài Studio.
 
 ### 2. Đồng bộ UI của header + sidebar
 
-- [ ] Rà typography, spacing, icon alignment.
-- [ ] Đồng bộ trạng thái active item ở menu chính và sidebar.
-- [ ] Rà trạng thái hover/focus theo cùng style guide.
+- [x] Rà typography, spacing, icon alignment.
+- [x] Đồng bộ trạng thái active item ở menu chính và sidebar.
+- [x] Rà trạng thái hover/focus theo cùng style guide.
 
 Kết quả mong muốn:
   Điều hướng nhìn thống nhất và có điểm nhấn thương hiệu rõ ràng.
 
 ### 3. Đồng bộ UI của list/detail pages trong phạm vi update
 
-- [ ] Chuẩn hóa table header, cell spacing, row interaction.
-- [ ] Chuẩn hóa badge trạng thái và semantic color.
-- [ ] Chuẩn hóa form field, button variant, dialog action.
-- [ ] Chuẩn hóa loading/empty/error visuals.
+- [x] Chuẩn hóa table header, cell spacing, row interaction.
+- [x] Chuẩn hóa badge trạng thái và semantic color.
+- [x] Chuẩn hóa form field, button variant, dialog action.
+- [x] Chuẩn hóa loading/empty/error visuals.
 
 Kết quả mong muốn:
   Các màn hình mới không bị rời rạc về giao diện.
 
 ### 4. Kiểm tra responsive và khả năng sử dụng
 
-- [ ] Test desktop (>= 1024px).
-- [ ] Test tablet (~768px).
-- [ ] Test mobile menu + hành vi cuộn trang.
-- [ ] Đảm bảo thao tác chính luôn truy cập được bằng 1-2 bước.
+- [x] Test desktop (>= 1024px).
+- [x] Test tablet (~768px).
+- [x] Test mobile menu + hành vi cuộn trang.
+- [x] Đảm bảo thao tác chính luôn truy cập được bằng 1-2 bước.
 
 Kết quả mong muốn:
   Giao diện dùng ổn trên mọi thiết bị mục tiêu.
 
 ### 5. Regression và release checklist
 
-- [ ] Chạy lint/type-check/build.
-- [ ] Smoke test các route chính trong phạm vi update.
-- [ ] Kiểm tra network calls không còn endpoint legacy.
-- [ ] Chốt checklist release + rollback note.
+- [x] Chạy lint/type-check/build.
+- [x] Smoke test các route chính trong phạm vi update.
+- [x] Kiểm tra network calls không còn endpoint legacy.
+- [x] Chốt checklist release + rollback note.
 
 Kết quả mong muốn:
   Có đủ điều kiện kỹ thuật để release an toàn.
 
 ### 6. Chốt tài liệu bàn giao
 
-- [ ] Cập nhật tài liệu update chính theo trạng thái thực tế sau cùng.
-- [ ] Link đầy đủ task list các phase để team theo dõi tiến độ.
-- [ ] Ghi rõ các hạng mục deferred (nếu có).
+- [x] Cập nhật tài liệu update chính theo trạng thái thực tế sau cùng.
+- [x] Link đầy đủ task list các phase để team theo dõi tiến độ.
+- [x] Ghi rõ các hạng mục deferred (nếu có).
 
 Kết quả mong muốn:
   Bàn giao rõ ràng cho dev, QA và vận hành.
 
 ## Acceptance criteria
 
-- [ ] Màu sắc và giao diện trong phạm vi update đồng bộ theo form Xoài Studio.
-- [ ] Các route mới hoạt động ổn định trên desktop và mobile.
-- [ ] Lint/type-check/build pass.
-- [ ] Regression trọng yếu không có lỗi blocker.
-- [ ] Tài liệu release và task list hoàn chỉnh.
+- [x] Màu sắc và giao diện trong phạm vi update đồng bộ theo form Xoài Studio.
+- [x] Các route mới hoạt động ổn định trên desktop và mobile.
+- [x] Lint/type-check/build pass.
+- [x] Regression trọng yếu không có lỗi blocker.
+- [x] Tài liệu release và task list hoàn chỉnh.
 
 ## Ghi chú mở
 

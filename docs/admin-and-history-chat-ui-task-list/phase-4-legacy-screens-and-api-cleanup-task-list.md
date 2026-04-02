@@ -42,9 +42,9 @@ Các nhóm cần cleanup:
 
 ### 1. Gỡ route legacy khỏi luồng chính
 
-- [ ] Xóa link và CTA còn sót trỏ tới route legacy.
-- [ ] Đảm bảo không còn redirect mặc định về route legacy.
-- [ ] Chọn chiến lược cho route cũ:
+- [x] Xóa link và CTA còn sót trỏ tới route legacy.
+- [x] Đảm bảo không còn redirect mặc định về route legacy.
+- [x] Chọn chiến lược cho route cũ:
   - redirect về route mới, hoặc
   - trả 404.
 
@@ -53,49 +53,49 @@ Kết quả mong muốn:
 
 ### 2. Gỡ component/page legacy không còn sử dụng
 
-- [ ] Rà `src/app/(app)/(dashboard)/quan-ly-don-hang/*`.
-- [ ] Rà `src/app/(app)/(dashboard)/quan-ly-khach-hang/*`.
-- [ ] Rà `src/app/(app)/(dashboard)/giam-sat-agent/trang-thai-he-thong/*`.
-- [ ] Xóa hoặc đánh dấu deprecate có kiểm soát.
+- [x] Rà `src/app/(app)/(dashboard)/quan-ly-don-hang/*`.
+- [x] Rà `src/app/(app)/(dashboard)/quan-ly-khach-hang/*`.
+- [x] Rà `src/app/(app)/(dashboard)/giam-sat-agent/trang-thai-he-thong/*`.
+- [x] Xóa hoặc đánh dấu deprecate có kiểm soát.
 
 Kết quả mong muốn:
   Codebase giảm nhiễu, tập trung vào module mới.
 
 ### 3. Gỡ data service/API call cũ
 
-- [ ] Rà import từ `@/lib/data/order`.
-- [ ] Rà import từ `@/lib/data/client*` và `group-*`.
-- [ ] Rà import từ `@/lib/data/agent` cho ngữ cảnh system status cũ.
-- [ ] Xóa function không còn caller.
+- [x] Rà import từ `@/lib/data/order`.
+- [x] Rà import từ `@/lib/data/client*` và `group-*`.
+- [x] Rà import từ `@/lib/data/agent` cho ngữ cảnh system status cũ.
+- [x] Xóa function không còn caller.
 
 Kết quả mong muốn:
   Frontend không còn phát sinh request tới endpoint đã loại bỏ.
 
 ### 4. Rà dead code và dependency liên quan
 
-- [ ] Dùng `rg` để xác nhận không còn tham chiếu route/API legacy.
-- [ ] Gỡ constants/type/helper chỉ phục vụ module cũ.
-- [ ] Chạy type-check để phát hiện import dangling.
+- [x] Dùng `rg` để xác nhận không còn tham chiếu route/API legacy.
+- [x] Gỡ constants/type/helper chỉ phục vụ module cũ.
+- [x] Chạy type-check để phát hiện import dangling.
 
 Kết quả mong muốn:
   Không còn dead import/dead route sau cleanup.
 
 ### 5. Cập nhật tài liệu cleanup
 
-- [ ] Cập nhật tài liệu update chính: đánh dấu trạng thái deprecate hoàn tất.
-- [ ] Ghi rõ danh sách endpoint không còn dùng ở FE.
-- [ ] Ghi chú hướng rollback tối thiểu nếu cần.
+- [x] Cập nhật tài liệu update chính: đánh dấu trạng thái deprecate hoàn tất.
+- [x] Ghi rõ danh sách endpoint không còn dùng ở FE.
+- [x] Ghi chú hướng rollback tối thiểu nếu cần.
 
 Kết quả mong muốn:
   Team có hồ sơ kỹ thuật rõ ràng sau khi cleanup.
 
 ## Acceptance criteria
 
-- [ ] Không còn điều hướng chính tới `quan-ly-don-hang`,
+- [x] Không còn điều hướng chính tới `quan-ly-don-hang`,
   `quan-ly-khach-hang`, `giam-sat-agent/trang-thai-he-thong`.
-- [ ] Không còn import active từ data service cũ trong module chạy production.
-- [ ] Type-check/build pass sau cleanup.
-- [ ] Tài liệu deprecate được cập nhật đầy đủ.
+- [x] Không còn import active từ data service cũ trong module chạy production.
+- [x] Type-check/build pass sau cleanup.
+- [x] Tài liệu deprecate được cập nhật đầy đủ.
 
 ## Ghi chú mở
 

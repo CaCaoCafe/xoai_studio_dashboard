@@ -37,80 +37,80 @@ chat + trạng thái quan tâm + thông tin khách hàng.
 
 ### 1. Tạo data layer cho lịch sử chat
 
-- [ ] Tạo `src/lib/data/lich-su-chat.ts`.
-- [ ] Định nghĩa type cho list response và detail response.
-- [ ] Tạo hàm gọi API list conversation.
-- [ ] Tạo hàm gọi API detail conversation.
-- [ ] (Optional) Tạo hàm update trạng thái quan tâm nếu backend hỗ trợ.
+- [x] Tạo `src/lib/data/lich-su-chat.ts`.
+- [x] Định nghĩa type cho list response và detail response.
+- [x] Tạo hàm gọi API list conversation.
+- [x] Tạo hàm gọi API detail conversation.
+- [x] (Optional) Tạo hàm update trạng thái quan tâm nếu backend hỗ trợ.
 
 Kết quả mong muốn:
   Frontend có một data layer rõ ràng, typed, dễ tái sử dụng cho module mới.
 
 ### 2. Tạo màn hình danh sách `/quan-ly-lich-su`
 
-- [ ] Tạo `page.tsx` để đọc query params phân trang/lọc.
-- [ ] Tạo `history-manager.tsx` hiển thị bảng conversation.
-- [ ] Mỗi row thể hiện các trường chính:
+- [x] Tạo `page.tsx` để đọc query params phân trang/lọc.
+- [x] Tạo `history-manager.tsx` hiển thị bảng conversation.
+- [x] Mỗi row thể hiện các trường chính:
   - tên khách hàng
   - trạng thái quan tâm
   - thời gian tin nhắn cuối
   - tóm tắt hội thoại
-- [ ] Click row điều hướng sang `/quan-ly-lich-su/{id}`.
+- [x] Click row điều hướng sang `/quan-ly-lich-su/{id}`.
 
 Kết quả mong muốn:
   Danh sách chat history đáp ứng đúng yêu cầu “mỗi dòng là 1 conversation”.
 
 ### 3. Tạo màn hình chi tiết `/quan-ly-lich-su/{id}`
 
-- [ ] Tạo `page.tsx` nhận `id` từ params.
-- [ ] Tạo `history-detail.tsx` hiển thị thông tin conversation.
-- [ ] Hiển thị timeline tin nhắn theo thứ tự thời gian.
-- [ ] Hiển thị rõ:
+- [x] Tạo `page.tsx` nhận `id` từ params.
+- [x] Tạo `history-detail.tsx` hiển thị thông tin conversation.
+- [x] Hiển thị timeline tin nhắn theo thứ tự thời gian.
+- [x] Hiển thị rõ:
   - trạng thái quan tâm
   - thời gian
   - tên khách hàng
-- [ ] Có điều hướng quay lại danh sách.
+- [x] Có điều hướng quay lại danh sách.
 
 Kết quả mong muốn:
   Người vận hành đọc được đầy đủ bối cảnh hội thoại trong một trang.
 
 ### 4. Bổ sung bộ lọc/tìm kiếm cơ bản cho list
 
-- [ ] Thêm filter theo từ khóa khách hàng hoặc nội dung.
-- [ ] Thêm filter theo trạng thái quan tâm (nếu API có).
-- [ ] Thêm filter theo khoảng thời gian (nếu API có).
-- [ ] Đồng bộ filter state với URL query params.
+- [x] Thêm filter theo từ khóa khách hàng hoặc nội dung.
+- [x] Thêm filter theo trạng thái quan tâm (nếu API có).
+- [x] Thêm filter theo khoảng thời gian (nếu API có).
+- [x] Đồng bộ filter state với URL query params.
 
 Kết quả mong muốn:
   Người dùng lọc và truy vết conversation nhanh hơn.
 
 ### 5. Chuẩn hóa loading/empty/error state
 
-- [ ] Loading state cho list/detail rõ ràng.
-- [ ] Empty state khi không có conversation.
-- [ ] Error state với message dễ hiểu.
-- [ ] Retry action đơn giản ở màn hình lỗi.
+- [x] Loading state cho list/detail rõ ràng.
+- [x] Empty state khi không có conversation.
+- [x] Error state với message dễ hiểu.
+- [x] Retry action đơn giản ở màn hình lỗi.
 
 Kết quả mong muốn:
   Module mới có UX ổn định, không “đơ” khi API lỗi/chậm.
 
 ### 6. Kết nối điều hướng từ menu chính
 
-- [ ] Thêm route `/quan-ly-lich-su` vào header navigation.
-- [ ] Kiểm tra active state menu mới.
-- [ ] Kiểm tra deep-link vào `/quan-ly-lich-su/{id}` khi refresh trình duyệt.
+- [x] Thêm route `/quan-ly-lich-su` vào header navigation.
+- [x] Kiểm tra active state menu mới.
+- [x] Kiểm tra deep-link vào `/quan-ly-lich-su/{id}` khi refresh trình duyệt.
 
 Kết quả mong muốn:
   Module mới truy cập được trực tiếp từ luồng chính.
 
 ## Acceptance criteria
 
-- [ ] Có đủ 2 route mới: `/quan-ly-lich-su` và `/quan-ly-lich-su/{id}`.
-- [ ] List page hiển thị đúng mỗi row là 1 conversation.
-- [ ] Detail page hiển thị timeline + trạng thái quan tâm + tên khách hàng +
+- [x] Có đủ 2 route mới: `/quan-ly-lich-su` và `/quan-ly-lich-su/{id}`.
+- [x] List page hiển thị đúng mỗi row là 1 conversation.
+- [x] Detail page hiển thị timeline + trạng thái quan tâm + tên khách hàng +
   thời gian.
-- [ ] Điều hướng list -> detail -> list hoạt động ổn định.
-- [ ] Không có lỗi runtime TypeScript ở module mới.
+- [x] Điều hướng list -> detail -> list hoạt động ổn định.
+- [x] Không có lỗi runtime TypeScript ở module mới.
 
 ## Ghi chú mở
 
