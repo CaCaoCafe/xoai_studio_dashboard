@@ -1,16 +1,9 @@
-import OrderDetail from "./order-detail";
+import { redirect, RedirectType } from "next/navigation";
 
 export const metadata = {
-  title: "Chi tiết đơn hàng",
+  title: "Chi tiết đơn hàng (Đã ngừng)",
 };
 
-interface PageProps {
-  params: Promise<{
-    id: string;
-  }>;
-}
-
-export default async function Page({ params }: PageProps) {
-  const { id } = await params;
-  return <OrderDetail id={id} />;
+export default function Page() {
+  redirect("/quan-ly-lich-su", RedirectType.replace);
 }

@@ -20,25 +20,9 @@ import { LockIcon, LogOut } from "lucide-react";
 import { useIsClient } from "usehooks-ts";
 
 const navigationItems = [
-  // {
-  //   href: "/tong-quan",
-  //   label: "Tổng quan",
-  // },
-  // {
-  //   href: "/theo-doi-agent/nhat-ky-lam-viec",
-  //   label: "Quản lý Agent",
-  // },
   {
-    href: "/quan-ly-don-hang",
-    label: "Quản lý đơn hàng",
-  },
-  {
-    href: "/quan-ly-khach-hang",
-    label: "Quản lý khách hàng",
-  },
-  {
-    href: "/giam-sat-agent/trang-thai-he-thong",
-    label: "Giám sát Agent",
+    href: "/quan-ly-lich-su",
+    label: "Quản lý lịch sử",
   },
   {
     href: "/quan-tri-he-thong",
@@ -64,8 +48,8 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 w-full h-16 flex items-center justify-between px-6 py-2.5 z-50 transition-all duration-300 bg-background",
-        "shadow"
+        "sticky top-0 z-50 h-16 w-full border-b border-border bg-card/95 px-6 py-2.5 backdrop-blur",
+        "flex items-center justify-between shadow-sm transition-all duration-300"
       )}
     >
       {/* Logo */}
@@ -82,14 +66,14 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       <div className="hidden lg:flex items-center gap-1.5">
         {navigationItems.map((item) => {
           return (
-           <Button
+            <Button
               key={item.label}
               asChild
               className={cn(
-                "text-sm w-fit px-2 text-inherit",
-                "data-[active=true]:text-primary data-[active=true]:underline data-[active=true]:font-semibold"
+                "h-9 w-fit rounded-md px-3 text-sm text-foreground/80 hover:bg-primary/10 hover:text-foreground",
+                "data-[active=true]:bg-primary/15 data-[active=true]:text-primary data-[active=true]:font-semibold"
               )}
-              variant="link"
+              variant="ghost"
               data-active={isClient && pathName.startsWith(item.href!)}
             >
               <Link href={item.href!}>{item.label}</Link>

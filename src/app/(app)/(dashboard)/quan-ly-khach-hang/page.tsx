@@ -1,23 +1,9 @@
-import ClientGrManager from "./client-gr-manager";
+import { redirect, RedirectType } from "next/navigation";
 
 export const metadata = {
-  title: "Quản lý nhóm khách hàng Zalo",
+  title: "Quản lý nhóm khách hàng (Đã ngừng)",
 };
 
-interface pageProps {
-  searchParams: Promise<{
-    [key: string]: string | undefined;
-  }>;
+export default function Page() {
+  redirect("/quan-ly-lich-su", RedirectType.replace);
 }
-
-export default async function Page({ searchParams }: pageProps) {
-  const { page } = await getSearchParams({ searchParams });
-  return <ClientGrManager page={page} />;
-}
-
-const getSearchParams = async ({ searchParams }: pageProps) => {
-  const params = await searchParams;
-  const page = params["trang"] ? parseInt(params["trang"]) : 1;
-
-  return { page };
-};

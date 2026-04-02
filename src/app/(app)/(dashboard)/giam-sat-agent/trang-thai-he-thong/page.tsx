@@ -1,9 +1,9 @@
-import SystemStatusPage from "./system-status";
+import { redirect, RedirectType } from "next/navigation";
 
 export const metadata = {
-  title: "Trang thai he thong",
+  title: "Trạng thái hệ thống (Đã ngừng)",
 };
 
 export default function Page() {
-  return <SystemStatusPage />;
+  redirect("/quan-ly-lich-su", RedirectType.replace);
 }
