@@ -10,8 +10,8 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: {
-    template: "%s - Sen Vàng Agent CSKH",
-    default: "Sen Vàng Agent CSKH",
+    template: "%s - Xoài Studio Agent CSKH",
+    default: "Xoài Studio Agent CSKH",
   },
 };
 

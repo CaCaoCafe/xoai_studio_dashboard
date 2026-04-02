@@ -72,13 +72,10 @@ export default function SiteHeader({ user }: SiteHeaderProps) {
       <Link href="/" className="flex items-center pr-4 gap-3">
         <Image
           src={SenVang}
-          alt="Sen Vàng Logo"
+          alt="Xoài Studio Logo"
           className="max-h-[34px] w-auto shrink-0"
           priority
         />
-        <h1 className="font-semibold text-primary mt-0.5 line-clamp-1">
-          Sen vàng
-        </h1>
       </Link>
 
       {/* Navigation Links */}
