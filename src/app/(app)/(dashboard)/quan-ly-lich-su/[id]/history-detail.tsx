@@ -88,7 +88,7 @@ export default function HistoryDetail({ id }: HistoryDetailProps) {
         <div className="rounded-lg border bg-card p-3">
           <p className="text-sm text-muted-foreground">Khách hàng</p>
           <p className="text-base font-medium">{data.ten_khach_hang}</p>
-          <p className="text-sm text-muted-foreground">{data.so_dien_thoai || "-"}</p>
+          <p className="text-sm text-muted-foreground">{data.ten_kenh || "-"}</p>
         </div>
         <div className="rounded-lg border bg-card p-3">
           <p className="text-sm text-muted-foreground">Bắt đầu hội thoại</p>
@@ -105,34 +105,30 @@ export default function HistoryDetail({ id }: HistoryDetailProps) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 overflow-auto p-4">
+      <div className="flex flex-1 flex-col overflow-auto p-4">
+        <div className="overflow-hidden rounded-lg border bg-muted/40">
         {data.messages.map((message) => {
-          const isUser = message.sender_type === "user";
-          const isSystem = message.sender_type === "system";
+          const isAssistant = message.sender_type === "system";
+          const senderLabel = isAssistant ? "Agent" : "Khách hàng";
           return (
             <div
               key={message.id}
-              className={cn("flex", isUser ? "justify-end" : "justify-start")}
+              className={cn(
+                "border-b px-3 py-2 text-sm leading-relaxed last:border-b-0",
+                isAssistant ? "bg-card" : "bg-muted/60"
+              )}
             >
-              <div
-                className={cn(
-                  "max-w-[85%] rounded-xl px-4 py-3 shadow-sm md:max-w-[70%]",
-                  isUser
-                    ? "bg-primary text-primary-foreground"
-                    : isSystem
-                      ? "bg-muted text-foreground"
-                      : "border bg-card text-foreground"
-                )}
-              >
-                <div className="mb-1 flex items-center justify-between gap-4 text-xs opacity-80">
-                  <span className="font-medium">{message.sender_name}</span>
-                  <span>{format(new Date(message.created_at), "HH:mm dd/MM/yyyy")}</span>
-                </div>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</p>
-              </div>
+              <p className="whitespace-pre-wrap">
+                <span className="mr-2 text-xs text-muted-foreground">
+                  {format(new Date(message.created_at), "HH:mm dd/MM/yyyy")}
+                </span>
+                <span className="font-semibold">{senderLabel}:</span>{" "}
+                {message.content}
+              </p>
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

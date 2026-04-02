@@ -12,7 +12,6 @@ import {
   getChatInterestStatusLabel,
   type ChatInterestStatus,
 } from "@/lib/data/lich-su-chat";
-import { SitebarHeader } from "@/components/sidebar/sitebar-header";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
@@ -124,12 +123,12 @@ export default function HistoryManager({
 
   return (
     <div className="flex flex-1 flex-col rounded-t-xl bg-background">
-      <SitebarHeader>
+      <div className="border-b px-4 py-3 md:px-5.5">
         <div className="flex w-full flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
           <h1 className="text-xl font-medium">Quản lý lịch sử chat</h1>
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
             <Input
-              placeholder="Tìm theo tên khách hàng, số điện thoại, nội dung..."
+              placeholder="Tìm theo tên khách hàng, channel, nội dung..."
               value={query}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full sm:w-[360px]"
@@ -148,7 +147,7 @@ export default function HistoryManager({
             </Select>
           </div>
         </div>
-      </SitebarHeader>
+      </div>
 
       <Table
         className={cn(
@@ -167,7 +166,7 @@ export default function HistoryManager({
             <TableHead>Trạng thái quan tâm</TableHead>
             <TableHead>Tóm tắt</TableHead>
             <TableHead>Thời điểm tin nhắn cuối</TableHead>
-            <TableHead className="text-right">Số tin nhắn</TableHead>
+            <TableHead className="pr-6 text-center">Số tin nhắn</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -220,7 +219,7 @@ export default function HistoryManager({
                   <div className="flex flex-col gap-1">
                     <span className="font-medium">{conversation.ten_khach_hang}</span>
                     <span className="text-sm text-muted-foreground">
-                      {conversation.so_dien_thoai || "-"}
+                      {conversation.ten_kenh || "-"}
                     </span>
                   </div>
                 </TableCell>
@@ -240,7 +239,9 @@ export default function HistoryManager({
                 <TableCell>
                   {format(new Date(conversation.thoi_diem_tin_nhan_cuoi), "dd/MM/yyyy HH:mm")}
                 </TableCell>
-                <TableCell className="text-right">{conversation.tong_so_tin_nhan}</TableCell>
+                <TableCell className="pr-6 text-center">
+                  {conversation.tong_so_tin_nhan}
+                </TableCell>
               </TableRow>
             ))}
         </TableBody>

@@ -9,7 +9,7 @@ export const CHAT_INTEREST_STATUS_VALUES = [
 ] as const;
 
 export type ChatInterestStatus = (typeof CHAT_INTEREST_STATUS_VALUES)[number];
-export type ChatSenderType = "user" | "system" | "agent";
+export type ChatSenderType = "user" | "system";
 
 export type ChatMessage = {
   id: string;
@@ -22,7 +22,7 @@ export type ChatMessage = {
 export type ChatConversationSummary = {
   id: string;
   ten_khach_hang: string;
-  so_dien_thoai: string | null;
+  ten_kenh: string | null;
   trang_thai_quan_tam: ChatInterestStatus;
   thoi_diem_tin_nhan_cuoi: string;
   tom_tat_hoi_thoai: string;
@@ -85,7 +85,7 @@ const getLastMessageAt = (messages: ChatMessage[]) => {
 const toSummary = (conversation: ChatConversationDetail): ChatConversationSummary => ({
   id: conversation.id,
   ten_khach_hang: conversation.ten_khach_hang,
-  so_dien_thoai: conversation.so_dien_thoai,
+  ten_kenh: conversation.ten_kenh,
   trang_thai_quan_tam: conversation.trang_thai_quan_tam,
   thoi_diem_tin_nhan_cuoi: getLastMessageAt(conversation.messages),
   tom_tat_hoi_thoai: conversation.tom_tat_hoi_thoai,
@@ -124,7 +124,7 @@ export async function getChatHistoryList(
 
     const searchableFields = [
       conversation.ten_khach_hang,
-      conversation.so_dien_thoai,
+      conversation.ten_kenh,
       conversation.tom_tat_hoi_thoai,
       ...conversation.messages.map((message) => message.content),
     ];

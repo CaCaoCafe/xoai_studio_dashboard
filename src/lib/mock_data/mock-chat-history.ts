@@ -4,7 +4,7 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
   {
     id: "conv-001",
     ten_khach_hang: "Nguyễn Thu Hà",
-    so_dien_thoai: "0903123456",
+    ten_kenh: "Xoài Wedding",
     trang_thai_quan_tam: "quan-tam-cao",
     thoi_diem_tin_nhan_cuoi: "2026-03-31T09:25:00.000Z",
     tom_tat_hoi_thoai: "Khách hỏi concept chụp pre-wedding studio tone Hàn Quốc.",
@@ -37,8 +37,8 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
       },
       {
         id: "msg-001-4",
-        sender_type: "agent",
-        sender_name: "Tư vấn viên Lan",
+        sender_type: "system",
+        sender_name: "Xoài Studio Assistant",
         content: "Em đã ghi nhận tone mong muốn, sẽ gửi mẫu concept trong hôm nay.",
         created_at: "2026-03-30T04:15:00.000Z",
       },
@@ -54,13 +54,13 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
   {
     id: "conv-002",
     ten_khach_hang: "Trần Khánh Linh",
-    so_dien_thoai: "0938777666",
+    ten_kenh: "Xoài Wedding",
     trang_thai_quan_tam: "dang-tu-van",
-    thoi_diem_tin_nhan_cuoi: "2026-03-31T15:30:00.000Z",
+    thoi_diem_tin_nhan_cuoi: "2026-03-31T15:01:00.000Z",
     tom_tat_hoi_thoai: "Khách cần báo giá quay chụp ngày cưới tháng 6.",
-    tong_so_tin_nhan: 4,
+    tong_so_tin_nhan: 3,
     created_at: "2026-03-31T14:50:00.000Z",
-    updated_at: "2026-03-31T15:30:00.000Z",
+    updated_at: "2026-03-31T15:01:00.000Z",
     conversation_started_at: "2026-03-31T14:50:00.000Z",
     tags: ["wedding-day", "bao-gia"],
     messages: [
@@ -85,19 +85,12 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
         content: "Mình tổ chức ở Quận 7, TP.HCM.",
         created_at: "2026-03-31T15:01:00.000Z",
       },
-      {
-        id: "msg-002-4",
-        sender_type: "agent",
-        sender_name: "Tư vấn viên Vy",
-        content: "Em đã tiếp nhận, 30 phút nữa em gửi báo giá chi tiết cho chị ạ.",
-        created_at: "2026-03-31T15:30:00.000Z",
-      },
     ],
   },
   {
     id: "conv-003",
     ten_khach_hang: "Lê Minh Tú",
-    so_dien_thoai: "0977999555",
+    ten_kenh: "Xoài Baby",
     trang_thai_quan_tam: "moi",
     thoi_diem_tin_nhan_cuoi: "2026-04-01T02:05:00.000Z",
     tom_tat_hoi_thoai: "Khách hỏi chính sách đặt cọc.",
@@ -126,7 +119,7 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
   {
     id: "conv-004",
     ten_khach_hang: "Phạm Anh Thư",
-    so_dien_thoai: "0918123123",
+    ten_kenh: "Xoài Wedding",
     trang_thai_quan_tam: "da-chot",
     thoi_diem_tin_nhan_cuoi: "2026-03-28T11:45:00.000Z",
     tom_tat_hoi_thoai: "Đã chốt gói pre-wedding premium và lịch chụp.",
@@ -138,8 +131,8 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
     messages: [
       {
         id: "msg-004-1",
-        sender_type: "agent",
-        sender_name: "Tư vấn viên Khánh",
+        sender_type: "system",
+        sender_name: "Xoài Studio Assistant",
         content: "Chị xác nhận giúp em lịch chụp ngày 10/04 nhé.",
         created_at: "2026-03-27T10:20:00.000Z",
       },
@@ -152,8 +145,8 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
       },
       {
         id: "msg-004-3",
-        sender_type: "agent",
-        sender_name: "Tư vấn viên Khánh",
+        sender_type: "system",
+        sender_name: "Xoài Studio Assistant",
         content: "Em đã ghi nhận, cảm ơn chị. Em gửi hợp đồng trong hôm nay.",
         created_at: "2026-03-28T11:45:00.000Z",
       },
@@ -162,7 +155,7 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
   {
     id: "conv-005",
     ten_khach_hang: "Hoàng Gia Bảo",
-    so_dien_thoai: "0909222333",
+    ten_kenh: "Xoài Wedding",
     trang_thai_quan_tam: "khong-quan-tam",
     thoi_diem_tin_nhan_cuoi: "2026-03-29T07:10:00.000Z",
     tom_tat_hoi_thoai: "Khách tạm dừng vì chưa có lịch cưới cụ thể.",
@@ -198,7 +191,7 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
   {
     id: "conv-006",
     ten_khach_hang: "Đỗ Thảo My",
-    so_dien_thoai: "0966111222",
+    ten_kenh: "Xoài Wedding",
     trang_thai_quan_tam: "dang-tu-van",
     thoi_diem_tin_nhan_cuoi: "2026-04-01T08:00:00.000Z",
     tom_tat_hoi_thoai: "Khách hỏi về trang trí cổng hoa và phụ kiện lễ cưới.",
@@ -231,8 +224,8 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
       },
       {
         id: "msg-006-4",
-        sender_type: "agent",
-        sender_name: "Tư vấn viên Trinh",
+        sender_type: "system",
+        sender_name: "Xoài Studio Assistant",
         content: "Em sẽ gửi chị album mẫu decor ngay trong khung chat này ạ.",
         created_at: "2026-04-01T08:00:00.000Z",
       },
@@ -241,7 +234,7 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
   {
     id: "conv-007",
     ten_khach_hang: "Vũ Nhật Quang",
-    so_dien_thoai: "0888333444",
+    ten_kenh: "Xoài Wedding",
     trang_thai_quan_tam: "moi",
     thoi_diem_tin_nhan_cuoi: "2026-04-02T03:16:00.000Z",
     tom_tat_hoi_thoai: "Khách mới hỏi lịch trống cuối tuần.",
@@ -270,7 +263,7 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
   {
     id: "conv-008",
     ten_khach_hang: "Bùi Ngọc Ánh",
-    so_dien_thoai: "0911555666",
+    ten_kenh: "Xoài Wedding",
     trang_thai_quan_tam: "quan-tam-cao",
     thoi_diem_tin_nhan_cuoi: "2026-04-02T05:40:00.000Z",
     tom_tat_hoi_thoai: "Đang hỏi kỹ điều khoản hợp đồng và lịch thanh toán.",
@@ -289,8 +282,8 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
       },
       {
         id: "msg-008-2",
-        sender_type: "agent",
-        sender_name: "Tư vấn viên My",
+        sender_type: "system",
+        sender_name: "Xoài Studio Assistant",
         content: "Dạ em gửi chị điều khoản đổi lịch trong hợp đồng mẫu ngay nhé.",
         created_at: "2026-04-02T05:12:00.000Z",
       },
@@ -303,11 +296,88 @@ export const MOCK_CHAT_HISTORY_DETAILS: ChatConversationDetail[] = [
       },
       {
         id: "msg-008-4",
-        sender_type: "agent",
-        sender_name: "Tư vấn viên My",
+        sender_type: "system",
+        sender_name: "Xoài Studio Assistant",
         content: "Dạ được ạ, bên em có hỗ trợ thanh toán theo 2 mốc.",
         created_at: "2026-04-02T05:40:00.000Z",
       },
     ],
   },
 ];
+
+const EXTRA_CUSTOMER_NAMES = [
+  "Trịnh Hoài Nam",
+  "Lý Ngọc Nhi",
+  "Đặng Thanh Vy",
+  "Ngô Minh Khang",
+  "Võ Diệu Linh",
+  "Mai Khánh An",
+  "Phan Thu Trang",
+  "Huỳnh Phúc Thịnh",
+  "Đoàn Mỹ Duyên",
+  "Tạ Gia Huy",
+  "Bạch Yến Nhi",
+  "Đinh Nhật Hào",
+  "La Quỳnh Anh",
+  "Lâm Quốc Bảo",
+  "Cao Thục Nghi",
+];
+
+const EXTRA_CHANNELS = ["Xoài Wedding", "Xoài Baby"] as const;
+const EXTRA_STATUSES: ChatConversationDetail["trang_thai_quan_tam"][] = [
+  "moi",
+  "dang-tu-van",
+  "quan-tam-cao",
+  "da-chot",
+  "khong-quan-tam",
+];
+
+const pad2 = (value: number) => String(value).padStart(2, "0");
+const pad3 = (value: number) => String(value).padStart(3, "0");
+
+for (let i = 0; i < EXTRA_CUSTOMER_NAMES.length; i++) {
+  const conversationNo = i + 9; // 009 -> 023
+  const day = 2 + Math.floor(i / 2);
+  const hour = 8 + (i % 5);
+  const minute = 10 + (i % 6) * 8;
+  const nextMinute = minute + 5;
+
+  const createdAt = `2026-04-${pad2(day)}T${pad2(hour)}:${pad2(minute)}:00.000Z`;
+  const updatedAt = `2026-04-${pad2(day)}T${pad2(hour)}:${pad2(nextMinute)}:00.000Z`;
+
+  const customerName = EXTRA_CUSTOMER_NAMES[i];
+  const status = EXTRA_STATUSES[i % EXTRA_STATUSES.length];
+  const channel = EXTRA_CHANNELS[i % EXTRA_CHANNELS.length];
+  const convId = `conv-${pad3(conversationNo)}`;
+  const msgPrefix = `msg-${pad3(conversationNo)}`;
+
+  MOCK_CHAT_HISTORY_DETAILS.push({
+    id: convId,
+    ten_khach_hang: customerName,
+    ten_kenh: channel,
+    trang_thai_quan_tam: status,
+    thoi_diem_tin_nhan_cuoi: updatedAt,
+    tom_tat_hoi_thoai: `Khách cần tư vấn gói dịch vụ phù hợp cho nhu cầu ${conversationNo}.`,
+    tong_so_tin_nhan: 2,
+    created_at: createdAt,
+    updated_at: updatedAt,
+    conversation_started_at: createdAt,
+    tags: ["generated-mock", status],
+    messages: [
+      {
+        id: `${msgPrefix}-1`,
+        sender_type: "user",
+        sender_name: customerName,
+        content: `Mình cần tư vấn thêm về dịch vụ số ${conversationNo}.`,
+        created_at: createdAt,
+      },
+      {
+        id: `${msgPrefix}-2`,
+        sender_type: "system",
+        sender_name: "Xoài Studio Assistant",
+        content: "Dạ em đã tiếp nhận, em sẽ gửi tư vấn chi tiết ngay trong cuộc trò chuyện này ạ.",
+        created_at: updatedAt,
+      },
+    ],
+  });
+}
