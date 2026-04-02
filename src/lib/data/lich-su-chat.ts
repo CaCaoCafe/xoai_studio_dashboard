@@ -98,7 +98,7 @@ const statusBadgeMap: Record<ChatInterestStatus, string> = {
   confirmed: "bg-emerald-100 text-emerald-700",
 };
 
-const fallbackSummary = "Chưa có tóm tắt.";
+const fallbackSummary = "-";
 
 const isChatInterestStatus = (status: string | null | undefined): status is ChatInterestStatus => {
   return CHAT_INTEREST_STATUS_VALUES.includes(status as ChatInterestStatus);

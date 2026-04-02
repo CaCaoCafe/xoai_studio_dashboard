@@ -107,27 +107,28 @@ export default function HistoryDetail({ id }: HistoryDetailProps) {
 
       <div className="flex flex-1 flex-col overflow-auto p-4">
         <div className="overflow-hidden rounded-lg border bg-muted/40">
-        {data.messages.map((message) => {
-          const isAssistant = message.sender_type === "system";
-          const senderLabel = isAssistant ? "Agent" : "Khách hàng";
-          return (
-            <div
-              key={message.id}
-              className={cn(
-                "border-b px-3 py-2 text-sm leading-relaxed last:border-b-0",
-                isAssistant ? "bg-card" : "bg-muted/60"
-              )}
-            >
-              <p className="whitespace-pre-wrap">
-                <span className="mr-2 text-xs text-muted-foreground">
+          {data.messages.map((message) => {
+            const senderLabel = message.sender_type === "system" ? "Agent" : "Khách hàng";
+            return (
+              <div
+                key={message.id}
+                className={cn(
+                  "grid grid-cols-[104px_1fr] border-b text-sm leading-relaxed last:border-b-0 md:grid-cols-[130px_1fr]",
+                  message.sender_type === "system" ? "bg-muted/70" : "bg-background"
+                )}
+              >
+                <div className="border-r px-2 py-2 text-xs text-muted-foreground md:px-3">
                   {format(new Date(message.created_at), "HH:mm dd/MM/yyyy")}
-                </span>
-                <span className="font-semibold">{senderLabel}:</span>{" "}
-                {message.content}
-              </p>
-            </div>
-          );
-        })}
+                </div>
+                <div className="px-2 py-2 md:px-3">
+                  <p className="whitespace-pre-wrap break-words">
+                    <span className="font-semibold">{senderLabel}:</span>{" "}
+                    {message.content}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
