@@ -84,7 +84,7 @@ export async function getAllTacNhan(): Promise<TacNhanListResponse> {
 }
 
 export async function getTacNhanById(tacnhanId: string): Promise<TacNhan> {
-  const res = await axiosInstance.get(`/tac-nhan/${tacnhanId}/`);
+  const res = await axiosInstance.get(`/tac-nhan/${tacnhanId}`);
   return res.data;
 }
 
@@ -99,12 +99,12 @@ export async function updateTacNhan(
   tacnhanId: string,
   payload: Partial<UpdateTacNhanPayload>
 ): Promise<TacNhan> {
-  const res = await axiosInstance.put(`/tac-nhan/${tacnhanId}/`, payload);
+  const res = await axiosInstance.put(`/tac-nhan/${tacnhanId}`, payload);
   return res.data;
 }
 
 export async function deleteTacNhan(tacnhanId: string) {
-  const res = await axiosInstance.delete(`/tac-nhan/${tacnhanId}/`);
+  const res = await axiosInstance.delete(`/tac-nhan/${tacnhanId}`);
   return res.data;
 }
 

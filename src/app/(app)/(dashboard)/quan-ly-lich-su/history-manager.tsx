@@ -128,7 +128,7 @@ export default function HistoryManager({
           <h1 className="text-xl font-medium">Quản lý lịch sử chat</h1>
           <div className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
             <Input
-              placeholder="Tìm theo keyword, tên khách hàng, channel..."
+              placeholder="Tìm theo tên khách hàng, tên fanpage"
               value={keyword}
               onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full sm:w-[360px]"
