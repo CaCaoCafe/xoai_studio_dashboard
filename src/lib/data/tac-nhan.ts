@@ -113,7 +113,7 @@ export async function assignQuyenHantoTacNhan(
   payload: AssignPayload
 ): Promise<AssignSuccess> {
   const res = await axiosInstance.post(
-    `/tac-nhan-quyen-han/${tacnhanId}/assign-multiple/`,
+    `/tac-nhan-quyen-han/${tacnhanId}/assign-multiple`,
     payload
   );
   return res.data;
